@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:pacer_pulse",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:high_yield_fusion_capsule"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.high_yield_capsule.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:high_yield_fusion_capsule"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.high_yield_capsule.title"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

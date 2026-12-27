@@ -1,0 +1,17 @@
+{
+  "type": "modernindustry:vat_cooling",
+  "fluid_ingredients": [
+    {
+      "fluid": "modernindustry:spent_steam",
+      "amount": 1
+    }
+  ],
+  "fluid_results": [
+    {
+      "id": "minecraft:water",
+      "amount": 1
+    }
+  ],
+  "processing_time": 60,
+  "min_cooling_tier": "air"
+}

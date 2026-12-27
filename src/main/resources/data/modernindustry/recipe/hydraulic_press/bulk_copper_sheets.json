@@ -1,0 +1,7 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [ { "tag": "c:ingots/copper" } ],
+  "fluid_ingredients": [ { "fluid": "modernindustry:oxygen", "amount": 100 } ],
+  "results": [ { "id": "create:copper_sheet", "count": 2 } ],
+  "processing_time": 40
+}

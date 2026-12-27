@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "axis=x,facing=east": {
+      "model": "modernindustry:block/centrifuge",
+      "y": 90
+    },
+    "axis=x,facing=north": {
+      "model": "modernindustry:block/centrifuge"
+    },
+    "axis=x,facing=south": {
+      "model": "modernindustry:block/centrifuge",
+      "y": 180
+    },
+    "axis=x,facing=west": {
+      "model": "modernindustry:block/centrifuge",
+      "y": 270
+    },
+    "axis=z,facing=east": {
+      "model": "modernindustry:block/centrifuge",
+      "y": 90
+    },
+    "axis=z,facing=north": {
+      "model": "modernindustry:block/centrifuge"
+    },
+    "axis=z,facing=south": {
+      "model": "modernindustry:block/centrifuge",
+      "y": 180
+    },
+    "axis=z,facing=west": {
+      "model": "modernindustry:block/centrifuge",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "modernindustry:precision_assembler",
+  "ingredients": [
+    { "item": "create:polished_rose_quartz" },
+    { "item": "create:iron_sheet" }
+  ],
+  "fluid_ingredients": [ { "fluid": "modernindustry:hydrogen", "amount": 200 } ],
+  "results": [
+    { "id": "create:electron_tube", "count": 2 }
+  ],
+  "processing_time": 80
+}

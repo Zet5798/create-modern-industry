@@ -1,0 +1,21 @@
+{
+    "type": "modernindustry:electrolyzer",
+    "ingredients": [],
+    "fluid_ingredients": [
+        {
+            "fluid": "minecraft:water",
+            "amount": 1000
+        }
+    ],
+    "fluid_results": [
+        {
+            "id": "modernindustry:hydrogen",
+            "amount": 1000
+        },
+        {
+            "id": "modernindustry:oxygen",
+            "amount": 500
+        }
+    ],
+    "processing_time": 100
+}

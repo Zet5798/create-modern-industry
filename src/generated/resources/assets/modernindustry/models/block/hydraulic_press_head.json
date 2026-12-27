@@ -1,0 +1,219 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_36",
+          "uv": [
+            0.0,
+            0.0,
+            10.0,
+            10.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_39",
+          "uv": [
+            0.0,
+            14.0,
+            10.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_39",
+          "uv": [
+            0.0,
+            12.0,
+            10.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_39",
+          "uv": [
+            0.0,
+            12.0,
+            10.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_36",
+          "uv": [
+            0.0,
+            0.0,
+            10.0,
+            10.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_39",
+          "uv": [
+            0.0,
+            14.0,
+            10.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        3,
+        2.6,
+        3
+      ],
+      "to": [
+        13,
+        5,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_37",
+          "uv": [
+            0.0,
+            0.0,
+            10.0,
+            10.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_40",
+          "uv": [
+            0.0,
+            10.0,
+            10.0,
+            12.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_40",
+          "uv": [
+            0.0,
+            10.0,
+            10.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_40",
+          "uv": [
+            0.0,
+            10.0,
+            10.0,
+            12.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_37",
+          "uv": [
+            0.0,
+            0.0,
+            10.0,
+            10.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_40",
+          "uv": [
+            0.0,
+            10.0,
+            10.0,
+            12.0
+          ]
+        }
+      },
+      "from": [
+        2.8,
+        1,
+        2.8
+      ],
+      "to": [
+        13.2,
+        2.6,
+        13.2
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_45",
+          "uv": [
+            0.0,
+            0.0,
+            9.0,
+            9.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_44",
+          "uv": [
+            0.0,
+            14.0,
+            9.0,
+            15.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_44",
+          "uv": [
+            0.0,
+            14.0,
+            9.0,
+            15.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_44",
+          "uv": [
+            0.0,
+            14.0,
+            9.0,
+            15.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_44",
+          "uv": [
+            0.0,
+            0.0,
+            9.0,
+            9.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_44",
+          "uv": [
+            0.0,
+            14.0,
+            9.0,
+            15.0
+          ]
+        }
+      },
+      "from": [
+        3.3,
+        0.55,
+        3.3
+      ],
+      "to": [
+        12.7,
+        1,
+        12.7
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "mill_36": "modernindustry:block/foundry/mill_36",
+    "mill_37": "modernindustry:block/foundry/mill_37",
+    "mill_39": "modernindustry:block/foundry/mill_39",
+    "mill_40": "modernindustry:block/foundry/mill_40",
+    "mill_44": "modernindustry:block/foundry/mill_44",
+    "mill_45": "modernindustry:block/foundry/mill_45",
+    "particle": "modernindustry:block/machine_iron"
+  }
+}

@@ -1,0 +1,116 @@
+package com.zet.modernindustry.power.pacer;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.zet.modernindustry.ModConfig;
+import com.zet.modernindustry.power.pacer.CavityValidator.Bounds;
+import com.zet.modernindustry.registry.PacerBlockEntities;
+import com.zet.modernindustry.registry.PacerBlocks;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+public final class PacerChamber {
+    private PacerChamber() {}
+
+    public static void register(IEventBus bus) {
+        PacerPanelCleanup.register();
+        bus.addListener(PacerChamber::capabilities);
+        bus.addListener(PacerShockwavePayload::register);
+    }
+
+    private static void capabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PacerBlockEntities.PACER_PORT.get(),
+                (be, side) -> be.breech() && side == Direction.UP ? be : null);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.PACER_PORT.get(),
+                (be, side) -> be.fluidSide(side) ? be : null);
+    }
+
+    static void clang(ServerLevel level, BlockPos pos) {
+        level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS,
+                ModConfig.SOUND_VOLUME.get().floatValue(), 0.6F);
+    }
+
+    static void spray(ServerLevel level, List<BlockPos> nozzles, Bounds bounds, int remaining,
+            float progress, boolean dry) {
+        if (progress >= 0) {
+            BlockPos start = bounds.breech();
+            double y = start.getY() + 0.5 - progress * progress * (start.getY() - bounds.center().getY());
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, start.getX() + 0.5, y, start.getZ() + 0.5,
+                    2, 0.08, 0.15, 0.08, 0.03);
+        }
+        if (dry || remaining % 2 != 0) return;
+        // Limit packet rate even on a full ring of nozzles.
+        for (int i = 0; i < Math.min(nozzles.size(), 8); i++) {
+            BlockPos p = nozzles.get((i + remaining * 4) % nozzles.size());
+            Vec3 jet = Vec3.atCenterOf(p.relative(bounds.outside(p).getOpposite()));
+            level.sendParticles(ParticleTypes.FALLING_LAVA, jet.x, jet.y, jet.z, 7, .28, .12, .28, .04);
+        }
+    }
+
+    static void pulse(ServerLevel level, BlockPos pos) {
+        float volume = ModConfig.SOUND_VOLUME.get().floatValue();
+        level.playSound(null, pos, SoundEvents.DRAGON_FIREBALL_EXPLODE, SoundSource.BLOCKS, 4 * volume, .58F);
+        level.playSound(null, pos, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 2 * volume, .5F);
+        Vec3 center = Vec3.atCenterOf(pos);
+        level.sendParticles(ParticleTypes.WHITE_SMOKE, center.x, center.y, center.z, 35, .3, .3, .3, .18);
+        PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 48,
+                new PacerShockwavePayload(pos));
+    }
+
+    static void rupture(ServerLevel level, Bounds bounds, String cause) {
+        boolean valve = cause.equals("valve");
+        float power = (float) (valve ? ModConfig.pacerValveFailureExplosionPower()
+                : cause.equals("dry") ? ModConfig.pacerDryFireExplosionPower() : ModConfig.pacerBreachExplosionPower());
+        if (!ModConfig.pacerDestructiveFailures() || power <= 0) {
+            pulse(level, bounds.center());
+            return;
+        }
+        // Concentrate the rupture at the inside face, even in a 15-wide cavity. Ordinary external
+        // explosions still see 1200 resistance. Use TNT interaction so protection events can cancel
+        // or trim the affected list. Never destroy arbitrary neighboring blocks by hand.
+        BlockPos target = valve ? bounds.sump() : bounds.center().south(bounds.depth() / 2);
+        Vec3 origin = Vec3.atCenterOf(valve ? target.above() : target.north());
+        level.explode(null, null, new ExplosionDamageCalculator() {
+            private boolean vulnerable(BlockPos p, BlockState s) {
+                if (valve) return p.equals(target) && s.is(PacerBlocks.SUMP_DRAIN.get())
+                        || p.equals(bounds.valve()) && s.is(PacerBlocks.BLAST_VALVE.get());
+                return p.getZ() == target.getZ() && p.distSqr(target) <= 2
+                        && s.getBlock() instanceof PacerPartBlock;
+            }
+
+            @Override
+            public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter world, BlockPos p,
+                    BlockState state, FluidState fluid) {
+                if (vulnerable(p, state)) return Optional.of(0F);
+                if (p.getX() < bounds.min().getX() || p.getY() < bounds.min().getY()
+                        || p.getZ() < bounds.min().getZ() || p.getX() > bounds.max().getX()
+                        || p.getY() > bounds.max().getY() || p.getZ() > bounds.max().getZ())
+                    return Optional.of(1200F);
+                return super.getBlockExplosionResistance(explosion, world, p, state, fluid);
+            }
+
+            @Override
+            public boolean shouldBlockExplode(Explosion explosion, BlockGetter world, BlockPos pos, BlockState state,
+                    float strength) {
+                return vulnerable(pos, state);
+            }
+        }, origin, power, false, Level.ExplosionInteraction.TNT);
+    }
+}

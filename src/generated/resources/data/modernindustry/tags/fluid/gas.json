@@ -1,0 +1,10 @@
+{
+  "values": [
+    "modernindustry:vent_gas",
+    "modernindustry:hydrogen",
+    "modernindustry:oxygen",
+    "modernindustry:chlorine",
+    "modernindustry:steam",
+    "modernindustry:spent_steam"
+  ]
+}

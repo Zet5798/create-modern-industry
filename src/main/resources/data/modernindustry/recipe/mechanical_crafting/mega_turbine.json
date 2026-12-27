@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "C": { "item": "modernindustry:mega_turbine_casing" },
+    "P": { "tag": "c:plates/copper" },
+    "I": { "tag": "c:plates/iron" },
+    "B": { "item": "create:brass_sheet" },
+    "T": { "item": "modernindustry:industrial_turbine" },
+    "K": { "item": "modernindustry:industry_core" },
+    "S": { "item": "modernindustry:mega_turbine_shaft" },
+    "H": { "item": "modernindustry:high_yield_fusion_capsule" }
+  },
+  "pattern": [
+    " CCC ",
+    "CPBPC",
+    "CTHTC",
+    "CSKSC",
+    " CIC "
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:mega_turbine"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "values": [
+    "modernindustry:rock_salt",
+    "modernindustry:cavity_liner",
+    "modernindustry:armored_viewport",
+    "modernindustry:drop_breech",
+    "modernindustry:spray_nozzle",
+    "modernindustry:sump_drain",
+    "modernindustry:blast_valve",
+    "modernindustry:pacer_console",
+    "modernindustry:heat_exchanger",
+    "modernindustry:gas_scrubber",
+    "modernindustry:mega_turbine",
+    "modernindustry:mega_turbine_casing",
+    "modernindustry:mega_turbine_shaft",
+    "modernindustry:hydraulic_press",
+    "modernindustry:electrolyzer",
+    "modernindustry:electrorefining_cell",
+    "modernindustry:centrifuge",
+    "modernindustry:precision_assembler",
+    "modernindustry:reaction_vat",
+    "modernindustry:fuel_burner",
+    "modernindustry:industrial_turbine",
+    "modernindustry:fuel_engine",
+    "modernindustry:engine_cylinder"
+  ]
+}

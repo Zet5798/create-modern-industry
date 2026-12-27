@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "G": {
+      "item": "modernindustry:gear_blank"
+    },
+    "I": {
+      "tag": "c:plates/iron"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "pattern": [
+    "CBC",
+    "IPI",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:engine_cylinder"
+  }
+}

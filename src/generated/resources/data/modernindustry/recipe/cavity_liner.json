@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "modernindustry:pacer_concrete_backing"
+    },
+    "P": {
+      "tag": "c:plates/iron"
+    },
+    "X": {
+      "item": "create:sturdy_sheet"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BXB",
+    "PBP"
+  ],
+  "result": {
+    "count": 16,
+    "id": "modernindustry:cavity_liner"
+  }
+}

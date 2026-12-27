@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "modernindustry:salt"
+    }
+  },
+  "result": {
+    "id": "modernindustry:rock_salt",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "modernindustry:pacer_enabled",
+      "group": "salt"
+    }
+  ]
+}

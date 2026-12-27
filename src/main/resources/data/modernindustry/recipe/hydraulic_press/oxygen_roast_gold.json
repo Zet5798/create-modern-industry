@@ -1,0 +1,10 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [ { "item": "minecraft:raw_gold" } ],
+  "fluid_ingredients": [ { "fluid": "modernindustry:oxygen", "amount": 150 } ],
+  "results": [
+    { "id": "minecraft:gold_ingot", "count": 1 },
+    { "id": "minecraft:gold_ingot", "count": 1, "chance": 0.5 }
+  ],
+  "processing_time": 60
+}

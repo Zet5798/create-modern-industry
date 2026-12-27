@@ -1,0 +1,122 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '1.0.21'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+base { archivesName = project.mod_id }
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    // Create, Ponder, Flywheel
+    maven {
+        name = 'Create (createmod)'
+        url = 'https://maven.createmod.net'
+    }
+    // Registrate (MC1.21 builds; maven.tterrag.com only hosts up to MC1.20)
+    maven {
+        name = 'Ithundxr (Registrate)'
+        url = 'https://maven.ithundxr.dev/snapshots'
+    }
+    // JEI (dev-only recipe viewer)
+    maven {
+        name = 'Jared (blamejared)'
+        url = 'https://maven.blamejared.com'
+    }
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').absolutePath,
+                    '--existing', file('src/main/resources/').absolutePath
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+dependencies {
+    // Official Create add-on setup (Create wiki, NeoForge 1.21.1):
+    // consume Create's ":slim" jar (no embedded jar-in-jar mods) with
+    // transitive = false, and declare Flywheel / Ponder / Registrate explicitly
+    // at the versions Create 6.0.4-73 was built against (see DEPENDENCIES.md).
+    // Compile classpath:
+    compileOnly("com.simibubi.create:create-1.21.1:${project.create_version}:slim") { transitive = false }
+    compileOnly "net.createmod.ponder:Ponder-NeoForge-${project.minecraft_version}:${project.ponder_version}"
+    compileOnly "com.tterrag.registrate:Registrate:${project.registrate_version}"
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${project.minecraft_version}:${project.flywheel_version}"
+
+    // Dev runtime so runClient/runServer actually have the full stack:
+    runtimeOnly("com.simibubi.create:create-1.21.1:${project.create_version}:slim") { transitive = false }
+    runtimeOnly("net.createmod.ponder:Ponder-NeoForge-${project.minecraft_version}:${project.ponder_version}") {
+        // Ponder-Common declares ForgeConfigAPIPort at runtime scope (config-screen
+        // bridge only). Its upstream maven (maven.fuzs.com) is unreachable, so the
+        // exact pinned version is vendored in libs/ and wired in below.
+        exclude group: 'fuzs.forgeconfigapiport'
+    }
+    runtimeOnly files('libs/ForgeConfigAPIPort-v21.1.3-1.21.1-NeoForge.jar')
+    runtimeOnly "com.tterrag.registrate:Registrate:${project.registrate_version}"
+    runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${project.minecraft_version}:${project.flywheel_version}"
+
+    // Recipe viewer — dev only (Create's POM lists JEI as an optional runtime dep)
+    compileOnly "mezz.jei:jei-${project.minecraft_version}-neoforge:${project.jei_version}"
+    runtimeOnly "mezz.jei:jei-${project.minecraft_version}-neoforge:${project.jei_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            mod_id     : mod_id,
+            mod_name   : mod_name,
+            mod_version: mod_version,
+            mod_license: mod_license,
+            mod_authors: mod_authors
+    ]
+    inputs.properties replaceProperties
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replaceProperties
+    }
+    // datagen hash cache lives in src/generated/resources/.cache; don't ship it
+    exclude '.cache/**'
+}
+
+tasks.named('jar', Jar).configure {
+    // Keep GameTest classes and test-only structure NBTs out of the published release JAR.
+    exclude 'com/zet/modernindustry/gametest/**'
+    exclude 'data/modernindustry/structure/empty.nbt'
+    exclude 'data/modernindustry/structure/pacer_geology.nbt'
+    exclude 'data/modernindustry/structure/pacer_hall.nbt'
+    exclude 'data/modernindustry/structure/radial.nbt'
+}

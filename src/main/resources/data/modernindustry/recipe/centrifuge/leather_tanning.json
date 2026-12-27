@@ -1,0 +1,9 @@
+{
+  "type": "modernindustry:centrifuge",
+  "ingredients": [ { "item": "minecraft:rotten_flesh" } ],
+  "fluid_ingredients": [ { "fluid": "modernindustry:caustic_solution", "amount": 200 } ],
+  "results": [
+    { "id": "minecraft:leather", "count": 1 }
+  ],
+  "processing_time": 80
+}

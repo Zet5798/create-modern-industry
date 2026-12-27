@@ -1,0 +1,22 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "modernindustry:rock_salt"
+    }
+  ],
+  "results": [
+    {
+      "id": "modernindustry:molten_salt",
+      "amount": 250
+    }
+  ],
+  "processing_time": 100,
+  "neoforge:conditions": [
+    {
+      "type": "modernindustry:pacer_enabled",
+      "group": "salt"
+    }
+  ]
+}

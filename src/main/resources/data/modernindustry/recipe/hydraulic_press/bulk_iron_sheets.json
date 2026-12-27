@@ -1,0 +1,7 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [ { "tag": "c:ingots/iron" } ],
+  "fluid_ingredients": [ { "fluid": "modernindustry:oxygen", "amount": 100 } ],
+  "results": [ { "id": "create:iron_sheet", "count": 2 } ],
+  "processing_time": 40
+}

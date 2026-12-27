@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "blaze=fading": {
+      "model": "modernindustry:block/fuel_burner_kindled"
+    },
+    "blaze=kindled": {
+      "model": "modernindustry:block/fuel_burner_kindled"
+    },
+    "blaze=none": {
+      "model": "modernindustry:block/fuel_burner_none"
+    },
+    "blaze=seething": {
+      "model": "modernindustry:block/fuel_burner_seething"
+    },
+    "blaze=smouldering": {
+      "model": "modernindustry:block/fuel_burner_passive"
+    }
+  }
+}

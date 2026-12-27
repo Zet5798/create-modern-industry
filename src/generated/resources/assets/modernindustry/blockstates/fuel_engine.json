@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "modernindustry:block/fuel_engine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "modernindustry:block/fuel_engine"
+    },
+    "facing=south": {
+      "model": "modernindustry:block/fuel_engine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernindustry:block/fuel_engine",
+      "y": 270
+    }
+  }
+}

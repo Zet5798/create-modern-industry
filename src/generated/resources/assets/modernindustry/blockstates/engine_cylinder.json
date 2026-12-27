@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "modernindustry:block/engine_cylinder",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "modernindustry:block/engine_cylinder",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "modernindustry:block/engine_cylinder",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "modernindustry:block/engine_cylinder",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "modernindustry:block/engine_cylinder"
+    },
+    "facing=west": {
+      "model": "modernindustry:block/engine_cylinder",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

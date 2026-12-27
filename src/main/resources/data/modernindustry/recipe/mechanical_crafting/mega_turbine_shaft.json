@@ -1,0 +1,23 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": true,
+  "category": "misc",
+  "key": {
+    "I": { "tag": "c:plates/iron" },
+    "B": { "item": "create:brass_sheet" },
+    "S": { "item": "create:shaft" },
+    "P": { "item": "create:propeller" },
+    "M": { "item": "modernindustry:industrial_component" }
+  },
+  "pattern": [
+    "IBI",
+    "SPS",
+    "SMS",
+    "SPS",
+    "IBI"
+  ],
+  "result": {
+    "count": 2,
+    "id": "modernindustry:mega_turbine_shaft"
+  }
+}

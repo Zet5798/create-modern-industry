@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "K": {
+      "item": "create:copper_casing"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "T": {
+      "item": "create:fluid_tank"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "CTK",
+    "CSC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:electrorefining_cell"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "modernindustry:block/industrial_turbine",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "modernindustry:block/industrial_turbine"
+    },
+    "facing=south": {
+      "model": "modernindustry:block/industrial_turbine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernindustry:block/industrial_turbine",
+      "y": 270
+    }
+  }
+}

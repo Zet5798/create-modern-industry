@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:fluid_pipe"
+    },
+    "P": {
+      "item": "create:copper_sheet"
+    },
+    "X": {
+      "item": "modernindustry:industrial_component"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BXB",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:heat_exchanger"
+  }
+}

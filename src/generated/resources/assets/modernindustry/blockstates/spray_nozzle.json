@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "modernindustry:block/spray_nozzle",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "modernindustry:block/spray_nozzle"
+    },
+    "facing=south": {
+      "model": "modernindustry:block/spray_nozzle",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernindustry:block/spray_nozzle",
+      "y": 270
+    }
+  }
+}

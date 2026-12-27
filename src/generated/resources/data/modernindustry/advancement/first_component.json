@@ -1,0 +1,34 @@
+{
+  "parent": "modernindustry:electrorefining",
+  "criteria": {
+    "has_component": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:industrial_component"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.first_component.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:industrial_component"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.first_component.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_component"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

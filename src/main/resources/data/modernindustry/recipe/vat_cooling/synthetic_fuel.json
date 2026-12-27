@@ -1,0 +1,17 @@
+{
+  "type": "modernindustry:vat_cooling",
+  "fluid_ingredients": [
+    {
+      "fluid": "modernindustry:volatile_electrolyte",
+      "amount": 1
+    }
+  ],
+  "fluid_results": [
+    {
+      "id": "modernindustry:synthetic_fuel",
+      "amount": 1
+    }
+  ],
+  "processing_time": 100,
+  "min_cooling_tier": "air"
+}

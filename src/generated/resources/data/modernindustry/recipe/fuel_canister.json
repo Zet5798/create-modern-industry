@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "G": {
+      "item": "modernindustry:gear_blank"
+    },
+    "T": {
+      "item": "create:fluid_tank"
+    }
+  },
+  "pattern": [
+    " C ",
+    "GTG",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:fuel_canister"
+  }
+}

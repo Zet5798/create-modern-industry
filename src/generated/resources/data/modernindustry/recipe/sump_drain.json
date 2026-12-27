@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "P": {
+      "item": "modernindustry:cavity_liner"
+    },
+    "X": {
+      "item": "create:fluid_pipe"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "BXB",
+    " B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:sump_drain"
+  }
+}

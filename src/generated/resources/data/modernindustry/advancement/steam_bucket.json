@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:fuel_burner",
+  "criteria": {
+    "has_steam": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:steam_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.steam_bucket.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:steam_bucket"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.steam_bucket.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_steam"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

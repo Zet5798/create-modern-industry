@@ -1,0 +1,11 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    { "tag": "minecraft:wool" },
+    { "type": "fluid_stack", "amount": 100, "fluid": "modernindustry:chlorine" }
+  ],
+  "results": [
+    { "id": "minecraft:white_wool", "count": 1 }
+  ],
+  "processing_time": 40
+}

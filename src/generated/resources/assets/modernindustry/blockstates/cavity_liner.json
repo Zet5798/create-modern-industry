@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "assembled=false": {
+      "model": "modernindustry:block/cavity_liner"
+    },
+    "assembled=true": {
+      "model": "modernindustry:block/cavity_liner_assembled"
+    }
+  }
+}

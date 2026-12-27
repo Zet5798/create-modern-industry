@@ -1,0 +1,14 @@
+LAB JEI runtime ready
+LAB JEI pages=3 [Entry[id=standard, charge=1 modernindustry:standard_pulse_charge, salt=4000, gas=250], Entry[id=high, charge=1 modernindustry:high_yield_fusion_capsule, salt=10000, gas=500], Entry[id=exchange, charge=0 minecraft:air, salt=100, gas=0]]
+LAB manager=[sequenced_assembly/standard_pulse_charge, sequenced_assembly/high_yield_fusion_capsule, rock_salt, crushing_rock_salt, molten_salt_from_salt, molten_salt_from_rock_salt, vat_cooling/salt_recovery]
+LAB recipes create:sequenced_assembly entries=[sequenced_assembly/industry_core, sequenced_assembly/high_yield_fusion_capsule, sequenced_assembly/standard_pulse_charge]
+LAB recipes create:mixing entries=[molten_salt_from_salt, molten_salt_from_rock_salt, volatile_electrolyte, steam, chlorine_bleach_wool, salt, caustic_paper_pulp]
+LAB recipes create:crushing entries=[crushing_rock_salt]
+LAB recipes modernindustry:vat_cooling entries=[Entry[id=modernindustry:vat_cooling/salt_recovery/chilled,, Entry[id=modernindustry:vat_cooling/salt_recovery/frost, i, Entry[id=modernindustry:vat_cooling/synthetic_fuel/air, in, Entry[id=modernindustry:vat_cooling/synthetic_fuel/chilled, Entry[id=modernindustry:vat_cooling/synthetic_fuel/frost, , Entry[id=modernindustry:vat_cooling/steam_condensation/air, Entry[id=modernindustry:vat_cooling/steam_condensation/chi, Entry[id=modernindustry:vat_cooling/steam_condensation/fro, Entry[id=modernindustry:vat_cooling/spent_steam_condensati, Entry[id=modernindustry:vat_cooling/spent_steam_condensati, Entry[id=modernindustry:vat_cooling/spent_steam_condensati]
+LAB JEI runtime ready
+LAB JEI pages=1 [Entry[id=exchange, charge=0 minecraft:air, salt=100, gas=0]]
+LAB manager=[]
+LAB recipes create:sequenced_assembly entries=[sequenced_assembly/industry_core]
+LAB recipes create:mixing entries=[volatile_electrolyte, steam, chlorine_bleach_wool, salt, caustic_paper_pulp]
+LAB recipes create:crushing entries=[]
+LAB recipes modernindustry:vat_cooling entries=[Entry[id=modernindustry:vat_cooling/synthetic_fuel/air, in, Entry[id=modernindustry:vat_cooling/synthetic_fuel/chilled, Entry[id=modernindustry:vat_cooling/synthetic_fuel/frost, , Entry[id=modernindustry:vat_cooling/steam_condensation/air, Entry[id=modernindustry:vat_cooling/steam_condensation/chi, Entry[id=modernindustry:vat_cooling/steam_condensation/fro, Entry[id=modernindustry:vat_cooling/spent_steam_condensati, Entry[id=modernindustry:vat_cooling/spent_steam_condensati, Entry[id=modernindustry:vat_cooling/spent_steam_condensati]

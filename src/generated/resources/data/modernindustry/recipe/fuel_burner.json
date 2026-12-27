@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:copper_sheet"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "G": {
+      "item": "modernindustry:gear_blank"
+    },
+    "I": {
+      "item": "minecraft:iron_bars"
+    },
+    "K": {
+      "item": "create:brass_sheet"
+    },
+    "P": {
+      "item": "create:fluid_pipe"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "PCP",
+    "BKB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:fuel_burner"
+  }
+}

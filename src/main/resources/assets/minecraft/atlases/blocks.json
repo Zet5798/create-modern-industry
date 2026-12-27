@@ -1,0 +1,92 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/caustic_solution_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/caustic_solution_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/chlorine_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/chlorine_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/copper_sulfate_solution_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/copper_sulfate_solution_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/hydrogen_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/hydrogen_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/oxygen_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/oxygen_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/steam_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/steam_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/synthetic_fuel_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/synthetic_fuel_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/volatile_electrolyte_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/volatile_electrolyte_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/molten_salt_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/molten_salt_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/superheated_molten_salt_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/superheated_molten_salt_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/vent_gas_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/vent_gas_still"
+    }
+  ]
+}

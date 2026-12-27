@@ -1,0 +1,9 @@
+{
+  "type": "modernindustry:centrifuge",
+  "ingredients": [ { "item": "minecraft:magma_cream" } ],
+  "results": [
+    { "id": "minecraft:slime_ball", "count": 1 },
+    { "id": "minecraft:blaze_powder", "count": 1 }
+  ],
+  "processing_time": 80
+}

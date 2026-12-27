@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:first_gas",
+  "criteria": {
+    "has_electrorefining_cell": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:electrorefining_cell"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.electrorefining.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:electrorefining_cell"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.electrorefining.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_electrorefining_cell"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

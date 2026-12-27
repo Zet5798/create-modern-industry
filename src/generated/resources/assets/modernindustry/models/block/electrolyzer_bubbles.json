@@ -1,0 +1,105 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#bubble"
+        },
+        "east": {
+          "texture": "#bubble"
+        },
+        "north": {
+          "texture": "#bubble"
+        },
+        "south": {
+          "texture": "#bubble"
+        },
+        "up": {
+          "texture": "#bubble"
+        },
+        "west": {
+          "texture": "#bubble"
+        }
+      },
+      "from": [
+        4.4,
+        1,
+        6
+      ],
+      "to": [
+        5.8,
+        2.4,
+        7.4
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bubble"
+        },
+        "east": {
+          "texture": "#bubble"
+        },
+        "north": {
+          "texture": "#bubble"
+        },
+        "south": {
+          "texture": "#bubble"
+        },
+        "up": {
+          "texture": "#bubble"
+        },
+        "west": {
+          "texture": "#bubble"
+        }
+      },
+      "from": [
+        9.8,
+        3,
+        6.4
+      ],
+      "to": [
+        11.2,
+        4.4,
+        7.8
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bubble"
+        },
+        "east": {
+          "texture": "#bubble"
+        },
+        "north": {
+          "texture": "#bubble"
+        },
+        "south": {
+          "texture": "#bubble"
+        },
+        "up": {
+          "texture": "#bubble"
+        },
+        "west": {
+          "texture": "#bubble"
+        }
+      },
+      "from": [
+        7.2,
+        2,
+        7.6
+      ],
+      "to": [
+        8.4,
+        3.2,
+        8.8
+      ]
+    }
+  ],
+  "textures": {
+    "bubble": "modernindustry:block/electrolyzer_bubble",
+    "particle": "modernindustry:block/electrolyzer_bubble"
+  }
+}

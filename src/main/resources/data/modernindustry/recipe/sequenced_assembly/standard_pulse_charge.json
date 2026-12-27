@@ -1,0 +1,87 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:sturdy_sheet"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "modernindustry:standard_pulse_charge",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "modernindustry:incomplete_pulse_charge"
+        },
+        {
+          "item": "minecraft:tnt"
+        }
+      ],
+      "results": [
+        {
+          "id": "modernindustry:incomplete_pulse_charge"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "modernindustry:incomplete_pulse_charge"
+        },
+        {
+          "type": "fluid_stack",
+          "amount": 500,
+          "fluid": "modernindustry:hydrogen"
+        }
+      ],
+      "results": [
+        {
+          "id": "modernindustry:incomplete_pulse_charge"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "modernindustry:incomplete_pulse_charge"
+        },
+        {
+          "item": "modernindustry:salt"
+        }
+      ],
+      "results": [
+        {
+          "id": "modernindustry:incomplete_pulse_charge"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "modernindustry:incomplete_pulse_charge"
+        }
+      ],
+      "results": [
+        {
+          "id": "modernindustry:incomplete_pulse_charge"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "modernindustry:incomplete_pulse_charge"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "modernindustry:pacer_enabled",
+      "group": "standard"
+    }
+  ]
+}

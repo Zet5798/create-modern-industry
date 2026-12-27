@@ -1,0 +1,26 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 250,
+      "fluid": "modernindustry:caustic_solution"
+    },
+    {
+      "type": "fluid_stack",
+      "amount": 250,
+      "fluid": "modernindustry:hydrogen"
+    },
+    {
+      "tag": "minecraft:coals"
+    }
+  ],
+  "results": [
+    {
+      "id": "modernindustry:volatile_electrolyte",
+      "amount": 500
+    }
+  ],
+  "processing_time": 160
+}

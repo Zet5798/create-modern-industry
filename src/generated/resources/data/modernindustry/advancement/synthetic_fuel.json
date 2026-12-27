@@ -1,0 +1,34 @@
+{
+  "parent": "modernindustry:volatile_electrolyte",
+  "criteria": {
+    "has_synth": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:synthetic_fuel_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.synthetic_fuel.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:synthetic_fuel_bucket"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.synthetic_fuel.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_synth"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

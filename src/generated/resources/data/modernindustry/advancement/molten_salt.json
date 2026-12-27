@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:rock_salt_dome",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:molten_salt_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.molten_salt.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:molten_salt_bucket"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.molten_salt.title"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

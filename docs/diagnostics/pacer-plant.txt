@@ -1,0 +1,18 @@
+Loaded 2891 recipes
+Loaded 2557 advancements
+PACER commissioning 100 HOLDING_VALVES charges=3 gas=0+250 salt=4000 [0/4000/0/0] water=12000 [4028/0] vat=0/32 Mega=0/0 SU=0+10240
+PACER commissioning 200 COOLDOWN charges=3 gas=0+250 salt=4000 [0/2304/1496/200] water=12000 [3748/355] vat=4/28 Mega=0/0 SU=0+10240
+PACER commissioning 300 IDLE charges=3 gas=0+250 salt=4000 [400/0/3300/300] water=12000 [3443/540] vat=0/0 Mega=0/0 SU=0+10240
+PACER commissioning 400 IDLE charges=3 gas=0+250 salt=4000 [1200/0/2800/0] water=12000 [3292/228] vat=8/0 Mega=452/0 SU=65536+10240
+PACER commissioning 500 IDLE charges=3 gas=0+250 salt=4000 [1600/0/2300/100] water=12000 [3204/200] vat=12/4 Mega=592/0 SU=65536+10240
+PACER commissioning 600 IDLE charges=3 gas=0+250 salt=4000 [2000/0/1800/200] water=12000 [3095/392] vat=8/0 Mega=512/0 SU=65536+10240
+PACER commissioning 700 IDLE charges=3 gas=0+250 salt=4000 [2400/0/1300/300] water=12000 [2992/548] vat=8/0 Mega=432/0 SU=65536+10240
+PACER commissioning 800 IDLE charges=3 gas=0+250 salt=4000 [3200/0/800/0] water=12000 [2904/232] vat=12/4 Mega=848/0 SU=65536+10240
+PACER commissioning 900 IDLE charges=3 gas=0+250 salt=4000 [3600/0/300/100] water=12000 [2795/200] vat=8/0 Mega=992/0 SU=65536+10240
+PACER commissioning 1000 DROPPING charges=2 gas=0+250 salt=4000 [4000/0/0/0] water=12000 [3092/0] vat=8/0 Mega=912/0 SU=65536+10240
+PACER commissioning 1100 COOLDOWN charges=2 gas=0+500 salt=4000 [0/3392/608/0] water=12000 [4004/0] vat=12/4 Mega=112/0 SU=65536+10240
+PACER commissioning 1200 IDLE charges=2 gas=0+500 salt=4000 [400/192/3308/100] water=12000 [3384/200] vat=8/151 Mega=264/0 SU=65536+10240
+PACER commissioning 1300 IDLE charges=2 gas=0+500 salt=4000 [800/0/3000/200] water=12000 [3384/380] vat=8/0 Mega=228/0 SU=65536+10240
+PACER commissioning 1400 IDLE charges=2 gas=0+500 salt=4000 [1360/0/2500/140] water=12000 [3296/480] vat=12/4 Mega=208/0 SU=65536+10240
+PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1604/0] vat=12/4 Mega=2512/0 SU=65536+10240
+All 110 required tests passed :)

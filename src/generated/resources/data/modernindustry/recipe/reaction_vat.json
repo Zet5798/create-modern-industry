@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "K": {
+      "item": "create:copper_casing"
+    },
+    "T": {
+      "item": "create:fluid_tank"
+    }
+  },
+  "pattern": [
+    "C C",
+    "BTB",
+    "CKC"
+  ],
+  "result": {
+    "count": 4,
+    "id": "modernindustry:reaction_vat"
+  }
+}

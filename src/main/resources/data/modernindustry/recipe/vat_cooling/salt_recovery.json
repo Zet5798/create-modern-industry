@@ -1,0 +1,23 @@
+{
+  "type": "modernindustry:vat_cooling",
+  "fluid_ingredients": [
+    {
+      "fluid": "modernindustry:superheated_molten_salt",
+      "amount": 1
+    }
+  ],
+  "fluid_results": [
+    {
+      "id": "modernindustry:molten_salt",
+      "amount": 1
+    }
+  ],
+  "processing_time": 240,
+  "min_cooling_tier": "chilled",
+  "neoforge:conditions": [
+    {
+      "type": "modernindustry:pacer_enabled",
+      "group": "cooling"
+    }
+  ]
+}

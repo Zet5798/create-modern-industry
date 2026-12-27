@@ -1,0 +1,150 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_83",
+          "uv": [
+            12.0,
+            0.0,
+            15.0,
+            11.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_77",
+          "uv": [
+            0.0,
+            12.0,
+            11.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_92",
+          "uv": [
+            12.0,
+            10.0,
+            15.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_92",
+          "uv": [
+            0.0,
+            12.0,
+            3.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_83",
+          "uv": [
+            12.0,
+            0.0,
+            15.0,
+            11.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_77",
+          "uv": [
+            0.0,
+            12.0,
+            11.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        4.6,
+        6.8,
+        1.84
+      ],
+      "to": [
+        8,
+        9.2,
+        12.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_65",
+          "uv": [
+            13.0,
+            15.0,
+            16.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_66",
+          "uv": [
+            15.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_92",
+          "uv": [
+            12.0,
+            10.0,
+            15.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_92",
+          "uv": [
+            3.0,
+            12.0,
+            6.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_65",
+          "uv": [
+            13.0,
+            15.0,
+            16.0,
+            16.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_66",
+          "uv": [
+            15.0,
+            14.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        5.01,
+        6.98,
+        1.28
+      ],
+      "to": [
+        7.99,
+        9.02,
+        1.84
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "mill_65": "modernindustry:block/foundry/mill_65",
+    "mill_66": "modernindustry:block/foundry/mill_66",
+    "mill_77": "modernindustry:block/foundry/mill_77",
+    "mill_83": "modernindustry:block/foundry/mill_83",
+    "mill_92": "modernindustry:block/foundry/mill_92",
+    "particle": "modernindustry:block/machine_iron"
+  }
+}

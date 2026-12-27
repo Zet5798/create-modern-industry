@@ -1,0 +1,19 @@
+LAB OPENING WORLD shaders=true
+LAB STATE 0 IDLE charges=0 gas=0+0 salt=0 [0/0/0/0] water=0 [0/0] vat=0/0 Mega=0/0 SU=0+0 twin=0/0.0
+LAB PRIMED IDLE charges=4 gas=0+0 salt=4000 [4000/0/0/0] water=12000 [4000/0] vat=0/0 Mega=0/0 SU=0+10240 Ready to pulse
+LAB STATE 100 HOLDING_VALVES charges=3 gas=0+250 salt=4000 [0/4000/0/0] water=12000 [4028/0] vat=0/32 Mega=0/0 SU=0+10240 twin=10240/0.0
+LAB STATE 200 COOLDOWN charges=3 gas=0+250 salt=4000 [0/2624/1276/100] water=12000 [3920/200] vat=0/28 Mega=0/0 SU=0+10240 twin=10240/0.0
+LAB STATE 300 IDLE charges=3 gas=0+250 salt=4000 [400/0/3400/200] water=12000 [3575/376] vat=8/0 Mega=60/0 SU=65536+10240 twin=10240/65536.0
+LAB STATE 400 IDLE charges=3 gas=0+250 salt=4000 [1088/0/2900/12] water=12000 [3412/348] vat=8/0 Mega=224/0 SU=65536+10240 twin=10240/65536.0
+LAB STATE 500 IDLE charges=3 gas=0+250 salt=4000 [1600/0/2400/0] water=12000 [3300/0] vat=8/0 Mega=672/0 SU=65536+10240 twin=10240/65536.0
+LAB STATE 600 IDLE charges=3 gas=0+250 salt=4000 [2000/0/1900/100] water=12000 [3215/200] vat=8/0 Mega=592/0 SU=65536+10240 twin=10240/65536.0
+LAB STATE 700 IDLE charges=3 gas=0+250 salt=4000 [2400/0/1400/200] water=12000 [3112/380] vat=8/0 Mega=512/0 SU=65536+10240 twin=10240/65536.0
+LAB STATE 800 IDLE charges=3 gas=0+250 salt=4000 [3088/0/900/12] water=12000 [3000/352] vat=8/0 Mega=620/0 SU=65536+10240 twin=10240/65536.0
+LAB CLIENT shaders=true fps=158.17649227196674 frames=3954 elapsed=24.997393431 avgReceived=266.4439
+LAB STATE 900 IDLE charges=3 gas=0+250 salt=4000 [3600/0/400/0] water=12000 [2915/0] vat=8/0 Mega=1072/0 SU=65536+10240 twin=10240/65536.0
+LAB STATE 1000 DROPPING charges=2 gas=0+250 salt=4000 [4000/0/0/0] water=12000 [3012/0] vat=8/0 Mega=992/0 SU=65536+10240 twin=10240/65536.0
+LAB SERVER samples=500 mspt=2.92568963 p95=6.005087 max=19.450042 mismatch=0 full=707
+LAB STORY modernindustry:pacer_cavity Building a sealed PACER chamber frames=10/10 ticks=1282/1282 finished=true
+LAB STORY modernindustry:pacer_power Two circuits and a gas return frames=7/7 ticks=949/949 finished=true
+LAB STORY modernindustry:pacer_mega Assembling the Mega Steam Turbine frames=5/5 ticks=691/691 finished=true
+LAB COMPLETED

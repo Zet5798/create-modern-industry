@@ -1,0 +1,26 @@
+{
+    "type": "modernindustry:electrorefining",
+    "ingredients": [
+        {
+            "item": "create:crushed_raw_iron"
+        }
+    ],
+    "fluid_ingredients": [
+        {
+            "fluid": "modernindustry:caustic_solution",
+            "amount": 250
+        }
+    ],
+    "results": [
+        {
+            "id": "minecraft:iron_ingot",
+            "count": 1
+        },
+        {
+            "id": "minecraft:iron_ingot",
+            "count": 1,
+            "chance": 0.5
+        }
+    ],
+    "processing_time": 120
+}

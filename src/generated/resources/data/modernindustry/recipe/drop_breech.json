@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:chute"
+    },
+    "P": {
+      "item": "modernindustry:cavity_liner"
+    },
+    "X": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "PXP",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:drop_breech"
+  }
+}

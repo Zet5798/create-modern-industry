@@ -1,0 +1,29 @@
+{
+    "type": "modernindustry:electrolyzer",
+    "ingredients": [
+        {
+            "item": "modernindustry:salt"
+        }
+    ],
+    "fluid_ingredients": [
+        {
+            "fluid": "minecraft:water",
+            "amount": 1000
+        }
+    ],
+    "fluid_results": [
+        {
+            "id": "modernindustry:chlorine",
+            "amount": 500
+        },
+        {
+            "id": "modernindustry:hydrogen",
+            "amount": 500
+        },
+        {
+            "id": "modernindustry:caustic_solution",
+            "amount": 500
+        }
+    ],
+    "processing_time": 160
+}

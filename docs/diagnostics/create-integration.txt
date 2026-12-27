@@ -1,0 +1,71 @@
+Create integration | 2026-12-26 | Minecraft 1.21.1
+0e9d1d2795198aea7d7de7df72661ce55dcb4819a219ca4c86a7665adbd57575  build/libs/modernindustry-0.1.0.jar
+Imports: 91 Missing in Create 6.0.10: []
+
+NeoForge 21.1.172 | Create 6.0.4-73
+c3-runData
+BUILD SUCCESSFUL in 21s
+c3-build
+BUILD SUCCESSFUL in 1s
+c3-runGameTestServer
+[23:58:21] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1540/0] vat=12/4 Mega=2572/0 SU=65536+10240 reversals=4 auxiliaries=2304 SU
+[23:58:23] [Server thread/INFO] [minecraft/GameTestServer]: All 121 required tests passed :)
+BUILD SUCCESSFUL in 33s
+disabled-runGameTestServer
+	generateDomes = false
+		salt = false
+		standardCharge = false
+		highYieldCapsule = false
+		emergencyCooling = false
+[23:58:52] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1540/0] vat=12/4 Mega=2572/0 SU=65536+10240 reversals=4 auxiliaries=2304 SU
+[23:58:54] [Server thread/INFO] [minecraft/GameTestServer]: All 121 required tests passed :)
+BUILD SUCCESSFUL in 31s
+c3-runServer
+[23:59:16] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.631s)! For help, type "help"
+
+Packaged client | NeoForge 21.1.219 | Create 6.0.10
+enableShaders=false
+shaderPack=
+renderDistance:5
+simulationDistance:5
+LAB OPENING WORLD shaders=false
+LAB DRIVE loaded=true
+LAB STATE 0 IDLE charges=0 gas=0+0 salt=0 [0/0/0/0] water=0 [0/0] vat=0/0 Mega=0/0 SU=0+0 valve=64.0 RPM aux=2304
+LAB LEGACY tick=30 z=-2 cycles=2 completed=2 safe=true COOLDOWN charges=2 gas=0+500 salt=4000 [0/3520/480/0] water=12000 [3960/0] vat=8/0 Mega=144/8 SU=65536+10240
+LAB LEGACY tick=30 z=20 cycles=2 completed=2 safe=true COOLDOWN charges=2 gas=0+500 salt=4000 [0/3616/384/0] water=12000 [3968/0] vat=8/0 Mega=144/0 SU=65536+10240
+LAB PRIMED IDLE charges=4 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [4000/0] vat=0/0 Mega=0/0 SU=0+10240 Ready to pulse
+LAB STATE 100 HOLDING_VALVES charges=3 gas=0+250 salt=6000 [2000/4000/0/0] water=12000 [4028/0] vat=0/32 Mega=0/0 SU=0+10240 valve=-64.0 RPM aux=2304
+LAB STATE 200 COOLDOWN charges=3 gas=0+250 salt=6000 [2000/2848/1052/100] water=12000 [3920/200] vat=0/28 Mega=0/0 SU=0+10240 valve=64.0 RPM aux=2304
+LAB STATE 300 IDLE charges=3 gas=0+250 salt=6000 [2400/0/3400/200] water=12000 [3519/390] vat=8/0 Mega=108/0 SU=65536+10240 valve=64.0 RPM aux=2304
+LAB STATE 400 IDLE charges=3 gas=0+250 salt=6000 [2864/0/2900/236] water=12000 [3348/544] vat=8/0 Mega=92/0 SU=65536+10240 valve=64.0 RPM aux=2304
+LAB MACHINE electrolyzer pass=true
+LAB MACHINE electrorefining_cell pass=true
+LAB MACHINE hydraulic_press pass=true
+LAB MACHINE centrifuge pass=true
+LAB MACHINE precision_assembler pass=true
+LAB MACHINE reaction_vat pass=true
+LAB MACHINE fuel_burner pass=true
+LAB MACHINE industrial_turbine pass=true
+LAB MACHINE fuel_engine pass=true
+LAB WORKSHOP passed=9/9 peak=9 gases=1000/500 refining=1 modernindustry:refined_iron_ingot press=1 modernindustry:refined_iron_plate pressWater=400 centrifuge=1 create:copper_nugget +250mB assembler=1 modernindustry:industrial_component vat=1000mB burner=SEETHING fuel=950 engineRPM=32.0 turbineRPM=32.0
+LAB STATE 500 IDLE charges=3 gas=0+250 salt=6000 [3600/0/2400/0] water=12000 [3236/136] vat=8/0 Mega=600/0 SU=65536+10240 valve=64.0 RPM aux=2304
+LAB STATE 600 VALVES_CLOSING charges=3 gas=0+250 salt=6000 [4000/0/1900/100] water=12000 [3151/200] vat=8/0 Mega=652/0 SU=65536+10240 valve=-64.0 RPM aux=2304
+LAB STATE 700 COOLDOWN charges=2 gas=0+500 salt=6000 [400/4000/1400/200] water=12000 [3048/391] vat=8/0 Mega=572/0 SU=65536+10240 valve=64.0 RPM aux=2304
+LAB CLIENT shaders=false fps=191.57893583432877 frames=3966 elapsed=20.701649634
+LAB LEGACY tick=750 z=-2 cycles=2 completed=2 safe=true IDLE charges=2 gas=0+500 salt=4000 [3600/0/400/0] water=12000 [2812/388] vat=8/0 Mega=812/8 SU=65536+10240
+LAB LEGACY tick=750 z=20 cycles=2 completed=2 safe=true IDLE charges=2 gas=0+500 salt=4000 [3600/0/400/0] water=12000 [2796/389] vat=8/0 Mega=832/0 SU=65536+10240
+LAB PLANT passed=true samples=731 mismatch=0 full=514 end=COOLDOWN charges=2 gas=0+500 salt=6000 [800/2048/3052/100] water=12000 [3036/200] vat=8/0 Mega=764/0 SU=65536+10240
+LAB STORY modernindustry:electrolyzer Electrolysis with the Electrolyzer frames=4/4 ticks=396/396 finished=true ok=true
+LAB STORY modernindustry:electrorefining_cell Dipping Ore with the Electrorefining Hoist frames=4/4 ticks=393/393 finished=true ok=true
+LAB STORY modernindustry:hydraulic_press Overhead High-Pressure Forging frames=4/4 ticks=393/393 finished=true ok=true
+LAB STORY modernindustry:centrifuge Spinning Fluids in a Basin frames=4/4 ticks=383/383 finished=true ok=true
+LAB STORY modernindustry:precision_assembler Overhead Gantry Assembly frames=5/5 ticks=583/583 finished=true ok=true
+LAB STORY modernindustry:reaction_vat Open-Topped Reaction Vat Pool frames=4/4 ticks=387/387 finished=true ok=true
+LAB STORY modernindustry:fuel_burner Making Steam with a Fuel Burner frames=4/4 ticks=452/452 finished=true ok=true
+LAB STORY modernindustry:industrial_turbine Realistic Steam Power Plant frames=5/5 ticks=553/553 finished=true ok=true
+LAB STORY modernindustry:fuel_engine Compact Fuel Engine frames=4/4 ticks=372/372 finished=true ok=true
+LAB STORY modernindustry:engine_cylinder Building a Radial Fuel Engine frames=5/5 ticks=573/573 finished=true ok=true
+LAB STORY modernindustry:pacer_cavity Building a sealed PACER chamber frames=12/12 ticks=1588/1588 finished=true ok=true
+LAB STORY modernindustry:pacer_power Circulating salt, recovering gas and timing a pulse frames=13/13 ticks=1762/1762 finished=true ok=true
+LAB STORY modernindustry:pacer_mega Assembling the Mega Steam Turbine frames=6/6 ticks=840/840 finished=true ok=true
+LAB COMPLETED workshop=true plant=true stories=13/13 keys=74 ticks=8675 shaders=false

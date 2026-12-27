@@ -1,0 +1,22 @@
+{
+    "type": "modernindustry:centrifuge",
+    "fluid_ingredients": [
+        {
+            "fluid": "modernindustry:caustic_solution",
+            "amount": 500
+        }
+    ],
+    "results": [
+        {
+            "id": "modernindustry:salt",
+            "count": 1
+        }
+    ],
+    "fluid_results": [
+        {
+            "id": "minecraft:water",
+            "amount": 250
+        }
+    ],
+    "processing_time": 100
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:reaction_vat",
+  "criteria": {
+    "has_engine": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:fuel_engine"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.fuel_engine.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:fuel_engine"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.fuel_engine.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_engine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

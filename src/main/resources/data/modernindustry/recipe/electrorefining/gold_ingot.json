@@ -1,0 +1,10 @@
+{
+  "type": "modernindustry:electrorefining",
+  "ingredients": [ { "item": "create:crushed_raw_gold" } ],
+  "fluid_ingredients": [ { "fluid": "minecraft:water", "amount": 250 } ],
+  "results": [
+    { "id": "minecraft:gold_ingot", "count": 1 },
+    { "id": "minecraft:gold_nugget", "count": 2, "chance": 0.5 }
+  ],
+  "processing_time": 120
+}

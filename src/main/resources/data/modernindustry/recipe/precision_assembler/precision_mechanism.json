@@ -1,0 +1,13 @@
+{
+  "type": "modernindustry:precision_assembler",
+  "ingredients": [
+    { "item": "create:golden_sheet" },
+    { "item": "create:cogwheel" },
+    { "item": "create:large_cogwheel" }
+  ],
+  "fluid_ingredients": [ { "fluid": "modernindustry:hydrogen", "amount": 250 } ],
+  "results": [
+    { "id": "create:precision_mechanism", "count": 1 }
+  ],
+  "processing_time": 140
+}

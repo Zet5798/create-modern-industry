@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:electron_tube"
+    },
+    "P": {
+      "item": "create:brass_casing"
+    },
+    "X": {
+      "item": "modernindustry:industry_core"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BXB",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:pacer_console"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_01"
+        },
+        "east": {
+          "texture": "#mill_05"
+        },
+        "north": {
+          "texture": "#mill_05"
+        },
+        "south": {
+          "texture": "#mill_05"
+        },
+        "up": {
+          "texture": "#mill_00"
+        },
+        "west": {
+          "texture": "#mill_05"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "mill_00": "modernindustry:block/foundry/mill_00",
+    "mill_01": "modernindustry:block/foundry/mill_01",
+    "mill_05": "modernindustry:block/foundry/mill_05",
+    "particle": "modernindustry:block/machine_iron"
+  }
+}

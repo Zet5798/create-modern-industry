@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:fuel_engine",
+  "criteria": {
+    "has_canister": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:fuel_canister"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.fuel_canister.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:fuel_canister"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.fuel_canister.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_canister"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

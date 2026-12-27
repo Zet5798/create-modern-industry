@@ -1,0 +1,10 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [ { "tag": "c:raw_materials/iron" } ],
+  "fluid_ingredients": [ { "fluid": "modernindustry:oxygen", "amount": 150 } ],
+  "results": [
+    { "id": "minecraft:iron_ingot", "count": 1 },
+    { "id": "minecraft:iron_ingot", "count": 1, "chance": 0.5 }
+  ],
+  "processing_time": 60
+}

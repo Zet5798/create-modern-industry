@@ -1,0 +1,27 @@
+{
+  "parent": "modernindustry:molten_salt",
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.pacer_pulse.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:pacer_console"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.pacer_pulse.title"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

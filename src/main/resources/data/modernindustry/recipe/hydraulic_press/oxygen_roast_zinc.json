@@ -1,0 +1,10 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [ { "item": "create:raw_zinc" } ],
+  "fluid_ingredients": [ { "fluid": "modernindustry:oxygen", "amount": 150 } ],
+  "results": [
+    { "id": "create:zinc_ingot", "count": 1 },
+    { "id": "create:zinc_ingot", "count": 1, "chance": 0.5 }
+  ],
+  "processing_time": 60
+}

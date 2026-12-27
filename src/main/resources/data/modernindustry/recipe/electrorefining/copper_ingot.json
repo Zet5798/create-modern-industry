@@ -1,0 +1,27 @@
+{
+    "type": "modernindustry:electrorefining",
+    "ingredients": [
+        {
+            "item": "create:crushed_raw_copper"
+        }
+    ],
+    "fluid_ingredients": [
+        {
+            "fluid": "minecraft:water",
+            "amount": 250
+        }
+    ],
+    "results": [
+        {
+            "id": "minecraft:copper_ingot",
+            "count": 1
+        }
+    ],
+    "fluid_results": [
+        {
+            "id": "modernindustry:copper_sulfate_solution",
+            "amount": 250
+        }
+    ],
+    "processing_time": 120
+}

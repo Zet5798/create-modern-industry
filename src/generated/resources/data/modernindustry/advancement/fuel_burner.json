@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:synthetic_fuel",
+  "criteria": {
+    "has_burner": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:fuel_burner"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.fuel_burner.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:fuel_burner"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.fuel_burner.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_burner"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

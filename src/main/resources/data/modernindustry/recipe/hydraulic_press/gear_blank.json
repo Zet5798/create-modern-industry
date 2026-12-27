@@ -1,0 +1,34 @@
+{
+    "type": "modernindustry:hydraulic_press",
+    "ingredients": [
+        [
+            {
+                "tag": "c:plates/iron"
+            },
+            {
+                "tag": "c:plates/copper"
+            }
+        ],
+        [
+            {
+                "tag": "c:plates/iron"
+            },
+            {
+                "tag": "c:plates/copper"
+            }
+        ]
+    ],
+    "fluid_ingredients": [
+        {
+            "fluid": "minecraft:water",
+            "amount": 250
+        }
+    ],
+    "results": [
+        {
+            "id": "modernindustry:gear_blank",
+            "count": 1
+        }
+    ],
+    "processing_time": 80
+}

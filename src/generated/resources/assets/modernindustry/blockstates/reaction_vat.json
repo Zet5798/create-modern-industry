@@ -1,0 +1,44 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "modernindustry:block/reaction_vat_floor"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/reaction_vat_wall_north"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/reaction_vat_wall_north",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/reaction_vat_wall_north",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/reaction_vat_wall_north",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    }
+  ]
+}

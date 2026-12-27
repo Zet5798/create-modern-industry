@@ -1,0 +1,10 @@
+{
+  "type": "modernindustry:electrorefining",
+  "ingredients": [ { "item": "create:crushed_raw_zinc" } ],
+  "fluid_ingredients": [ { "fluid": "minecraft:water", "amount": 250 } ],
+  "results": [
+    { "id": "create:zinc_ingot", "count": 1 },
+    { "id": "create:zinc_nugget", "count": 2, "chance": 0.5 }
+  ],
+  "processing_time": 120
+}

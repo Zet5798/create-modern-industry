@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:root",
+  "criteria": {
+    "has_salt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:salt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.first_salt.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:salt"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.first_salt.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_salt"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

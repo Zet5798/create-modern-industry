@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:root",
+  "criteria": {
+    "has_vat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:reaction_vat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.reaction_vat.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:reaction_vat"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.reaction_vat.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_vat"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

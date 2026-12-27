@@ -1,0 +1,11 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    { "item": "minecraft:sugar_cane" },
+    { "type": "fluid_stack", "amount": 150, "fluid": "modernindustry:caustic_solution" }
+  ],
+  "results": [
+    { "id": "minecraft:paper", "count": 2 }
+  ],
+  "processing_time": 50
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:first_salt",
+  "criteria": {
+    "has_electrolyzer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:electrolyzer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.first_gas.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:electrolyzer"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.first_gas.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_electrolyzer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

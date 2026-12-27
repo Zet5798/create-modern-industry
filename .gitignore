@@ -1,0 +1,24 @@
+# gradle
+.gradle/
+build/
+gradle/app/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+eclipse/
+run/
+
+# misc
+*.log
+build.log
+out/
+classes/
+src/generated/resources/.cache/

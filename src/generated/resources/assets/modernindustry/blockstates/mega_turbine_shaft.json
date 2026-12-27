@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "modernindustry:block/mega_turbine_shaft_empty"
+    },
+    "axis=y": {
+      "model": "modernindustry:block/mega_turbine_shaft_empty"
+    },
+    "axis=z": {
+      "model": "modernindustry:block/mega_turbine_shaft_empty"
+    }
+  }
+}

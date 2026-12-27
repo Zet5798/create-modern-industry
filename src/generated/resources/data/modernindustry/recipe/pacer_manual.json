@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "modernindustry:salt"
+    }
+  ],
+  "result": {
+    "components": {
+      "minecraft:enchantment_glint_override": false,
+      "minecraft:item_name": "{\"translate\":\"item.modernindustry.pacer_manual\"}",
+      "minecraft:written_book_content": {
+        "author": "Modern Industry",
+        "pages": [
+          {
+            "raw": "{\"translate\":\"book.modernindustry.pacer_manual.page_1\"}"
+          },
+          {
+            "raw": "{\"translate\":\"book.modernindustry.pacer_manual.page_2\"}"
+          },
+          {
+            "raw": "{\"translate\":\"book.modernindustry.pacer_manual.page_3\"}"
+          },
+          {
+            "raw": "{\"translate\":\"book.modernindustry.pacer_manual.page_4\"}"
+          },
+          {
+            "raw": "{\"translate\":\"book.modernindustry.pacer_manual.page_5\"}"
+          },
+          {
+            "raw": "{\"translate\":\"book.modernindustry.pacer_manual.page_6\"}"
+          },
+          {
+            "raw": "{\"translate\":\"book.modernindustry.pacer_manual.page_7\"}"
+          },
+          {
+            "raw": "{\"translate\":\"book.modernindustry.pacer_manual.page_8\"}"
+          }
+        ],
+        "resolved": true,
+        "title": {
+          "raw": "PACER Manual"
+        }
+      }
+    },
+    "count": 1,
+    "id": "minecraft:written_book"
+  }
+}

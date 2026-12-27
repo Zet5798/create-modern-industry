@@ -1,0 +1,21 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "modernindustry:rock_salt"
+    }
+  ],
+  "results": [
+    {
+      "id": "modernindustry:salt",
+      "count": 4
+    }
+  ],
+  "processing_time": 100,
+  "neoforge:conditions": [
+    {
+      "type": "modernindustry:pacer_enabled",
+      "group": "salt"
+    }
+  ]
+}

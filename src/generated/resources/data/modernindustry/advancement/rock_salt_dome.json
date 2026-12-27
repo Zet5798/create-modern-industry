@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:root",
+  "criteria": {
+    "complete": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:rock_salt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.rock_salt_dome.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:rock_salt"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.rock_salt_dome.title"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

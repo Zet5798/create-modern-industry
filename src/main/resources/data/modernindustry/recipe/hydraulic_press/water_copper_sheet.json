@@ -1,0 +1,7 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [ { "tag": "c:ingots/copper" } ],
+  "fluid_ingredients": [ { "fluid": "minecraft:water", "amount": 100 } ],
+  "results": [ { "id": "create:copper_sheet", "count": 1 } ],
+  "processing_time": 60
+}

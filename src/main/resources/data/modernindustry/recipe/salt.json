@@ -1,0 +1,18 @@
+{
+    "type": "create:mixing",
+    "heat_requirement": "heated",
+    "ingredients": [
+        {
+            "type": "fluid_stack",
+            "amount": 1000,
+            "fluid": "minecraft:water"
+        }
+    ],
+    "results": [
+        {
+            "id": "modernindustry:salt",
+            "count": 1
+        }
+    ],
+    "processing_time": 200
+}

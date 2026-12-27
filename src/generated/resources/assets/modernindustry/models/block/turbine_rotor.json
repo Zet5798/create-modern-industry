@@ -1,0 +1,303 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_38",
+          "uv": [
+            0.0,
+            12.0,
+            11.0,
+            14.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_05",
+          "uv": [
+            14.0,
+            12.0,
+            16.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_38",
+          "uv": [
+            0.0,
+            12.0,
+            11.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_38",
+          "uv": [
+            0.0,
+            14.0,
+            11.0,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_38",
+          "uv": [
+            0.0,
+            12.0,
+            11.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_05",
+          "uv": [
+            14.0,
+            12.0,
+            16.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        2.6,
+        7.15,
+        13.5
+      ],
+      "to": [
+        13.4,
+        8.85,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_06",
+          "uv": [
+            14.0,
+            12.0,
+            16.0,
+            14.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_08",
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            11.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_08",
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            11.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_08",
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            11.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_06",
+          "uv": [
+            14.0,
+            12.0,
+            16.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_08",
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            11.0
+          ]
+        }
+      },
+      "from": [
+        7.15,
+        2.6,
+        13.44
+      ],
+      "to": [
+        8.85,
+        13.4,
+        14.95
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_38",
+          "uv": [
+            0.0,
+            12.0,
+            11.0,
+            14.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_05",
+          "uv": [
+            14.0,
+            12.0,
+            16.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_38",
+          "uv": [
+            0.0,
+            12.0,
+            11.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_38",
+          "uv": [
+            0.0,
+            14.0,
+            11.0,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_38",
+          "uv": [
+            0.0,
+            12.0,
+            11.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_05",
+          "uv": [
+            14.0,
+            12.0,
+            16.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        2.6,
+        7.15,
+        13.5
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        13.4,
+        8.85,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#mill_06",
+          "uv": [
+            14.0,
+            12.0,
+            16.0,
+            14.0
+          ]
+        },
+        "east": {
+          "texture": "#mill_08",
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            11.0
+          ]
+        },
+        "north": {
+          "texture": "#mill_08",
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            11.0
+          ]
+        },
+        "south": {
+          "texture": "#mill_08",
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            11.0
+          ]
+        },
+        "up": {
+          "texture": "#mill_06",
+          "uv": [
+            14.0,
+            12.0,
+            16.0,
+            14.0
+          ]
+        },
+        "west": {
+          "texture": "#mill_08",
+          "uv": [
+            14.0,
+            0.0,
+            16.0,
+            11.0
+          ]
+        }
+      },
+      "from": [
+        7.15,
+        2.6,
+        13.44
+      ],
+      "rotation": {
+        "angle": 45.0,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "to": [
+        8.85,
+        13.4,
+        14.95
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "mill_05": "modernindustry:block/foundry/mill_05",
+    "mill_06": "modernindustry:block/foundry/mill_06",
+    "mill_08": "modernindustry:block/foundry/mill_08",
+    "mill_38": "modernindustry:block/foundry/mill_38",
+    "particle": "modernindustry:block/machine_iron"
+  }
+}

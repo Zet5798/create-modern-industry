@@ -1,0 +1,33 @@
+{
+  "parent": "modernindustry:reaction_vat",
+  "criteria": {
+    "has_volatile": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:volatile_electrolyte_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.volatile_electrolyte.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:volatile_electrolyte_bucket"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.volatile_electrolyte.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_volatile"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

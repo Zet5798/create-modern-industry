@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "assembled=false": {
+      "model": "modernindustry:block/armored_viewport"
+    },
+    "assembled=true": {
+      "model": "modernindustry:block/armored_viewport_assembled"
+    }
+  }
+}

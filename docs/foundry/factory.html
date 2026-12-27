@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundry 2027 · Factory shader test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141a1e;color:#f4efe4;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1280px,94%);margin:2rem auto}
+header,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #495454;padding-bottom:1rem}
+header,.legend{color:#a7c8bf;font:600 13px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
+header b{width:26px;height:20px;display:inline-block;vertical-align:middle;background:repeating-linear-gradient(120deg,#f1bb6e 0 5px,transparent 5px 9px);margin-right:10px}
+h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.04em;font-weight:600;margin:.55em 0}
+.legend{margin-bottom:12px;letter-spacing:.025em}.legend a:last-child{color:#f1bb6e}
+a{color:inherit;text-underline-offset:.25em}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:16/9;--split:50%;border-radius:6px;isolation:isolate}
+figure img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+figure img+img{clip-path:inset(0 0 0 var(--split))}
+figure div{position:absolute;top:0;bottom:0;left:var(--split);background:white;width:2px;box-shadow:0 0 8px #000b}
+figure div::before{content:"◀   ▶";position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);white-space:pre;padding:9px 10px;background:#1f272c;color:#ffcb83;border:2px solid #fff;border-radius:22px;font-size:12px}
+figure input{opacity:0;cursor:ew-resize}
+figure:focus-within{outline:3px solid #f1bb6e;outline-offset:3px}
+footer{color:#bacacb;font-size:14px;margin-top:1rem}
+</style>
+<main>
+<header><span><b></b>Modern Industry · Foundry 2027</span><span>RX 6600 XT &nbsp; / &nbsp; 1280 × 720</span></header>
+<h1>225 machines in operation</h1>
+<div class="legend"><a href="factory-off.png">Shaders off</a><a href="factory-high.png">Complementary Unbound · High</a></div>
+<figure>
+<img src="factory-off.png" alt="Overhead processors behind sixteen steam systems, with shaders disabled">
+<img src="factory-high.png" alt="The same view with Complementary Unbound and Euphoria Patches on High">
+<div aria-hidden="true"></div>
+<input aria-label="Width of the view without shaders" type="range" min="0" max="100" value="50" oninput="this.parentElement.style.setProperty('--split',this.value+'%')">
+</figure>
+<footer><span>Drag the divider or use the arrow keys to compare the two Minecraft captures.</span><a href="ponder.jpg">View all nine Ponder lessons</a></footer>
+</main>
+</html>

@@ -1,0 +1,32 @@
+{
+    "type": "modernindustry:precision_assembler",
+    "ingredients": [
+        [
+            {
+                "tag": "c:plates/iron"
+            },
+            {
+                "tag": "c:plates/copper"
+            }
+        ],
+        {
+            "tag": "c:gears"
+        },
+        {
+            "item": "create:electron_tube"
+        }
+    ],
+    "fluid_ingredients": [
+        {
+            "fluid": "modernindustry:hydrogen",
+            "amount": 250
+        }
+    ],
+    "results": [
+        {
+            "id": "modernindustry:industrial_component",
+            "count": 1
+        }
+    ],
+    "processing_time": 120
+}

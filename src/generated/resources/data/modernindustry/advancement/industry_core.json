@@ -1,0 +1,34 @@
+{
+  "parent": "modernindustry:first_component",
+  "criteria": {
+    "has_core": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:industry_core"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.industry_core.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:industry_core"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.industry_core.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_core"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

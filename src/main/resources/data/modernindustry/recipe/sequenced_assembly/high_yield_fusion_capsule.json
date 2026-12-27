@@ -1,0 +1,87 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "modernindustry:standard_pulse_charge"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "modernindustry:high_yield_fusion_capsule",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "modernindustry:incomplete_fusion_capsule"
+        },
+        {
+          "item": "modernindustry:industry_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "modernindustry:incomplete_fusion_capsule"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "modernindustry:incomplete_fusion_capsule"
+        },
+        {
+          "type": "fluid_stack",
+          "amount": 500,
+          "fluid": "modernindustry:vent_gas"
+        }
+      ],
+      "results": [
+        {
+          "id": "modernindustry:incomplete_fusion_capsule"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "modernindustry:incomplete_fusion_capsule"
+        },
+        {
+          "tag": "c:plates/iron"
+        }
+      ],
+      "results": [
+        {
+          "id": "modernindustry:incomplete_fusion_capsule"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "modernindustry:incomplete_fusion_capsule"
+        }
+      ],
+      "results": [
+        {
+          "id": "modernindustry:incomplete_fusion_capsule"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "modernindustry:incomplete_fusion_capsule"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "modernindustry:pacer_enabled",
+      "group": "capsule"
+    }
+  ]
+}

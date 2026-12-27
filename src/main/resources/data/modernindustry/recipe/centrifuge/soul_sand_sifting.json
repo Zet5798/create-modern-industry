@@ -1,0 +1,10 @@
+{
+  "type": "modernindustry:centrifuge",
+  "ingredients": [ { "item": "minecraft:soul_sand" } ],
+  "fluid_ingredients": [ { "fluid": "minecraft:water", "amount": 250 } ],
+  "results": [
+    { "id": "minecraft:quartz", "count": 1 },
+    { "id": "minecraft:gold_nugget", "count": 1, "chance": 0.25 }
+  ],
+  "processing_time": 100
+}

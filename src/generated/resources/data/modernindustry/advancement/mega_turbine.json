@@ -1,0 +1,27 @@
+{
+  "parent": "modernindustry:high_yield_capsule",
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.modernindustry.mega_turbine.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "modernindustry:mega_turbine"
+    },
+    "title": {
+      "translate": "advancements.modernindustry.mega_turbine.title"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

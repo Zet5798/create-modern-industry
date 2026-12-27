@@ -1,0 +1,7 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [ { "item": "create:powdered_obsidian" } ],
+  "fluid_ingredients": [ { "fluid": "minecraft:water", "amount": 250 } ],
+  "results": [ { "id": "create:sturdy_sheet", "count": 1 } ],
+  "processing_time": 80
+}
