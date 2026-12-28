@@ -50,7 +50,7 @@ public final class PacerRenderers {
         public AABB getRenderBoundingBox(PacerPortBlockEntity be) {
             AABB port = new AABB(be.getBlockPos());
             return be.getBlockState().is(PacerBlocks.DROP_BREECH.get())
-                    ? port.expandTowards(0, -be.dropDistance(), 0) : port;
+                    ? port.expandTowards(0, -Math.max(1, be.dropDistance()), 0) : port;
         }
 
         @Override

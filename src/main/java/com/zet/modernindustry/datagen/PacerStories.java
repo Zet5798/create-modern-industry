@@ -10,7 +10,7 @@ public enum PacerStories {
             "Face at least two Spray Nozzles inward in the top two wall rows. Pump Molten Salt into their backs.",
             "Close the roof around a central Drop Breech. Feed charges from above.",
             "Fit one outward-facing Console. Armored Viewports can replace liners. Gold seams show a sealed shell.",
-            "Back 60 percent of the flat panels with Rock Salt or Poured Concrete. Goggles show the new salt requirement.",
+            "Back 60 percent of the flat panels with Rock Salt or vanilla concrete. Goggles show the new salt requirement.",
             "Set a Depot as the Mechanical Arm's input. Drop charges into the Chute on the breech. Drive the arm with a cogwheel.",
             "Wrench the Console to cycle modes. Green means Assisted, blue means Manual and amber means Standby on a sealed chamber.",
             "Right-click with an empty hand to start Assisted operation. The Console waits for room in the hot tank.",
@@ -32,19 +32,19 @@ public enum PacerStories {
             "Power the Gas Scrubber side shaft so it can relay console interactions and scrub Vent Gas.",
             "Wrench the front of the Console or Scrubber to cycle Amber (Standby), Green (Assisted) and Blue (Manual). Deployers cannot pick Manual.",
             "Mount a transmitting Redstone Link on the Scrubber front and a matching receiver on the Gearshift. Wrench the Gearshift Link into receiver mode.",
-            "Place a button directly below the Scrubber (or in front and below a bare Console). This input accepts rising edges only.",
-            "Wait for Goggles to show Ready · Pulse below the scrubber to spray, then press once to start Spraying (20 ticks). The charge stays unspent.",
-            "After spraying, the Console outputs redstone 15 to reverse the Gearshift. Early pulses before a full seal are ignored.",
-            "Once reversed to closed (320+ RPM-ticks negative, e.g. 5 ticks at -64 RPM), Goggles show Sealed · Pulse again to release.",
-            "Let the input go off, then pulse again to consume, drop and fire. After the hold (45 ticks default), the signal clears to reopen the valve.",
-            "Held, early or post-reload pulses are ignored. Empty-hand right-click enters Standby and keeps the charge if stopped before Pulse 2."),
+            "Place the spray button under the Scrubber. Use a fresh pulse.",
+            "When Goggles show Ready, press once to spray for 20 ticks.",
+            "After spraying, the Console outputs redstone 15 to reverse the Gearshift. Do not power the Drop Breech before the valve seals.",
+            "Once reversed to closed (320+ RPM-ticks negative, e.g. 5 ticks at -64 RPM), Goggles show Sealed · Power Drop Breech to release.",
+            "For Pulse 2, power the Drop Breech once. The valve reopens after the hold.",
+            "An early pulse or an unlinked breech drops a live charge. Right-click empty-handed to cancel before Pulse 2."),
     MEGA("pacer_mega", "Assembling the Mega Steam Turbine",
             "Face the Mega Steam Turbine forward. Craft the turbine (5 × 5), shaft (3 × 5) and casings (3 × 3) in Mechanical Crafters.",
             "Keep the inner 3 × 3 ring empty and frame it with 16 outer casings to complete the 5 × 5 × 1 turbine.",
             "Pipe Steam down into the top-center casing and drain Spent Steam from the bottom-center casing.",
             "Attach a heavy Mega Turbine Shaft to the front bearing. Use a 2:1 gear ratio to link a 32 RPM bank.",
             "Keep exhaust below three quarters for full power. A full tank stops the rotor until the condensers catch up.",
-            "Fit a Threshold Switch to the exhaust buffer. Use its signal to start extra cooling fans before the tank fills.");
+            "Use a Threshold Switch to start extra fans as exhaust builds.");
 
     public final String id;
     public final String title;

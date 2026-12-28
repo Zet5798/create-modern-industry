@@ -1,0 +1,159 @@
+Create: Modern Industry 1.0.2 | Self-powered PACER | 28 December 2026
+All times are game ticks unless stated otherwise. Selected lines from the local test logs.
+
+JAR check and layout audit
+LIVE FINAL 0 pass=true checkedTicks=7970 firstFull=593 fullCount=6727 ASSISTED starterRemoved=320 sends=0/0 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [59/264] vat=8/0 Mega=3652/0 SU=65536+10240
+LIVE FINAL 1 pass=true checkedTicks=7970 firstFull=592 fullCount=6728 MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [67/248] vat=8/0 Mega=3660/0 SU=65536+10240
+9caf411bf0fc75e21d8936b141eeff100f47e5846cfcfefd4ec7f019b5cb7f8f modernindustry-1.0.2.jar
+pacer-brick.nbt 456 blocks, 1 starting crank, 8 pumps, 2 drills, 0 creative blocks, only Link settings saved
+pacer-paper.nbt 456 blocks, 1 starting crank, 8 pumps, 2 drills, 0 creative blocks, only Link settings saved
+5d63a196c10864a1ccdc961f05eacfc3e4d7f7875b5d73bcb00f48f3b9655b0b  docs/schematics/pacer-brick.nbt
+b826cf4a35f8bbfcc7ffc315def3012ab644bc9f0dd7e07f2e86dfada191d95e  docs/schematics/pacer-paper.nbt
+
+Compatibility with the packaged Create 6.0.10
+Imports: 92 Missing in Create 6.0.10: []
+
+In game | PLANT 0 Assisted | PLANT 1 Manual | 20 TPS target
+GL info: AMD Radeon RX 6600 XT (radeonsi, navi23, ACO, DRM 3.64, 7.0.0-56-generic) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, AMD
+Create 6.0.10 (create)
+Flywheel 1.0.6 (flywheel)
+NeoForge 21.1.219 (neoforge)
+Ponder 1.0.82+mc1.21.1 (ponder)
+Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+LIVE Create=6.0.10 ModernIndustry=1.0.2 iris=false oculus=false
+LIVE entering fresh temporary world
+LIVE Two complete plants staged in minecraft:overworld, normal server tick rate 20.0
+LIVE LAYOUT pacer-brick blocks=456 cold=empty
+LIVE LAYOUT pacer-paper blocks=456 cold=empty
+LIVE PLANT 0 t=49 valve=0.0 ASSISTED starterRemoved=-1 sends=0/0 reversals=0 fullTicks=0 IDLE charges=10 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0 capacity/stress/sources - - - - - targets=true/true
+LIVE PLANT 1 t=49 valve=0.0 MANUAL_CREATE starterRemoved=-1 sends=0/0 reversals=0 fullTicks=0 IDLE charges=10 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0 capacity/stress/sources - - - - - targets=true/true
+LIVE PLANT 0 t=55 valve=32.0 ASSISTED starterRemoved=-1 sends=0/0 reversals=0 fullTicks=0 IDLE charges=10 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0 capacity/stress/sources 256/256/1 - - - - targets=true/true
+LIVE PLANT 1 t=55 valve=32.0 MANUAL_CREATE starterRemoved=-1 sends=0/0 reversals=0 fullTicks=0 IDLE charges=10 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0 capacity/stress/sources 256/256/1 - - - - targets=true/true
+LIVE EVENT n=0 t=93 valve=-32.0 ASSISTED starterRemoved=-1 sends=0/0 reversals=1 fullTicks=0 DROPPING charges=9 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0
+LIVE EVENT n=1 t=93 valve=-32.0 MANUAL_CREATE starterRemoved=-1 sends=1/1 reversals=1 fullTicks=0 DROPPING charges=9 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0
+LIVE EVENT n=1 t=111 valve=-32.0 MANUAL_CREATE starterRemoved=-1 sends=1/1 reversals=1 fullTicks=0 HOLDING_VALVES charges=9 gas=250+0 salt=6000 [2000/4000/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0
+LIVE EVENT n=0 t=112 valve=-32.0 ASSISTED starterRemoved=-1 sends=0/0 reversals=1 fullTicks=0 HOLDING_VALVES charges=9 gas=250+0 salt=6000 [2000/4000/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0
+LIVE PLANT 0 t=350 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=1 fullTicks=0 IDLE charges=9 gas=230+20 salt=6000 [2000/2240/1260/500] water=12000 [7000/568] vat=0/0 Mega=0/0 SU=0+7680 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 - - targets=true/true
+LIVE PLANT 1 t=350 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=1/1 reversals=1 fullTicks=0 IDLE charges=9 gas=220+30 salt=6000 [2000/2224/1276/500] water=12000 [7000/552] vat=0/0 Mega=0/0 SU=0+7680 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 - - targets=true/true
+LIVE PLANT 0 t=500 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=1 fullTicks=0 IDLE charges=9 gas=0+250 salt=6000 [2544/0/2800/656] water=12000 [8000/584] vat=0/36 Mega=0/0 SU=0+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 - targets=true/true
+LIVE PLANT 1 t=500 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=1/1 reversals=1 fullTicks=0 IDLE charges=9 gas=0+250 salt=6000 [2560/0/2800/640] water=12000 [8000/568] vat=0/36 Mega=0/0 SU=0+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 - targets=true/true
+LIVE EVENT n=1 t=742 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=2/2 reversals=2 fullTicks=0 DROPPING charges=8 gas=0+250 salt=6000 [4400/0/1500/100] water=12000 [7399/256] vat=0/36 Mega=0/0 SU=0+10240
+LIVE EVENT n=0 t=743 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=2 fullTicks=0 DROPPING charges=8 gas=0+250 salt=6000 [4400/0/1500/100] water=12000 [7399/256] vat=0/36 Mega=0/0 SU=0+10240
+LIVE EVENT n=1 t=760 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=2/2 reversals=2 fullTicks=0 HOLDING_VALVES charges=8 gas=240+260 salt=6000 [400/4000/1500/100] water=12000 [7399/0] vat=0/72 Mega=0/64 SU=0+10240
+LIVE EVENT n=0 t=762 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=2 fullTicks=0 HOLDING_VALVES charges=8 gas=240+260 salt=6000 [400/4000/1500/100] water=12000 [7399/0] vat=0/72 Mega=0/64 SU=0+10240
+LIVE PLANT 0 t=1000 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=2 fullTicks=0 IDLE charges=8 gas=0+500 salt=6000 [1300/2176/2124/400] water=12000 [5415/652] vat=0/27 Mega=0/0 SU=0+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 - targets=true/true
+LIVE PLANT 1 t=1000 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=2/2 reversals=2 fullTicks=0 IDLE charges=8 gas=0+500 salt=6000 [1300/2144/2156/400] water=12000 [5415/636] vat=4/27 Mega=0/0 SU=0+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 - targets=true/true
+LIVE EVENT n=1 t=1487 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=3/3 reversals=3 fullTicks=0 DROPPING charges=7 gas=0+500 salt=6000 [4000/0/1800/200] water=12000 [2167/1220] vat=0/0 Mega=304/288 SU=65536+10240
+LIVE EVENT n=0 t=1488 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=3 fullTicks=0 DROPPING charges=7 gas=0+500 salt=6000 [4000/0/1800/200] water=12000 [2167/1220] vat=0/0 Mega=304/288 SU=65536+10240
+LIVE PLANT 0 t=1500 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=3 fullTicks=0 DROPPING charges=7 gas=0+500 salt=6000 [4000/0/1800/200] water=12000 [2167/1016] vat=21/0 Mega=400/368 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=1500 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=3/3 reversals=3 fullTicks=0 DROPPING charges=7 gas=0+500 salt=6000 [4000/0/1800/200] water=12000 [2167/1000] vat=33/21 Mega=408/360 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE EVENT n=1 t=1505 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=3/3 reversals=3 fullTicks=0 HOLDING_VALVES charges=7 gas=240+510 salt=6000 [0/4000/1700/300] water=12000 [1967/1116] vat=20/127 Mega=448/320 SU=65536+10240
+LIVE EVENT n=0 t=1507 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=3 fullTicks=0 HOLDING_VALVES charges=7 gas=240+510 salt=6000 [0/4000/1700/300] water=12000 [1967/1098] vat=17/147 Mega=456/312 SU=65536+10240
+LIVE PLANT 0 t=2000 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=3 fullTicks=0 IDLE charges=7 gas=0+750 salt=6000 [2700/0/3300/0] water=12000 [2047/28] vat=8/0 Mega=1888/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=2000 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=3/3 reversals=3 fullTicks=0 IDLE charges=7 gas=0+750 salt=6000 [2700/0/3300/0] water=12000 [2055/12] vat=8/0 Mega=1896/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE EVENT n=1 t=2355 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=4/4 reversals=4 fullTicks=0 DROPPING charges=6 gas=0+750 salt=6000 [4500/0/1500/0] water=12000 [1655/96] vat=8/0 Mega=2216/0 SU=65536+10240
+LIVE EVENT n=0 t=2356 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=4 fullTicks=0 DROPPING charges=6 gas=0+750 salt=6000 [4500/0/1500/0] water=12000 [1655/96] vat=8/0 Mega=2216/0 SU=65536+10240
+LIVE EVENT n=1 t=2373 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=4/4 reversals=4 fullTicks=0 HOLDING_VALVES charges=6 gas=240+760 salt=6000 [500/4000/1400/100] water=12000 [1635/0] vat=8/0 Mega=2352/0 SU=65536+10240
+LIVE EVENT n=0 t=2375 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=4 fullTicks=0 HOLDING_VALVES charges=6 gas=240+760 salt=6000 [500/4000/1400/100] water=12000 [1643/0] vat=8/0 Mega=2344/0 SU=65536+10240
+LIVE PLANT 0 t=2500 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=4 fullTicks=0 COOLDOWN charges=6 gas=0+1000 salt=6000 [852/3984/816/348] water=12000 [1551/1072] vat=8/0 Mega=1344/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=2500 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=4/4 reversals=4 fullTicks=0 COOLDOWN charges=6 gas=0+1000 salt=6000 [868/3952/848/332] water=12000 [1559/1072] vat=8/0 Mega=1336/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 0 t=3000 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=4 fullTicks=0 IDLE charges=6 gas=0+1000 salt=6000 [3200/0/2300/500] water=12000 [1055/588] vat=8/0 Mega=2328/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=3000 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=4/4 reversals=4 fullTicks=0 IDLE charges=6 gas=0+1000 salt=6000 [3200/0/2300/500] water=12000 [1063/572] vat=8/0 Mega=2336/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE EVENT n=1 t=3100 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=5/5 reversals=5 fullTicks=0 DROPPING charges=5 gas=0+1000 salt=6000 [4100/0/1800/100] water=12000 [971/0] vat=8/0 Mega=3016/0 SU=65536+10240
+LIVE EVENT n=0 t=3101 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=5 fullTicks=0 DROPPING charges=5 gas=0+1000 salt=6000 [4100/0/1800/100] water=12000 [971/0] vat=8/0 Mega=3016/0 SU=65536+10240
+LIVE EVENT n=1 t=3118 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=5/5 reversals=5 fullTicks=0 HOLDING_VALVES charges=5 gas=240+1010 salt=6000 [100/4000/1700/200] water=12000 [915/200] vat=8/0 Mega=2872/0 SU=65536+10240
+LIVE EVENT n=0 t=3120 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=5 fullTicks=0 HOLDING_VALVES charges=5 gas=240+1010 salt=6000 [100/4000/1700/200] water=12000 [923/200] vat=13/0 Mega=2864/0 SU=65536+10240
+LIVE PLANT 0 t=3499 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=5 fullTicks=0 IDLE charges=5 gas=0+1250 salt=6000 [1900/0/3800/300] water=12000 [551/400] vat=8/0 Mega=3072/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=3499 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=5/5 reversals=5 fullTicks=0 IDLE charges=5 gas=0+1250 salt=6000 [1900/0/3800/300] water=12000 [559/400] vat=8/0 Mega=3064/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 0 t=3500 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=5 fullTicks=0 IDLE charges=5 gas=0+1250 salt=6000 [1900/0/3800/300] water=12000 [559/400] vat=8/0 Mega=3064/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=false/false
+LIVE PLANT 1 t=3500 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=5/5 reversals=5 fullTicks=0 IDLE charges=5 gas=0+1250 salt=6000 [1900/0/3800/300] water=12000 [567/400] vat=8/0 Mega=3056/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=false/false
+LIVE PLANT 0 t=3501 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=5 fullTicks=0 IDLE charges=5 gas=0+1250 salt=6000 [1900/0/3800/300] water=12000 [567/400] vat=8/0 Mega=3056/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=false/false
+LIVE PLANT 1 t=3501 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=5/5 reversals=5 fullTicks=0 IDLE charges=5 gas=0+1250 salt=6000 [1900/0/3800/300] water=12000 [575/400] vat=8/0 Mega=3048/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=false/false
+LIVE PLANT 0 t=3550 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=5 fullTicks=0 IDLE charges=5 gas=0+1250 salt=6000 [1900/0/3500/600] water=12000 [395/928] vat=8/0 Mega=2664/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=3550 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=5/5 reversals=5 fullTicks=0 IDLE charges=5 gas=0+1250 salt=6000 [1900/0/3500/600] water=12000 [403/927] vat=8/0 Mega=2656/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE EVENT n=1 t=3969 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=6/6 reversals=6 fullTicks=0 DROPPING charges=4 gas=0+1250 salt=6000 [4400/0/1500/100] water=12000 [187/1244] vat=8/0 Mega=2544/0 SU=65536+10240
+LIVE EVENT n=0 t=3970 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=6 fullTicks=0 DROPPING charges=4 gas=0+1250 salt=6000 [4400/0/1500/100] water=12000 [187/1244] vat=8/0 Mega=2544/0 SU=65536+10240
+LIVE EVENT n=1 t=3987 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=6/6 reversals=6 fullTicks=0 HOLDING_VALVES charges=4 gas=240+1260 salt=6000 [400/4000/1400/200] water=12000 [158/1152] vat=8/0 Mega=2672/0 SU=65536+10240
+LIVE EVENT n=0 t=3989 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=6 fullTicks=0 HOLDING_VALVES charges=4 gas=240+1260 salt=6000 [400/4000/1400/200] water=12000 [166/1136] vat=12/0 Mega=2680/0 SU=65536+10240
+LIVE PLANT 0 t=4000 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=6 fullTicks=1 HOLDING_VALVES charges=4 gas=130+1370 salt=6000 [400/4000/1400/200] water=12000 [263/948] vat=8/0 Mega=2768/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=4000 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=6/6 reversals=6 fullTicks=1 HOLDING_VALVES charges=4 gas=110+1390 salt=6000 [400/4000/1400/200] water=12000 [271/932] vat=8/0 Mega=2776/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 0 t=4500 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=6 fullTicks=501 IDLE charges=4 gas=0+1500 salt=6000 [2900/0/3100/0] water=12000 [167/400] vat=8/0 Mega=3452/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=4500 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=6/6 reversals=6 fullTicks=501 IDLE charges=4 gas=0+1500 salt=6000 [2900/0/3100/0] water=12000 [175/400] vat=8/0 Mega=3444/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE EVENT n=1 t=4842 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=7/7 reversals=7 fullTicks=843 DROPPING charges=3 gas=0+1500 salt=6000 [4300/0/1600/100] water=12000 [235/600] vat=8/0 Mega=3200/0 SU=65536+10240
+LIVE EVENT n=0 t=4843 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=7 fullTicks=844 DROPPING charges=3 gas=0+1500 salt=6000 [4300/0/1600/100] water=12000 [235/600] vat=8/0 Mega=3200/0 SU=65536+10240
+LIVE EVENT n=1 t=4860 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=7/7 reversals=7 fullTicks=861 HOLDING_VALVES charges=3 gas=240+1510 salt=6000 [300/4000/1500/200] water=12000 [215/778] vat=8/0 Mega=3056/0 SU=65536+10240
+LIVE EVENT n=0 t=4862 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=7 fullTicks=863 HOLDING_VALVES charges=3 gas=240+1510 salt=6000 [300/4000/1500/200] water=12000 [223/778] vat=8/0 Mega=3048/0 SU=65536+10240
+LIVE PLANT 0 t=5000 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=7 fullTicks=1001 COOLDOWN charges=3 gas=0+1750 salt=6000 [1100/3776/1124/0] water=12000 [271/828] vat=8/0 Mega=2888/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=5000 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=7/7 reversals=7 fullTicks=1001 COOLDOWN charges=3 gas=0+1750 salt=6000 [1100/3744/1156/0] water=12000 [279/812] vat=8/0 Mega=2896/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 0 t=5500 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=7 fullTicks=1501 IDLE charges=3 gas=0+1750 salt=6000 [2900/0/2600/500] water=12000 [166/779] vat=8/0 Mega=3100/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=5500 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=7/7 reversals=7 fullTicks=1501 IDLE charges=3 gas=0+1750 salt=6000 [2900/0/2600/500] water=12000 [174/779] vat=12/0 Mega=3092/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE EVENT n=1 t=5729 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=8/8 reversals=8 fullTicks=1730 DROPPING charges=2 gas=0+1750 salt=6000 [4300/0/1600/100] water=12000 [231/168] vat=8/0 Mega=3580/0 SU=65536+10240
+LIVE EVENT n=0 t=5730 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=8 fullTicks=1731 DROPPING charges=2 gas=0+1750 salt=6000 [4300/0/1600/100] water=12000 [231/168] vat=8/0 Mega=3580/0 SU=65536+10240
+LIVE EVENT n=1 t=5747 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=8/8 reversals=8 fullTicks=1748 HOLDING_VALVES charges=2 gas=240+1760 salt=6000 [300/4000/1500/200] water=12000 [175/60] vat=13/0 Mega=3724/0 SU=65536+10240
+LIVE EVENT n=0 t=5749 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=8 fullTicks=1750 HOLDING_VALVES charges=2 gas=240+1760 salt=6000 [300/4000/1500/200] water=12000 [188/44] vat=25/0 Mega=3732/0 SU=65536+10240
+LIVE PLANT 0 t=6000 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=8 fullTicks=2001 IDLE charges=2 gas=0+2000 salt=6000 [1100/1968/2332/600] water=12000 [43/680] vat=13/0 Mega=3236/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=6000 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=8/8 reversals=8 fullTicks=2001 IDLE charges=2 gas=0+2000 salt=6000 [1100/1936/2364/600] water=12000 [56/664] vat=25/0 Mega=3244/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 0 t=6500 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=8 fullTicks=2501 IDLE charges=2 gas=0+2000 salt=6000 [3500/0/2100/400] water=12000 [147/896] vat=8/0 Mega=2920/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=6500 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=8/8 reversals=8 fullTicks=2501 IDLE charges=2 gas=0+2000 salt=6000 [3500/0/2100/400] water=12000 [155/896] vat=8/0 Mega=2912/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE EVENT n=1 t=6603 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=9/9 reversals=9 fullTicks=2604 DROPPING charges=1 gas=0+2000 salt=6000 [4200/0/1700/100] water=12000 [287/760] vat=8/0 Mega=2920/0 SU=65536+10240
+LIVE EVENT n=0 t=6604 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=9 fullTicks=2605 DROPPING charges=1 gas=0+2000 salt=6000 [4200/0/1700/100] water=12000 [287/760] vat=8/0 Mega=2920/0 SU=65536+10240
+LIVE EVENT n=1 t=6621 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=9/9 reversals=9 fullTicks=2622 HOLDING_VALVES charges=1 gas=240+2010 salt=6000 [200/4000/1600/200] water=12000 [267/656] vat=8/0 Mega=3064/0 SU=65536+10240
+LIVE EVENT n=0 t=6623 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=9 fullTicks=2624 HOLDING_VALVES charges=1 gas=240+2010 salt=6000 [200/4000/1600/200] water=12000 [275/638] vat=8/0 Mega=3072/0 SU=65536+10240
+LIVE PLANT 0 t=7000 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=9 fullTicks=3001 IDLE charges=1 gas=0+2250 salt=6000 [1800/0/3900/300] water=12000 [251/424] vat=8/0 Mega=3292/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=7000 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=9/9 reversals=9 fullTicks=3001 IDLE charges=1 gas=0+2250 salt=6000 [1800/0/3900/300] water=12000 [259/408] vat=8/0 Mega=3300/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE EVENT n=1 t=7476 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=3477 DROPPING charges=0 gas=0+2250 salt=6000 [4200/0/1700/100] water=12000 [140/922] vat=25/0 Mega=2928/0 SU=65536+10240
+LIVE EVENT n=0 t=7477 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=10 fullTicks=3478 DROPPING charges=0 gas=0+2250 salt=6000 [4200/0/1700/100] water=12000 [140/922] vat=25/0 Mega=2928/0 SU=65536+10240
+LIVE EVENT n=1 t=7494 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=3495 HOLDING_VALVES charges=0 gas=240+2260 salt=6000 [200/4000/1600/200] water=12000 [115/1078] vat=8/0 Mega=2784/0 SU=65536+10240
+LIVE EVENT n=0 t=7496 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=10 fullTicks=3497 HOLDING_VALVES charges=0 gas=240+2260 salt=6000 [200/4000/1600/200] water=12000 [123/1076] vat=8/0 Mega=2776/0 SU=65536+10240
+LIVE PLANT 0 t=7500 valve=-32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=10 fullTicks=3501 HOLDING_VALVES charges=0 gas=200+2300 salt=6000 [200/4000/1600/200] water=12000 [155/1072] vat=8/0 Mega=2744/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 1 t=7500 valve=-32.0 MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=3501 HOLDING_VALVES charges=0 gas=180+2320 salt=6000 [200/4000/1600/200] water=12000 [163/1072] vat=8/0 Mega=2736/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE PLANT 0 t=8000 valve=32.0 ASSISTED starterRemoved=320 sends=0/0 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [59/264] vat=8/0 Mega=3652/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE FINAL 0 pass=true checkedTicks=7970 firstFull=593 fullCount=6727 ASSISTED starterRemoved=320 sends=0/0 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [59/264] vat=8/0 Mega=3652/0 SU=65536+10240
+LIVE PLANT 1 t=8000 valve=32.0 MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [67/248] vat=8/0 Mega=3660/0 SU=65536+10240 capacity/stress/sources 2560/256/1 2560/512/1 2560/640/1 2560/128/1 65536/256/1 targets=true/true
+LIVE FINAL 1 pass=true checkedTicks=7970 firstFull=592 fullCount=6728 MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [67/248] vat=8/0 Mega=3660/0 SU=65536+10240
+LIVE END plants=2 t=8000 faults=/
+BUILD SUCCESSFUL in 7m 9s
+
+The five shaft readings are capacity/demand/sources for turbines 1 to 4, then the Mega. A dash means no attached network.
+The two targets are air when true. They are stone in front of the drills when false.
+The fullTicks counter starts at tick 4000. The final fullCount includes the warm-up.
+
+Pinned development stack | Create 6.0.4-73 | runData
+BUILD SUCCESSFUL in 16s
+
+Pinned development stack | Create 6.0.4-73 | build
+BUILD SUCCESSFUL in 912ms
+
+Pinned development stack | Create 6.0.4-73 | runGameTestServer
+138 tests are now running at position 6189491, -59, -2988713!
+PACER self-powered MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [67/248] vat=8/0 Mega=3660/0 SU=65536+10240
+PACER self-powered ASSISTED starterRemoved=320 sends=0/0 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [59/264] vat=8/0 Mega=3652/0 SU=65536+10240
+All 138 required tests passed :)
+BUILD SUCCESSFUL in 37s
+
+Packaged release | Create 6.0.10 | GameTests plus two schematic replays
+140 tests are now running at position 5725728, -59, 13938323!
+SCHEMATIC pacer-brick.nbt placed via Create template Vec3i{x=20, y=15, z=10}
+SCHEMATIC pacer-paper.nbt placed via Create template Vec3i{x=20, y=15, z=10}
+SCHEMATIC pacer-brick.nbt pumped 8 B water, 4 B reserve, 6 B salt STANDBY starterRemoved=-1 sends=0/0 reversals=0 fullTicks=0 IDLE charges=0 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0
+SCHEMATIC pacer-paper.nbt pumped 8 B water, 4 B reserve, 6 B salt STANDBY starterRemoved=-1 sends=0/0 reversals=0 fullTicks=0 IDLE charges=0 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0
+SCHEMATIC pacer-brick.nbt passed ASSISTED starterRemoved=319 sends=0/0 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2500/0/3300/200] water=12000 [77/1444] vat=8/0 Mega=2454/0 SU=65536+10240
+SCHEMATIC pacer-paper.nbt passed MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2500/0/3300/200] water=12000 [77/1444] vat=8/0 Mega=2454/0 SU=65536+10240
+PACER self-powered MANUAL_CREATE starterRemoved=319 sends=10/10 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [67/248] vat=8/0 Mega=3660/0 SU=65536+10240
+PACER self-powered ASSISTED starterRemoved=320 sends=0/0 reversals=10 fullTicks=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [59/264] vat=8/0 Mega=3652/0 SU=65536+10240
+All 140 required tests passed :)
+BUILD SUCCESSFUL in 45s
+
+Historical control | bare elbow under water reserve | both original layouts stalled after one pulse
+ISLAND 8000 manual=true cutoff=319 reversals=1 full=0 IDLE charges=9 gas=0+250 salt=6000 [2000/0/0/4000] water=12000 [8000/0] vat=0/3454 Mega=0/0 SU=0+5120 speeds=32,-32,-32,-32,32,32,32,-32,0,0,0,0,0,0, stress13=256.0 stress14=512.0
+ISLAND 8000 manual=false cutoff=320 reversals=1 full=0 IDLE charges=9 gas=0+250 salt=6000 [2000/0/0/4000] water=12000 [8000/0] vat=0/3454 Mega=0/0 SU=0+5120 speeds=32,-32,-32,-32,32,32,32,-32,0,0,0,0,0,0, stress13=256.0 stress14=512.0
+
+After encasing the salt elbow | prototype with network speeds in RPM
+ISLAND 8000 manual=true cutoff=319 reversals=10 full=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [67/248] vat=8/0 Mega=3660/0 SU=65536+10240 speeds=32,-32,-32,-32,32,32,32,-32,32,32,32,32,32,64, stress13=256.0 stress14=512.0 stress15=640.0 stress16=128.0
+ISLAND 8000 manual=false cutoff=320 reversals=10 full=4001 IDLE charges=0 gas=0+2500 salt=6000 [2600/0/3300/100] water=12000 [59/264] vat=8/0 Mega=3652/0 SU=65536+10240 speeds=32,-32,-32,-32,32,32,32,-32,32,32,32,32,32,64, stress13=256.0 stress14=512.0 stress15=640.0 stress16=128.0
+
+Gearshift trace | first four snapshots with valve stopped. The two starter pumps remain connected.
+DRIVE t=731 phase=VALVES_CLOSING stress=256.0 capacity=2560.0 rpm=32.0 0.0/false -32.0/true -32.0/true
+DRIVE t=732 phase=VALVES_CLOSING stress=256.0 capacity=2560.0 rpm=32.0 0.0/false -32.0/true -32.0/true
+DRIVE t=806 phase=VENTING stress=256.0 capacity=2560.0 rpm=32.0 0.0/false -32.0/true -32.0/true
+DRIVE t=808 phase=VENTING stress=256.0 capacity=2560.0 rpm=32.0 0.0/false -32.0/true -32.0/true

@@ -113,6 +113,7 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
+    includeEmptyDirs = false
     // Keep GameTest classes and test-only structure NBTs out of the published release JAR.
     exclude 'com/zet/modernindustry/gametest/**'
     exclude 'data/modernindustry/structure/empty.nbt'

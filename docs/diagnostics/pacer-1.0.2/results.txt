@@ -1,0 +1,140 @@
+Minecraft 1.21.1 | Modern Industry 1.0.2 | 28 December 2026
+pacer_cavity 398 blocks, 15 states
+pacer_power 114 blocks, 23 states
+pacer_mega 68 blocks, 8 states
+pacer_manual 63 blocks, 14 states
+SHA-256 9caf411bf0fc75e21d8936b141eeff100f47e5846cfcfefd4ec7f019b5cb7f8f modernindustry-1.0.2.jar identical client, GameTest and project copies
+JAR size 1172302 bytes
+Embedded version 1.0.2 entries 761 Ponder structures 14 invalid JSON 0 test classes/structures/cache 0
+Runtime mods ForgeConfigAPIPort-v21.1.3-1.21.1-NeoForge.jar, create-1.21.1-6.0.10.jar, modernindustry-1.0.2.jar
+All four PACER templates regenerated identically
+Imports: 91 Missing in Create 6.0.10: []
+
+Build and development runtime | NeoForge 21.1.172 | Create 6.0.4-73
+[102-runData]
+BUILD SUCCESSFUL in 18s
+[102-build]
+BUILD SUCCESSFUL in 1s
+[102-pinned-runGameTestServer]
+[16:41:13] [Server thread/INFO] [minecraft/GameTestServer]: 136 tests are now running at position -6631762, -59, -599731!
+[16:41:22] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1476/0] vat=12/4 Mega=2640/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[16:41:25] [Server thread/INFO] [minecraft/GameTestServer]: All 136 required tests passed :)
+BUILD SUCCESSFUL in 30s
+[102-pinned-runServer]
+[16:41:43] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.421s)! For help, type "help"
+
+GameTests with the packaged JAR | Create 6.0.10
+		Create 6.0.10 (create)
+		Create: Modern Industry 1.0.2 (modernindustry)
+		NeoForge 21.1.219 (neoforge)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+[16:43:41] [Server thread/INFO] [minecraft/GameTestServer]: 136 tests are now running at position -4074527, -59, -8076121!
+[16:43:49] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1476/0] vat=12/4 Mega=2640/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[16:43:52] [Server thread/INFO] [minecraft/GameTestServer]: All 136 required tests passed :)
+BUILD SUCCESSFUL in 46s
+
+In-game run | PLANT 0 Assisted | PLANT 1 Manual
+		Create 6.0.10 (create)
+		Create: Modern Industry 1.0.2 (modernindustry)
+		Flywheel 1.0.6 (flywheel)
+		NeoForge 21.1.219 (neoforge)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+LIVE Create=6.0.10 ModernIndustry=1.0.2 iris=false oculus=false
+LIVE entering fresh temporary world
+LIVE Two complete plants staged in minecraft:overworld, normal server tick rate 20.0
+LIVE COMMISSIONED ASSISTED and MANUAL_CREATE IDLE charges=4 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [4000/0] vat=0/0 Mega=0/0 SU=0+10240 IDLE charges=4 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [4000/0] vat=0/0 Mega=0/0 SU=0+10240
+LIVE SPRAY 1 t=50
+LIVE RELEASE 1 t=81 valve=-64.0
+LIVE READBACK t=82 charges=3 mode=MANUAL_CREATE phase=DROPPING
+LIVE HOLD EDGE 1 t=100 remaining=3
+LIVE READBACK t=101 charges=3 mode=MANUAL_CREATE phase=HOLDING_VALVES
+LIVE PLANT 0 t=500 valve=64.0 IDLE charges=3 gas=0+250 salt=6000 [3600/0/2400/0] water=12000 [3172/200] vat=8/0 Mega=620/0 SU=65536+10240
+LIVE PLANT 1 t=500 valve=64.0 IDLE charges=3 gas=0+250 salt=6000 [3264/0/2500/236] water=12000 [3192/4] vat=8/0 Mega=776/0 SU=65536+10240
+LIVE SPRAY 2 t=591
+LIVE RELEASE 2 t=622 valve=-64.0
+LIVE READBACK t=623 charges=2 mode=MANUAL_CREATE phase=DROPPING
+LIVE HOLD EDGE 2 t=641 remaining=2
+LIVE READBACK t=642 charges=2 mode=MANUAL_CREATE phase=HOLDING_VALVES
+LIVE PLANT 0 t=1000 valve=64.0 IDLE charges=2 gas=0+500 salt=6000 [2000/0/3900/100] water=12000 [2684/200] vat=8/0 Mega=1120/0 SU=65536+10240
+LIVE PLANT 1 t=1000 valve=64.0 IDLE charges=2 gas=0+500 salt=6000 [2000/0/4000/0] water=12000 [2704/4] vat=8/0 Mega=1276/0 SU=65536+10240
+LIVE SPRAY 3 t=1391
+LIVE RELEASE 3 t=1422 valve=-64.0
+LIVE READBACK t=1423 charges=1 mode=MANUAL_CREATE phase=DROPPING
+LIVE HOLD EDGE 3 t=1441 remaining=1
+LIVE READBACK t=1442 charges=1 mode=MANUAL_CREATE phase=HOLDING_VALVES
+LIVE PLANT 0 t=1500 valve=64.0 COOLDOWN charges=1 gas=0+750 salt=6000 [400/4000/1400/200] water=12000 [2187/200] vat=8/0 Mega=1620/0 SU=65536+10240
+LIVE PLANT 1 t=1500 valve=64.0 VENTING charges=1 gas=0+750 salt=6000 [400/4000/1500/100] water=12000 [2207/4] vat=8/0 Mega=1776/0 SU=65536+10240
+LIVE PLANT 0 t=2000 valve=64.0 IDLE charges=1 gas=0+750 salt=6000 [2864/0/2900/236] water=12000 [1672/200] vat=8/0 Mega=2120/0 SU=65536+10240
+LIVE PLANT 1 t=2000 valve=64.0 IDLE charges=1 gas=0+750 salt=6000 [2800/0/3000/200] water=12000 [1692/4] vat=8/0 Mega=2276/0 SU=65536+10240
+LIVE SPRAY 4 t=2191
+LIVE RELEASE 4 t=2222 valve=-64.0
+LIVE READBACK t=2223 charges=0 mode=MANUAL_CREATE phase=DROPPING
+LIVE HOLD EDGE 4 t=2241 remaining=0
+LIVE READBACK t=2242 charges=0 mode=MANUAL_CREATE phase=HOLDING_VALVES
+LIVE PLANT 0 t=2500 valve=64.0 IDLE charges=0 gas=0+1000 salt=6000 [1600/0/4400/0] water=12000 [1184/200] vat=8/0 Mega=2620/0 SU=65536+10240
+LIVE PLANT 1 t=2500 valve=64.0 IDLE charges=0 gas=0+1000 salt=6000 [1264/0/4500/236] water=12000 [1204/4] vat=8/0 Mega=2776/0 SU=65536+10240
+LIVE PLANT 0 t=3000 valve=64.0 IDLE charges=0 gas=0+1000 salt=6000 [4000/0/1900/100] water=12000 [687/200] vat=8/0 Mega=3120/0 SU=65536+10240
+LIVE PLANT 1 t=3000 valve=64.0 IDLE charges=0 gas=0+1000 salt=6000 [4000/0/2000/0] water=12000 [707/4] vat=8/0 Mega=3276/0 SU=65536+10240
+LIVE PLANT 0 t=3500 valve=64.0 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1372/0] vat=8/0 Mega=2720/0 SU=65536+10240
+LIVE ASSISTED pass=true full=301/301 reversals=4 mismatch=0 samples=3466 valveErrors=0 rpm=64.0 aux=2560 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1372/0] vat=8/0 Mega=2720/0 SU=65536+10240
+LIVE PLANT 1 t=3500 valve=64.0 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1192/0] vat=8/0 Mega=2880/0 SU=65536+10240
+LIVE MANUAL pass=true full=301/301 reversals=4 mismatch=0 samples=3466 valveErrors=0 rpm=64.0 aux=2560 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1192/0] vat=8/0 Mega=2880/0 SU=65536+10240
+LIVE COMMANDS sprays=4 releases=4 extraEdges=4 unexpectedChanges=0
+LIVE modernindustry:pacer_mega finished=true frames=6/6 ticks=804/804
+LIVE modernindustry:pacer_manual finished=true frames=10/10 ticks=1416/1416
+LIVE modernindustry:pacer_cavity finished=true frames=12/12 ticks=1588/1588
+LIVE modernindustry:pacer_power finished=true frames=9/9 ticks=1241/1241
+LIVE modernindustry:electrolyzer finished=true frames=4/4 ticks=396/396
+LIVE modernindustry:electrorefining_cell finished=true frames=4/4 ticks=393/393
+LIVE modernindustry:hydraulic_press finished=true frames=4/4 ticks=393/393
+LIVE modernindustry:centrifuge finished=true frames=4/4 ticks=383/383
+LIVE modernindustry:precision_assembler finished=true frames=5/5 ticks=583/583
+LIVE modernindustry:reaction_vat finished=true frames=4/4 ticks=387/387
+LIVE modernindustry:fuel_burner finished=true frames=4/4 ticks=452/452
+LIVE modernindustry:industrial_turbine finished=true frames=5/5 ticks=553/553
+LIVE modernindustry:fuel_engine finished=true frames=4/4 ticks=372/372
+LIVE modernindustry:engine_cylinder finished=true frames=5/5 ticks=573/573
+LIVE completed 14 scenes, 80 keyframes
+BUILD SUCCESSFUL in 4m 23s
+
+Initial client attempt | counter read too soon on redstone placement, corrected in the run above
+LIVE ASSISTED pass=true full=301/301 reversals=4 mismatch=0 samples=3466 valveErrors=0 rpm=64.0 aux=2560 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1372/0] vat=8/0 Mega=2720/0 SU=65536+10240
+LIVE MANUAL pass=false full=301/301 reversals=4 mismatch=0 samples=3466 valveErrors=0 rpm=64.0 aux=2560 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1192/0] vat=8/0 Mega=2880/0 SU=65536+10240
+LIVE COMMANDS sprays=4 releases=4 extraEdges=4 unexpectedChanges=3
+LIVE completed 14 scenes, 80 keyframes
+
+Runtime settings and selected development warnings from repeat run
+[16:48:58] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: AMD Radeon RX 6600 XT (radeonsi, navi23, ACO, DRM 3.64, 7.0.0-56-generic) GL version 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1, AMD
+[16:49:00] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+simulationDistance:5
+renderDistance:5
+guiScale:2
+overrideWidth:1280
+overrideHeight:720
+resourcePacks:["vanilla"]
+
+Ponder motion inspection | natural playback near Mega step 4 and Manual step 9
+LIVE Create=6.0.10 ModernIndustry=1.0.2 iris=false oculus=false
+LIVE opening test world for scene motion pass
+LIVE NATURAL pacer_mega t=459 relativeToKeyframe=0
+LIVE NATURAL pacer_mega t=469 relativeToKeyframe=10
+LIVE NATURAL pacer_mega t=479 relativeToKeyframe=20
+LIVE NATURAL pacer_mega t=489 relativeToKeyframe=30
+LIVE NATURAL pacer_mega t=499 relativeToKeyframe=40
+LIVE NATURAL pacer_mega t=509 relativeToKeyframe=50
+LIVE NATURAL pacer_mega t=519 relativeToKeyframe=60
+LIVE NATURAL pacer_mega t=529 relativeToKeyframe=70
+LIVE NATURAL pacer_mega t=539 relativeToKeyframe=80
+LIVE modernindustry:pacer_mega finished=true frames=6/6 ticks=804/804
+LIVE NATURAL pacer_manual t=1147 relativeToKeyframe=0
+LIVE NATURAL pacer_manual t=1157 relativeToKeyframe=10
+LIVE NATURAL pacer_manual t=1167 relativeToKeyframe=20
+LIVE NATURAL pacer_manual t=1177 relativeToKeyframe=30
+LIVE NATURAL pacer_manual t=1187 relativeToKeyframe=40
+LIVE NATURAL pacer_manual t=1197 relativeToKeyframe=50
+LIVE NATURAL pacer_manual t=1207 relativeToKeyframe=60
+LIVE NATURAL pacer_manual t=1217 relativeToKeyframe=70
+LIVE NATURAL pacer_manual t=1227 relativeToKeyframe=80
+LIVE modernindustry:pacer_manual finished=true frames=10/10 ticks=1416/1416
+LIVE completed 2 scenes, 16 keyframes
+BUILD SUCCESSFUL in 1m 6s

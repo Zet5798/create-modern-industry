@@ -2,6 +2,32 @@
 
 All notable changes to Create: Modern Industry.
 
+## [1.0.2] - 2026-12-28
+
+### Fixed
+- Manual PACER ignores extra Drop Breech pulses during the drop, detonation and valve hold. A second signal during the hold can no longer spend the next charge or interrupt the seal.
+- A linked breech waits while its console chunk is unavailable. It resumes without replaying a held signal.
+- A removed breech rejects deliveries through previously opened item handlers, so the sender keeps the charge.
+- The Manual Ponder lesson now shows the two separate inputs and the falling charge. Shorter captions leave more room for the controls.
+- Regenerating the Mega Steam Turbine lesson preserves the 5×5×1 casing ring and single front shaft.
+
+### Added
+- Eight Minecraft regression tests cover repeated pulses, missing or removed blocks, saving mid-drop and all four horizontal turbine orientations.
+- Two additional GameTests cover cold starts and sustained turbine power in Assisted and Manual modes. The [build guide](docs/PACER_SELF_POWERED.md) includes two empty Create schematics.
+
+## [1.0.1] - 2026-12-28
+
+CurseForge launch release adding standalone/improperly-set-up `Drop Breech` bomb deployment & destruction, `Manual` mode Pulse 2 on the `Drop Breech`, updated `PACER Operator's Manual` & Ponder captions, and embedded icon/JAR polish.
+
+### Added
+- **Standalone `Drop Breech` Bomb Mechanics:** Any `Drop Breech` — even without a completed cube or mounted `PACER Console` — stores `#modernindustry:pacer_charges` (`16` standard / `8` capsules) in a local magazine (auto-transferring into a console when linked later, dropping contents if broken). On a rising redstone edge, it drops a live spinning charge straight down and detonates destructively (`6.0` Standard / `12.0` High-Yield Capsule), overriding PACER block resistance from `1200F` → `6F` so nearby walls, ports, and even the `Drop Breech` itself can be destroyed. Honors `pacer.destructiveFailures` and TNT protection events; ignores held/post-reload signals.
+- **GameTests:** Added `pacerStandaloneDropBreechDestroysBlocks`, `pacerStandaloneDropBreechRespectsConfig`, `pacerStandaloneBreechTransfersToConsole`, `pacerManualEarlyBreechPulseDetonates`, and `pacerStandaloneBreechBreaksOnRemove` (`128/128` total).
+
+### Changed
+- **PACER Manual Mode Pulse 2:** Pulse 1 remains on the button below the `Gas Scrubber` (sprays + seals the `Fluid Valve`), while Pulse 2 moves to a rising redstone edge on the **`Drop Breech`**. Triggering Pulse 2 early, unsealed, without salt, or on an unformed chamber cancels to `Standby` and drops a live destructive bomb. Formed `Standby` / `Assisted` chambers stay safe under the existing op-only armed override.
+- **Operator's Manual, Ponder & Docs:** Updated all 8 pages of the lectern-ready **`PACER Operator's Manual`**, `pacer_manual` Ponder captions, `pacer_cavity` caption (`Poured Concrete` → `vanilla concrete`), `docs/PACER.md`, and `README.md`.
+- **Release Polish:** Upgraded embedded `src/main/resources/logo.png` (`256×256` → `512×512`) and set `includeEmptyDirs = false` on `tasks.jar` (dropping the empty `data/modernindustry/structure/` directory entry).
+
 ## [1.0.0] - 2026-12-27
 
 First full public release for Minecraft `1.21.1` / NeoForge `21.1.172+` / Create `6.0.4–6.0.10+`. Includes all milestones below plus these final changes:

@@ -1,0 +1,58 @@
+Create: Modern Industry 1.0.1 | offline Minecraft verification | 2026-12-28
+9e19f4e Release v1.0.1
+9aacd5f766cc4c6da721891890ace19ed95f0bc147b69ce8afb4a43f3cc7802c  build/libs/modernindustry-1.0.1.jar
+eb7481e0fbffa11cb34691b62a338455b6ec5812a0ceee8f142f51d3d14205bb  docs/diagnostics/pacer-1.0.1/proposed.patch
+
+[base-runData]
+BUILD SUCCESSFUL in 34s
+[base-build]
+BUILD SUCCESSFUL in 7s
+[base-runGameTestServer]
+[16:30:22] [Server thread/INFO] [minecraft/GameTestServer]: 128 tests are now running at position 5636932, -59, 12186327!
+[16:30:29] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1476/0] vat=12/4 Mega=2640/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[16:30:32] [Server thread/INFO] [minecraft/GameTestServer]: All 128 required tests passed :)
+BUILD SUCCESSFUL in 36s
+[base-runServer]
+[16:30:57] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.459s)! For help, type "help"
+[edge-runGameTestServer]
+[16:31:56] [Server thread/INFO] [minecraft/GameTestServer]: 136 tests are now running at position -4197360, -59, 14299057!
+[16:31:59] [Server thread/ERROR] [minecraft/LogTestReporter]: pacerunloadedbreechowner failed at -4197304, -60, 14299057! Unloaded owner treated as standalone: returned=0 falling=0.100000024
+[16:32:04] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1476/0] vat=12/4 Mega=2640/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[16:32:05] [Server thread/ERROR] [minecraft/LogTestReporter]: pacerremovedhatchrejectscachedinput failed at -4197334, -60, 14299387! Removed Drop Breech swallowed a charge through the cached handler
+[16:32:05] [Server thread/ERROR] [minecraft/LogTestReporter]: pacersecondedgeduringhold failed at -4197360, -60, 14299279! Second edge during hold: charges=0 manual=false phase=IDLE falling=0.25
+[16:32:07] [Server thread/INFO] [minecraft/GameTestServer]: 3 required tests failed :(
+BUILD FAILED in 38s
+[proposed-runData]
+BUILD SUCCESSFUL in 25s
+[proposed-build]
+BUILD SUCCESSFUL in 1s
+[proposed-runGameTestServer]
+[16:36:41] [Server thread/INFO] [minecraft/GameTestServer]: 136 tests are now running at position 8613400, -59, 826834!
+[16:36:49] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [6000/0/0/0] water=12000 [1476/0] vat=12/4 Mega=2640/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[16:36:52] [Server thread/INFO] [minecraft/GameTestServer]: All 136 required tests passed :)
+BUILD SUCCESSFUL in 29s
+[proposed-runServer]
+[16:37:12] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.449s)! For help, type "help"
+
+Create 6.0.10 static check (base, then proposed)
+Imports: 91 Missing in Create 6.0.10: []
+Imports: 91 Missing in Create 6.0.10: []
+
+Ponder playback in the Minecraft client (base)
+[16:33:45] [Render thread/ERROR] [minecraft/Options]: Error parsing option value 4 for option Simulation Distance: Value 4 outside of range [5:33]
+REVIEW entering fresh temporary world
+REVIEW modernindustry:pacer_mega finished=true frames=6/6 ticks=804/804
+REVIEW modernindustry:pacer_manual finished=true frames=10/10 ticks=1402/1402
+REVIEW modernindustry:pacer_cavity finished=true frames=12/12 ticks=1588/1588
+REVIEW modernindustry:pacer_power finished=true frames=9/9 ticks=1241/1241
+REVIEW completed 4 scenes, 37 keyframes
+BUILD SUCCESSFUL in 1m 11s
+
+Ponder playback in the Minecraft client (proposed)
+REVIEW entering fresh temporary world
+REVIEW modernindustry:pacer_mega finished=true frames=6/6 ticks=804/804
+REVIEW modernindustry:pacer_manual finished=true frames=10/10 ticks=1416/1416
+REVIEW modernindustry:pacer_cavity finished=true frames=12/12 ticks=1588/1588
+REVIEW modernindustry:pacer_power finished=true frames=9/9 ticks=1241/1241
+REVIEW completed 4 scenes, 37 keyframes
+BUILD SUCCESSFUL in 1m 3s

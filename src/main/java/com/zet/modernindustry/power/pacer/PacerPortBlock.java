@@ -67,6 +67,15 @@ public class PacerPortBlock extends Block implements IBE<PacerPortBlockEntity>, 
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (state.is(PacerBlocks.DROP_BREECH.get()) && !newState.is(state.getBlock())
+                && level.getBlockEntity(pos) instanceof PacerPortBlockEntity port) {
+            port.dropLocalContents();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     @Override public Class<PacerPortBlockEntity> getBlockEntityClass() { return PacerPortBlockEntity.class; }
     @Override public BlockEntityType<? extends PacerPortBlockEntity> getBlockEntityType() {
         return PacerBlockEntities.PACER_PORT.get();

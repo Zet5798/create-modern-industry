@@ -28,7 +28,7 @@ For each of the five overhead machines, leave one clear block above the workspac
 
 Start with a **Fuel Engine** on Synthetic Fuel. Leave the shaft end clear for the drive and pipe fuel into the back. A plain engine still delivers **1,024 SU at 32 RPM**.
 
-1. Craft an **Engine Cylinder** with copper, brass and copper sheets in the top row. Put a piston between two Refined Iron Plates in the middle and a Gear Blank directly below the piston.
+1. Craft an **Engine Cylinder** with copper, brass and copper sheets in the top row. Put a piston between two Iron Sheets (`#c:plates/iron`) in the middle and a Gear Blank directly below the piston.
 2. Click the side of the engine to fit the cylinder. Point the grille away from the engine. Click the grille with a wrench to reverse a cylinder. Use the other faces to turn it.
 3. Fit the next cylinder directly opposite the first. An opposed pair earns 512 SU. Leave space under the engine for the lower cylinder.
 4. For extra power, place an **Encased Fan** directly against a grille. Power it from outside and blow inward at 32 RPM or faster. Check the fan count with Engineer’s Goggles. Reverse the fan if the count stays at zero.
@@ -65,23 +65,22 @@ Hold the Ponder key on an **Engine Cylinder** to see the sequence in game. The e
 
 Put the **Hydraulic Press** two blocks above the **Depot** with one clear block in between. Power a side shaft, fill the press or connect a drainable fluid supply, then place the item on the Depot. A full press buffer can be recovered with an empty bucket.
 
-| Iron or copper input | Fluid per stroke | Result |
+| Iron, copper, gold, or zinc input | Fluid per stroke | Result |
 |---|---:|---|
-| Ordinary ingot | 100 mB Water | 1 Create sheet |
-| Refined ingot | 100 mB Water | 1 Refined Plate |
-| Ordinary ingot | 250 mB Oxygen | 1 refined ingot |
-| Refined ingot | 100 mB Oxygen | 2 Create sheets |
+| Ordinary iron or copper ingot | 100 mB Water | 1 Create sheet |
+| Ordinary iron or copper ingot | 100 mB Oxygen | 2 Create sheets |
+| Raw iron, copper, gold, or zinc | 150 mB Oxygen | 1 ingot + 50% bonus ingot (merged on Depot/Belt) |
 
-The finished ingot stays available for collection. Pick it up and put it back to perform the second Oxygen stroke. Use a Basin for multi-ingredient jobs such as a Gear Blank. Check Engineer’s Goggles for blocked clearance, recipe and fluid warnings.
+Use a Basin for multi-ingredient jobs such as a Gear Blank (`2×` iron/copper sheets + `250 mB` water). Check Engineer’s Goggles for blocked clearance, recipe and fluid warnings.
 
 ## Watch a component come together
 
-Mount the **Precision Assembler** two blocks above a Basin. Place a Refined Plate, Gear Blank and Electron Tube in the Basin, then supply 250 mB Hydrogen through the head or Basin. Turn a side shaft. At 16 RPM the cycle takes six seconds.
+Mount the **Precision Assembler** two blocks above a Basin. Place an Iron or Copper Sheet (`#c:plates/iron` or `#c:plates/copper`), Gear Blank and Electron Tube in the Basin, then supply 250 mB Hydrogen through the head or Basin. Turn a side shaft. At 16 RPM the cycle takes six seconds.
 
 The gripper lifts each part, traverses the screw and seats it on the copper jig. The final stroke joins the parts, and the finished Industrial Component drops into the Basin. Stop rotation mid-cycle to inspect a step. Beyond 24 blocks the gripper and table keep moving, while component icons are hidden unless you use a spyglass. JEI shows the parts for the selected recipe.
 
 ## Read the buckets
 
-Brass valves mark the five gases. The four liquids have open rims. Each bucket carries a distinct symbol, including separate marks for Steam and Spent Steam.
+Brass valves mark the virtual gases. Open rims mark the placeable liquids. Each bucket carries a distinct symbol, including separate marks for Steam, Spent Steam, and Vent Gas (v1.0.0 ships 12 fluids in total; the historical sheet below predates the removal of refined metal items).
 
 ![All 19 item sprites with their inventory names](foundry/items.png)

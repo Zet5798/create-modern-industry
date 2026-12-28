@@ -57,7 +57,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.pacer.auto", "PACER · Assisted");
         add("modernindustry.pacer.manual", "PACER · Manual");
         add("modernindustry.pacer.spray_request", "Ready · Pulse below the scrubber to spray");
-        add("modernindustry.pacer.release", "Sealed · Pulse again to release");
+        add("modernindustry.pacer.release", "Sealed · Power Drop Breech to release");
+        add("modernindustry.pacer.breech.empty", "Unlinked Drop Breech · Load a pulse charge (redstone drops live)");
+        add("modernindustry.pacer.breech.standalone", "Unlinked Drop Breech · %s charges · Redstone drops live!");
         add("modernindustry.pacer.reverse", "Reverse the Fluid Valve with a Gearshift");
         add("modernindustry.pacer.reopen", "Drive the vertical Fluid Valve forward to open");
         add("modernindustry.pacer.internal", "Internal Blast Valve");
@@ -123,21 +125,21 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.modernindustry.incomplete_fusion_capsule", "Incomplete Fusion Capsule");
         add("item.modernindustry.pacer_manual", "PACER Operator's Manual");
         add("book.modernindustry.pacer_manual.page_1",
-                "§lPACER Manual\nManual Mode Guide§r\n\nTwo-pulse control using Create valves, a Gearshift and Redstone Links.\n\nPlace this book on a Lectern next to your console, or open Ponder on the Console or Scrubber.");
+                "§lPACER Manual\nManual Mode Guide§r\n\nTwo-pulse control using Create valves, a Gearshift, Redstone Links and the Drop Breech.\n\nPlace on a Lectern near your console, or open Ponder on the Console or Scrubber.");
         add("book.modernindustry.pacer_manual.page_2",
-                "§l1. Required Parts§r\n• Vertical Fluid Valve below Blast Valve\n• Gearshift + drive (+ open, - close)\n• Redstone Link pair\n• Button below the Gas Scrubber (front & below Console if bare)");
+                "§l1. Required Parts§r\n• Vertical Fluid Valve below Blast Valve\n• Gearshift + drive (+ open, - close)\n• Redstone Link pair\n• Pulse 1 button below Gas Scrubber\n• Pulse 2 redstone input on Drop Breech");
         add("book.modernindustry.pacer_manual.page_3",
                 "§l2. Modes & Setup§r\nWrench the Console front or Scrubber outer face before mounting Links:\n• Amber: Standby\n• Green: Assisted\n• Blue: Manual\n\nA Deployer wrench cannot select Manual.");
         add("book.modernindustry.pacer_manual.page_4",
                 "§l3. Start Checks§r\nWait for Goggles:\nReady · Pulse below the scrubber to spray\n\nNeeds: sealed shell, loaded charge, cold salt >= batch, hot salt <= 1/4 batch, gas space (250 or 500 mB), and open valve.");
         add("book.modernindustry.pacer_manual.page_5",
-                "§l4. Two-Pulse Cycle§r\n§lPulse 1:§r sprays (20 t), keeps charge, sends redstone 15 to reverse valve.\n\nWait for full reverse (320+ RPM-ticks, e.g. 5 t @ -64 RPM) and:\nSealed · Pulse again to release\n\n§lPulse 2:§r fires.");
+                "§l4. Two-Pulse Cycle§r\n§lPulse 1 (Scrubber):§r sprays (20 t), sends redstone 15 to close valve.\n\nWait for full seal (320+ RPM-ticks) and:\nSealed · Power Drop Breech to release\n\n§lPulse 2 (Drop Breech):§r fires.");
         add("book.modernindustry.pacer_manual.page_6",
                 "§l5. Hold & Reopen§r\nAfter the hold (default 45 t), redstone clears to 0 and the Gearshift reopens the valve (Reopening, 20 t).\n\nHot outlet stays shut until open. Default cooldown: 200 t from cycle start.");
         add("book.modernindustry.pacer_manual.page_7",
-                "§l6. Signals & Stop§r\nRising edges only: held, early or reloaded inputs are ignored. Turn OFF then ON.\n\nReloading mid-seal resets reverse tracking.\n\nEmpty-hand click stops to Standby and keeps unspent charges.");
+                "§l6. Danger & Signals§r\nRising edges only; reloaded inputs are ignored.\n\n§cWARNING:§r Powering Drop Breech early, unsealed, unlinked, or without salt drops a LIVE charge that destroys nearby blocks and walls!");
         add("book.modernindustry.pacer_manual.page_8",
-                "§l7. Quick Fixes§r\n• Reverse Fluid Valve: link receiver mode & frequency.\n• Drive forward: check Gearshift / power.\n• Scrub Vent Gas: spin Scrubber, clear top pipe.\n• Valve stalled: check SU stress.");
+                "§l7. Quick Fixes§r\n• Reverse Fluid Valve: link receiver mode & frequency.\n• Drive forward: check Gearshift / power.\n• Scrub Vent Gas: spin Scrubber, clear top pipe.\n• Empty hand stops safely before Pulse 2.");
         add("fluid_type.modernindustry.molten_salt", "Molten Salt");
         add("fluid_type.modernindustry.superheated_molten_salt", "Superheated Molten Salt");
         add("fluid_type.modernindustry.vent_gas", "Vent Gas");

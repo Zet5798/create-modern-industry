@@ -1,4 +1,4 @@
-// Rebuild the three complete 1.21.1 StructureTemplates used by PACER Ponder.
+// Rebuild the four complete 1.21.1 StructureTemplates used by PACER Ponder.
 // Every occupied point belongs to the source structure, including high ports,
 // so Ponder's bounds, camera pivot and layer selections match the instructions.
 const fs = require('node:fs');
@@ -23,11 +23,11 @@ const point = (type,mode,offset) => record(tag('Type',8,string('create:'+type)),
 const frequency = (key,id) => tag(key,10,record(tag('id',8,string(id)),tag('count',3,number(1))));
 
 const only = process.argv.slice(2);
-function template(name,width,height,layout) {
+function template(name,width,height,layout,depth=width) {
     if (only.length && !only.includes(name)) return;
     const blocks=[], palette=[], ids=new Map(), locations=new Set();
     function place(x,y,z,id,properties={},data=null) {
-        assert(Math.min(x,y,z)>=0 && Math.max(x,z)<width && y<height);
+        assert(Math.min(x,y,z)>=0 && x<width && z<depth && y<height);
         assert(!locations.has([x,y,z].join()), 'double placement at '+[x,y,z]);
         locations.add([x,y,z].join());
         const key=JSON.stringify({id,properties});
@@ -40,9 +40,9 @@ function template(name,width,height,layout) {
         const nbt=data ? tag('nbt',10,record(tag('id',8,string(id)),...data)) : Buffer.alloc(0);
         blocks.push(record(vec('pos',[x,y,z]),tag('state',3,number(ids.get(key))),nbt));
     }
-    for(let x=0;x<width;x++)for(let z=0;z<width;z++)place(x,0,z,'create:andesite_casing');
+    for(let x=0;x<width;x++)for(let z=0;z<depth;z++)place(x,0,z,'create:andesite_casing');
     layout(place);
-    const raw=tag('',10,record(tag('DataVersion',3,number(3955)),vec('size',[width,height,width]),
+    const raw=tag('',10,record(tag('DataVersion',3,number(3955)),vec('size',[width,height,depth]),
         list('blocks',10,blocks),list('palette',10,palette),list('entities',10,[])));
     fs.writeFileSync('src/main/resources/assets/modernindustry/ponder/'+name+'.nbt', gzipSync(raw,{level:9}));
     console.log(name,blocks.length,'blocks,',palette.length,'states');
@@ -122,21 +122,21 @@ template('pacer_power',9,6,place=>{
     }
 });
 
-template('pacer_mega',7,7,place=>{
-    for(let z=1;z<=5;z++){
-        if(z===1)place(3,4,z,'mega_turbine',{facing:'north'});
-        else place(3,4,z,'mega_turbine_shaft',{axis:'z'});
-        for(let x=2;x<=4;x++)for(let y=3;y<=5;y++)
-            if(x!==3||y!==4)place(x,y,z,'mega_turbine_casing');
-    }
-    place(3,4,0,'create:shaft',{axis:'z'});
-    for(let y of [2,6])place(3,y,1,'create:mechanical_pump',{facing:'down'});
-    place(3,1,1,'create:fluid_tank');
-    place(2,1,1,'create:stockpile_switch',{target:'wall',facing:'east',level:5});
-});
+template('pacer_mega',9,9,place=>{
+    place(4,5,2,'mega_turbine',{facing:'north'});
+    for(let x=2;x<=6;x++)for(let y=3;y<=7;y++)
+        if(x===2||x===6||y===3||y===7)place(x,y,2,'mega_turbine_casing');
+    place(4,5,1,'mega_turbine_shaft',{axis:'z'});
+    place(4,5,0,'create:shaft',{axis:'z'});
+    for(let y of [8,2])place(4,y,2,'create:mechanical_pump',{facing:'down'});
+    place(4,1,2,'create:fluid_tank');
+    place(3,1,2,'create:stockpile_switch',{target:'wall',facing:'east',level:5});
+},5);
 
 template('pacer_manual',7,6,place=>{
     const pump=(x,y,z,facing)=>place(x,y,z,'create:mechanical_pump',{facing});
+    place(1,3,0,'drop_breech');
+    place(1,4,0,'minecraft:stone_button',{face:'floor',facing:'north'});
     place(1,2,4,'pacer_console',{facing:'north'});
     place(1,2,3,'gas_scrubber',{facing:'south'});
     place(0,2,3,'create:creative_motor',{facing:'east'});

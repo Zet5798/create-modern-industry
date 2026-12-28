@@ -27,6 +27,9 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class PacerChamber {
+    static final float STANDARD_BREECH_POWER = 6.0F;
+    static final float HIGH_YIELD_BREECH_POWER = 12.0F;
+
     private PacerChamber() {}
 
     public static void register(IEventBus bus) {
@@ -110,6 +113,51 @@ public final class PacerChamber {
             public boolean shouldBlockExplode(Explosion explosion, BlockGetter world, BlockPos pos, BlockState state,
                     float strength) {
                 return vulnerable(pos, state);
+            }
+        }, origin, power, false, Level.ExplosionInteraction.TNT);
+    }
+
+    static boolean isPacerDestructible(BlockState state) {
+        var block = state.getBlock();
+        return block instanceof PacerPartBlock
+                || block instanceof PacerPortBlock
+                || block instanceof PacerNozzleBlock
+                || block instanceof PacerConsoleBlock
+                || block instanceof HeatExchangerBlock
+                || block instanceof GasScrubberBlock
+                || state.is(PacerBlocks.ROCK_SALT.get());
+    }
+
+    static BlockPos findImpact(ServerLevel level, BlockPos breechPos) {
+        int minY = level.getMinBuildHeight();
+        int lowestY = Math.max(minY, breechPos.getY() - 64);
+        BlockPos lastAir = breechPos.below();
+        for (int y = breechPos.getY() - 1; y >= lowestY; y--) {
+            BlockPos probe = new BlockPos(breechPos.getX(), y, breechPos.getZ());
+            if (!level.isLoaded(probe)) break;
+            if (!level.getBlockState(probe).getCollisionShape(level, probe).isEmpty()) return probe;
+            lastAir = probe;
+        }
+        return lastAir;
+    }
+
+    static void blast(ServerLevel level, BlockPos breechPos, BlockPos impactPos, boolean highYield) {
+        float power = highYield ? HIGH_YIELD_BREECH_POWER : STANDARD_BREECH_POWER;
+        if (!ModConfig.pacerDestructiveFailures()) {
+            pulse(level, impactPos);
+            return;
+        }
+        // Lower PACER shell/port resistance (normally 1200F) to steel-level 6F so an
+        // uncontained or improperly set-up drop breaks nearby walls and ports while leaving
+        // obsidian and bedrock untouched. Uses TNT interaction for protection events.
+        // Place the blast just above the impacted surface so rays aren't attenuated inside it.
+        Vec3 origin = new Vec3(impactPos.getX() + 0.5, impactPos.getY() + 1.05, impactPos.getZ() + 0.5);
+        level.explode(null, null, new ExplosionDamageCalculator() {
+            @Override
+            public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter world, BlockPos p,
+                    BlockState state, FluidState fluid) {
+                if (isPacerDestructible(state)) return Optional.of(6.0F);
+                return super.getBlockExplosionResistance(explosion, world, p, state, fluid);
             }
         }, origin, power, false, Level.ExplosionInteraction.TNT);
     }

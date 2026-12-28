@@ -345,8 +345,37 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         requiresDrive = pendingCharge = high = false;
         remaining = interval = reserved = 0;
         reverseTravel = 0;
+        if (bounds != null) {
+            var valve = port(bounds.valve());
+            if (valve != null) valve.latch(0);
+            var hatch = port(bounds.breech());
+            if (hatch != null) hatch.latch(0);
+        }
         phase = formed ? Phase.IDLE : Phase.INVALID;
         sync();
+    }
+
+    /** Called by the linked Drop Breech on a rising redstone edge in Manual mode or when unformed. */
+    void onBreechPulse(ServerLevel server) {
+        if (bounds == null || !operational()) return;
+        // The fluid exchange commits before HOLDING_VALVES. Keep the hatch interlocked
+        // through the entire hold even after completed has caught up to cycle.
+        if (phase == Phase.DROPPING || phase == Phase.DETONATING || phase == Phase.HOLDING_VALVES) return;
+        if (formed && !manual()) return;
+        var breech = port(bounds.breech());
+        if (breech == null || !hasCharge()) return;
+        if (formed && manual() && phase == Phase.VALVES_CLOSING && remaining == 0 && pendingCharge
+                && (!requiresDrive || sealConfirmed()) && cold >= reserved && hot + reserved <= SALT_CAPACITY
+                && pressure + gasBatch() <= GAS_CAPACITY) {
+            if (!validate(server) || !pendingCharge) return;
+            advance(server);
+            return;
+        }
+        // Early Manual Pulse 2 or an unformed chamber with a console: drop live and destroy blocks.
+        ItemStack one = charges.copyWithCount(1);
+        charges.shrink(1);
+        cancelPending();
+        breech.triggerDrop(server, one);
     }
 
     // The control wire is under the external scrubber, away from the top gas pipe,
@@ -407,7 +436,8 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
             }
             if (remaining == 0) {
                 if (phase == Phase.VALVES_CLOSING && pendingCharge) {
-                    if ((requiresDrive && !sealConfirmed()) || (manual() && !command)) return;
+                    if (requiresDrive && !sealConfirmed()) return;
+                    if (manual()) return; // Pulse 2 arrives on the Drop Breech redstone input.
                     if (!validate(server) || !pendingCharge) return;
                 }
                 if (phase == Phase.VENTING && requiresDrive && !drive().open()) return;

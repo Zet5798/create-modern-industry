@@ -4,7 +4,8 @@ A kinetic-first **Create** addon for Minecraft `1.21.1` (NeoForge) that upgrades
 
 **Mod ID:** `modernindustry`  
 **Display name:** `Create: Modern Industry`  
-**Version:** `1.0.0` · [Download Latest Release](https://github.com/Zet5798/create-modern-industry/releases/latest)  
+**Version:** `1.0.2` · [Download Latest Release](https://github.com/Zet5798/create-modern-industry/releases/latest)
+
 **Target:** Minecraft `1.21.1` · NeoForge `21.1.172+` · Create `6.0.4–6.0.10+` · Optional: `JEI`
 
 ---
@@ -28,7 +29,8 @@ A kinetic-first **Create** addon for Minecraft `1.21.1` (NeoForge) that upgrades
 3. **Project PACER (Endgame Pulsed Thermal Power)**
    - Variable-size hollow `7³–15³` pulse chambers using `Cavity Liner`, `Armored Viewport`, `Drop Breech`, `Spray Nozzle`, `Sump Drain`, `Blast Valve`, and `PACER Console` (with `Rock Salt` or any of the 16 vanilla Minecraft concrete blocks as backing for chambers larger than `7³`).
    - Native Create integration: Chutes, Mechanical Arms, Brass Funnels, Deployers, Wrench-selectable `Standby`/`Assisted`/`Manual` modes, Redstone Links + Gearshift + reversible `Create Fluid Valve`, Threshold Switches, and Display Links.
-   - Dedicated **`pacer_manual` Ponder lesson** and lectern-compatible **`PACER Operator's Manual`** (`Book` + `Redstone` + `Salt`).
+   - **Real Drop Breech bomb hazard:** unlinked or incomplete `Drop Breech` blocks store `#modernindustry:pacer_charges` locally and drop a live destructive bomb (`6.0` Standard / `12.0` Capsule, breaking normal blocks and PACER panels) on a rising redstone edge. In **Manual** mode, Pulse 1 (below scrubber) seals the valve and Pulse 2 (redstone on `Drop Breech`) fires safely — early/unready triggers detonate destructively!
+   - Dedicated **`pacer_manual` Ponder lesson** and lectern-compatible **`PACER Operator's Manual`** (`Book` + `Redstone` + `Salt`, updated for `Drop Breech` Pulse 2 and hazard warnings).
    - **`5×5×1` Mega Steam Turbine** — `16` outer casings around an open `3×3` interior with a `3×3` octagonal shroud, 12-blade spinning rotor, thickened kinetic `Mega Turbine Shaft` (`0.0 SU` relay), and up to `65,536 SU` at `64 RPM`. Crafted exclusively in Create **Mechanical Crafters** (`5×5`, `3×5`, `3×3`).
    - Natural non-ore **Rock Salt Domes** in new Overworld terrain (configurable), plus heated salt packing/mixing recipes.
 
@@ -42,7 +44,7 @@ A kinetic-first **Create** addon for Minecraft `1.21.1` (NeoForge) that upgrades
 ## Foundry Visuals & Media
 
 - [Watch the Precision Assembler](docs/foundry/gantry.mp4) · [See the radial Fuel Engine](docs/foundry/radial.mp4) · [Workshop guide](docs/WORKSHOP.md)
-- [Build and commission PACER](docs/PACER.md) · [Create controls guide](docs/PACER.md#build-the-create-controls) · [PACER verification report](docs/PACER_TEST.md)
+- [Build and commission PACER](docs/PACER.md) · [Self-powered plant and schematics](docs/PACER_SELF_POWERED.md) · [Create controls guide](docs/PACER.md#build-the-create-controls) · [1.0.2 plant and Ponder tests](docs/PACER_1.0.2_TEST.md)
 - [Original Foundry gallery](docs/foundry/in-game.png) · [Interactive model comparison](docs/foundry/compare.html) · [Factory test report](docs/FACTORY_TEST.md)
 
 ## Documentation
@@ -56,8 +58,8 @@ A kinetic-first **Create** addon for Minecraft `1.21.1` (NeoForge) that upgrades
 ## Requirements & Installation
 
 1. Install **Minecraft `1.21.1`** and **NeoForge `21.1.172+`**.
-2. Install **Create `6.0.4–6.0.10+`** (Ponder and Flywheel are bundled with Create).
-3. Drop `modernindustry-1.0.0.jar` into your `mods/` folder.
+2. Install **Create `6.0.4–6.0.10+`**. For Create 6.0.10, use NeoForge 21.1.219 or later. Ponder and Flywheel are bundled with Create.
+3. Place `modernindustry-1.0.2.jar` in your `mods/` folder. Remove the previous Modern Industry JAR when updating.
 4. Optional: install **JEI** for recipe viewer pages.
 
 ## Building from Source

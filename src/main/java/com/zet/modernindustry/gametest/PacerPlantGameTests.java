@@ -66,8 +66,8 @@ public class PacerPlantGameTests {
 
     // No inventories in the fixture. The test only reads the running machines after startup.
     private final java.util.List<BlockPos> motors = new java.util.ArrayList<>();
-    private final ServerLevel level;
-    private final BlockPos origin;
+    final ServerLevel level;
+    final BlockPos origin;
 
     public PacerPlantGameTests() {
         this(null, BlockPos.ZERO);
@@ -78,15 +78,15 @@ public class PacerPlantGameTests {
         this.origin = origin;
     }
 
-    private void place(int x, int y, int z, BlockState state) {
+    void place(int x, int y, int z, BlockState state) {
         level.setBlockAndUpdate(origin.offset(x, y, z), state);
     }
 
-    private void place(int x, int y, int z, Block block) {
+    void place(int x, int y, int z, Block block) {
         place(x, y, z, block.defaultBlockState());
     }
 
-    private void motor(int x, int y, int z, Direction facing) {
+    void motor(int x, int y, int z, Direction facing) {
         place(x, y, z, AllBlocks.CREATIVE_MOTOR.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, facing));
         motors.add(origin.offset(x, y, z));
         var motor = (SmartBlockEntity) level.getBlockEntity(origin.offset(x, y, z));
@@ -102,7 +102,7 @@ public class PacerPlantGameTests {
         place(x, y, z, state);
     }
 
-    private void encasedPipe(int x, int y, int z, Direction... outlets) {
+    void encasedPipe(int x, int y, int z, Direction... outlets) {
         var state = AllBlocks.ENCASED_FLUID_PIPE.get().defaultBlockState();
         for (Direction side : Direction.values())
             state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), false);
@@ -111,7 +111,7 @@ public class PacerPlantGameTests {
         place(x, y, z, state);
     }
 
-    private void pump(int x, int y, int z, Direction flow, Direction gear, Direction drive) {
+    void pump(int x, int y, int z, Direction flow, Direction gear, Direction drive) {
         place(x, y, z, AllBlocks.MECHANICAL_PUMP.get().defaultBlockState().setValue(DirectionalKineticBlock.FACING, flow));
         var p = new BlockPos(x, y, z).relative(gear);
         place(p.getX(), p.getY(), p.getZ(), AllBlocks.COGWHEEL.get().defaultBlockState()
@@ -227,6 +227,8 @@ public class PacerPlantGameTests {
         installLink(3, 3, 6, true);
     }
 
+    ItemStack linkFrequency() { return new ItemStack(Items.COPPER_INGOT); }
+
     private void installLink(int x, int y, int z, boolean receiver) {
         place(x, y, z, AllBlocks.REDSTONE_LINK.get().defaultBlockState()
                 .setValue(BlockStateProperties.FACING, NORTH).setValue(RedstoneLinkBlock.RECEIVER, receiver));
@@ -236,7 +238,7 @@ public class PacerPlantGameTests {
         var tag = new CompoundTag();
         tag.putBoolean("Transmitter", !receiver);
         tag.put("FrequencyFirst", new ItemStack(PacerBlocks.ROCK_SALT.get()).save(level.registryAccess()));
-        tag.put("FrequencyLast", new ItemStack(Items.COPPER_INGOT).save(level.registryAccess()));
+        tag.put("FrequencyLast", linkFrequency().save(level.registryAccess()));
         link.loadWithComponents(tag, level.registryAccess());
     }
 

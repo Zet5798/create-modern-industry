@@ -308,4 +308,48 @@ public class PacerPowerLoopGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 130)
+    public static void megaNorthRotation(GameTestHelper h) { checkRing(h, Direction.NORTH); }
+    @GameTest(template = "pacer_hall", timeoutTicks = 130)
+    public static void megaSouthRotation(GameTestHelper h) { checkRing(h, Direction.SOUTH); }
+    @GameTest(template = "pacer_hall", timeoutTicks = 130)
+    public static void megaWestRotation(GameTestHelper h) { checkRing(h, Direction.WEST); }
+    @GameTest(template = "pacer_hall", timeoutTicks = 130)
+    public static void megaEastRotation(GameTestHelper h) { checkRing(h, Direction.EAST); }
+
+    private static void checkRing(GameTestHelper h, Direction front) {
+        BlockPos center = HEAD.above(3);
+        var right = front.getClockWise();
+        for (int x = -2; x <= 2; x++)
+            for (int y = -2; y <= 2; y++)
+                if (Math.max(Math.abs(x), Math.abs(y)) == 2)
+                    h.setBlock(center.relative(right, x).above(y), PacerBlocks.MEGA_TURBINE_CASING.get());
+        h.setBlock(center, PacerBlocks.MEGA_TURBINE.get().defaultBlockState().setValue(MegaTurbineBlock.FACING, front));
+        h.setBlock(center.relative(front), PacerBlocks.MEGA_TURBINE_SHAFT.get().defaultBlockState()
+                .setValue(MegaTurbineShaftBlock.AXIS, front.getAxis()));
+        h.setBlock(center.relative(front, 2), AllBlocks.SHAFT.get().defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, front.getAxis()));
+        MegaTurbineBlockEntity turbine = h.getBlockEntity(center);
+        KineticBlockEntity shaft = h.getBlockEntity(center.relative(front, 2));
+        h.runAfterDelay(12, () -> {
+            h.assertTrue(turbine.isAssembled(), "Failed to assemble " + front);
+            h.assertTrue(port(h, center.above(2), Direction.UP).fill(ReactionVatBlockEntity.steamStack(2000),
+                    FluidAction.EXECUTE) == 2000, "Inlet rejected steam");
+        });
+        h.runAfterDelay(28, () -> {
+            h.assertTrue(turbine.getAllocatedSu() == 65536 && Math.abs(shaft.getSpeed()) == 64, "No power " + front);
+            h.setBlock(center.relative(right).above(), Blocks.STONE);
+        });
+        h.runAfterDelay(48, () -> {
+            h.assertTrue(!turbine.isAssembled() && turbine.getAllocatedSu() == 0 && shaft.getSpeed() == 0, "Blocked rotor spinning " + front);
+            h.setBlock(center.relative(right).above(), Blocks.AIR);
+        });
+        h.runAfterDelay(72, () -> {
+            int drained = port(h, center.below(2), Direction.DOWN).drain(2000, FluidAction.EXECUTE).getAmount();
+            h.assertTrue(drained > 0 && drained + turbine.getSteamAmount() == 2000
+                    && turbine.getAllocatedSu() == 65536 && Math.abs(shaft.getSpeed()) == 64, "Bad restart " + front);
+            h.succeed();
+        });
+    }
 }

@@ -158,20 +158,23 @@ public class PacerCavityGameTests {
         h.runAfterDelay(48, () -> h.setBlock(trigger, Blocks.AIR));
         h.runAfterDelay(82, () -> {
             h.assertTrue(c.shouldCloseValve() && c.chargeCount() == 1, "Missing close request " + c.status());
-            h.setBlock(trigger, Blocks.REDSTONE_BLOCK); // too early, still open
+            h.setBlock(trigger, Blocks.REDSTONE_BLOCK); // extra scrubber pulse ignored
         });
         h.runAfterDelay(90, () -> {
             h.assertTrue(c.chargeCount() == 1 && c.hotSalt() == 0, "Manual request bypassed seal");
             h.setBlock(reverse, Blocks.REDSTONE_BLOCK);
+            h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK); // held across reload must not replay
             reload(h, c);
+            if (h.getBlockEntity(BREECH) instanceof PacerPortBlockEntity bp) reload(h, bp);
         });
         h.runAfterDelay(140, () -> {
             h.assertTrue(c.manual() && c.shouldCloseValve() && c.chargeCount() == 1, "Stale request replayed");
             h.setBlock(trigger, Blocks.AIR);
+            h.setBlock(BREECH.above(), Blocks.AIR);
         });
-        h.runAfterDelay(145, () -> h.setBlock(trigger, Blocks.REDSTONE_BLOCK));
+        h.runAfterDelay(145, () -> h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK));
         h.runAfterDelay(152, () -> {
-            h.assertTrue(c.chargeCount() == 0 && c.shouldCloseValve(), "Fresh edge failed " + c.status() + c.driveLabel());
+            h.assertTrue(c.chargeCount() == 0 && c.shouldCloseValve(), "Fresh breech edge failed " + c.status() + c.driveLabel());
             wrench(h, BREECH, true);
             wrench(h, WALL, true);
             wrench(h, CONSOLE, true);
@@ -189,6 +192,150 @@ public class PacerCavityGameTests {
                     "Expected exactly one completed manual pulse");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 240)
+    public static void pacerStandaloneDropBreechDestroysBlocks(GameTestHelper h) {
+        BlockPos breech = new BlockPos(10, 16, 10);
+        BlockPos floor = new BlockPos(10, 7, 10);
+        for (int x = 5; x <= 15; x++)
+            for (int z = 5; z <= 15; z++)
+                h.setBlock(new BlockPos(x, 7, z), Math.abs(x - 10) <= 1 && Math.abs(z - 10) <= 1
+                        ? PacerBlocks.CAVITY_LINER.get() : Blocks.STONE);
+        h.setBlock(floor.east(2).above(), Blocks.STONE); // unobstructed stone wall within 6.0 blast radius
+        h.setBlock(breech, PacerBlocks.DROP_BREECH.get());
+        h.setBlock(breech.above(), Blocks.REDSTONE_BLOCK);
+        var cap = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(breech), Direction.UP);
+        h.assertTrue(cap != null, "Standalone breech exposed no UP item handler");
+        h.assertTrue(cap.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(2), false).isEmpty(),
+                "Standalone breech rejected pulse charges");
+        PacerPortBlockEntity port = h.getBlockEntity(breech);
+        h.runAfterDelay(4, () -> {
+            reload(h, port);
+            h.assertTrue(cap.getStackInSlot(0).getCount() == 2, "Held redstone or reload fired standalone breech");
+            h.setBlock(breech.above(), Blocks.AIR);
+        });
+        h.runAfterDelay(8, () -> h.setBlock(breech.above(), Blocks.REDSTONE_BLOCK));
+        h.runAfterDelay(35, () -> {
+            h.assertTrue(h.getBlockState(breech).is(PacerBlocks.DROP_BREECH.get())
+                    && cap.getStackInSlot(0).getCount() == 1,
+                    "Standalone breech did not retain remaining charge (count=" + cap.getStackInSlot(0).getCount() + ")");
+            h.assertTrue(h.getBlockState(floor).isAir(), "Standard pulse charge failed to break Cavity Liner");
+            h.assertTrue(h.getBlockState(floor.east(1)).isAir(), "Standard pulse charge failed to break adjacent Cavity Liner");
+            h.assertTrue(h.getBlockState(floor.east(2).above()).isAir(),
+                    "Standard pulse charge failed to break surrounding stone");
+            // Rebuild floor and verify live High-Yield Capsule creates a wider destructive blast (power 12).
+            h.setBlock(breech.above(), Blocks.AIR);
+            cap.extractItem(0, 16, false);
+            h.setBlock(floor, Blocks.STONE);
+            h.setBlock(floor.east(4).above(), Blocks.STONE);
+            cap.insertItem(0, ModItems.HIGH_YIELD_FUSION_CAPSULE.asStack(1), false);
+        });
+        h.runAfterDelay(39, () -> h.setBlock(breech.above(), Blocks.REDSTONE_BLOCK));
+        h.runAfterDelay(69, () -> {
+            h.assertTrue(h.getBlockState(floor).isAir() && h.getBlockState(floor.east(4).above()).isAir(),
+                    "High-Yield Capsule did not produce wide destructive blast");
+            // Also verify close-range self-destruction of the Drop Breech block itself (6F override).
+            BlockPos lowBreech = new BlockPos(10, 9, 10);
+            h.setBlock(floor, Blocks.STONE);
+            h.setBlock(lowBreech, PacerBlocks.DROP_BREECH.get());
+            var lowCap = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(lowBreech), Direction.UP);
+            lowCap.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(1), false);
+        });
+        h.runAfterDelay(73, () -> h.setBlock(new BlockPos(10, 10, 10), Blocks.REDSTONE_BLOCK));
+        h.runAfterDelay(96, () -> {
+            h.assertTrue(!h.getBlockState(new BlockPos(10, 9, 10)).is(PacerBlocks.DROP_BREECH.get()),
+                    "Close-range blast did not destroy the Drop Breech itself");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 100, batch = "configToggle")
+    public static void pacerStandaloneDropBreechRespectsConfig(GameTestHelper h) {
+        BlockPos breech = new BlockPos(10, 16, 10);
+        BlockPos floor = new BlockPos(10, 7, 10);
+        h.setBlock(floor, PacerBlocks.CAVITY_LINER.get());
+        h.setBlock(breech, PacerBlocks.DROP_BREECH.get());
+        var cap = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(breech), Direction.UP);
+        cap.insertItem(0, ModItems.HIGH_YIELD_FUSION_CAPSULE.asStack(1), false);
+        boolean previous = ModConfig.pacerDestructiveFailures();
+        h.runAfterDelay(4, () -> {
+            ModConfig.PACER_DESTRUCTIVE_FAILURES.set(false);
+            h.setBlock(breech.above(), Blocks.REDSTONE_BLOCK);
+        });
+        h.runAfterDelay(35, () -> {
+            try {
+                h.assertTrue(cap.getStackInSlot(0).isEmpty(), "Capsule did not deploy");
+                h.assertTrue(h.getBlockState(floor).is(PacerBlocks.CAVITY_LINER.get()),
+                        "destructiveFailures=false still broke block");
+            } finally {
+                ModConfig.PACER_DESTRUCTIVE_FAILURES.set(previous);
+            }
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 100)
+    public static void pacerStandaloneBreechTransfersToConsole(GameTestHelper h) {
+        h.setBlock(BREECH, PacerBlocks.DROP_BREECH.get());
+        var cap = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(BREECH), Direction.UP);
+        h.assertTrue(cap != null && cap.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(2), false).isEmpty(),
+                "Could not preload unlinked Drop Breech");
+        // Build the rest of the 7×7×7 chamber around the preloaded Drop Breech without overwriting it.
+        int r = 3;
+        for (BlockPos p : BlockPos.betweenClosed(CENTER.offset(-r, -r, -r), CENTER.offset(r, r, r))) {
+            if (p.equals(BREECH)) continue;
+            if (Math.abs(p.getX() - 10) == r || Math.abs(p.getY() - 10) == r || Math.abs(p.getZ() - 10) == r)
+                h.setBlock(p.immutable(), PacerBlocks.CAVITY_LINER.get());
+        }
+        h.setBlock(CENTER.below(r), PacerBlocks.SUMP_DRAIN.get());
+        h.setBlock(CENTER.below(r + 1), PacerBlocks.BLAST_VALVE.get());
+        for (Direction side : new Direction[]{Direction.EAST, Direction.WEST})
+            h.setBlock(CENTER.relative(side, r).above(r - 1), PacerBlocks.SPRAY_NOZZLE.get()
+                    .defaultBlockState().setValue(PacerNozzleBlock.FACING, side.getOpposite()));
+        h.setBlock(CONSOLE, PacerBlocks.PACER_CONSOLE.get().defaultBlockState()
+                .setValue(PacerConsoleBlock.FACING, Direction.NORTH));
+        PacerConsoleBlockEntity c = h.getBlockEntity(CONSOLE);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(c.isFormed() && c.chargeCount() == 2,
+                    "Linking breech did not transfer local charges into console (got " + c.chargeCount() + ")");
+            PacerPortBlockEntity port = h.getBlockEntity(BREECH);
+            h.assertTrue(port.getStackInSlot(0).getCount() == 2, "Port did not report transferred console stack");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 140)
+    public static void pacerManualEarlyBreechPulseDetonates(GameTestHelper h) {
+        var c = build(h, 3);
+        h.runAfterDelay(4, () -> {
+            h.assertTrue(c.isFormed(), "Chamber did not form");
+            load(h, 0, 1);
+            wrench(h, CONSOLE, false);
+            wrench(h, CONSOLE, false);
+            h.assertTrue(c.manual(), "Did not enter Manual mode");
+        });
+        h.runAfterDelay(8, () -> h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK));
+        h.runAfterDelay(35, () -> {
+            h.assertTrue(!c.manual() && c.chargeCount() == 0,
+                    "Early Manual breech pulse did not cancel to Standby and consume charge");
+            h.assertTrue(!h.getBlockState(CENTER.below(3)).is(PacerBlocks.SUMP_DRAIN.get())
+                    || !h.getBlockState(VALVE).is(PacerBlocks.BLAST_VALVE.get()),
+                    "Early Manual breech pulse did not destroy chamber floor/valve");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void pacerStandaloneBreechBreaksOnRemove(GameTestHelper h) {
+        BlockPos p = new BlockPos(2, 2, 2);
+        h.setBlock(p, PacerBlocks.DROP_BREECH.get());
+        var cap = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(p), Direction.UP);
+        h.assertTrue(cap != null && cap.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(1), false).isEmpty(),
+                "Could not load unlinked breech");
+        h.setBlock(p, Blocks.AIR);
+        h.assertItemEntityPresent(ModItems.STANDARD_PULSE_CHARGE.get(), p, 2.0);
+        h.succeed();
     }
 
     @GameTest(template = "pacer_hall", timeoutTicks = 220)
@@ -367,7 +514,7 @@ public class PacerCavityGameTests {
         }
     }
 
-    private static void reload(GameTestHelper h, PacerConsoleBlockEntity c) {
+    private static void reload(GameTestHelper h, BlockEntity c) {
         var reg = h.getLevel().registryAccess();
         c.loadWithComponents(c.saveWithFullMetadata(reg), reg);
     }
@@ -664,5 +811,100 @@ public class PacerCavityGameTests {
                 && restored.save(new CompoundTag(), registry).getLongArray("Panels").length == 0,
                 "The second chunk did not consume its pending cleanup");
         h.succeed();
+    }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 230)
+    public static void pacerSecondEdgeDuringHold(GameTestHelper h) {
+        var c = build(h, 3);
+        controlDrive(h);
+        var face = CONSOLE.north();
+        var trigger = face.below();
+        var reverse = VALVE.below().west().north();
+        h.runAfterDelay(35, () -> {
+            load(h, 8000, 2);
+            wrench(h, face, false);
+            wrench(h, face, false);
+        });
+        h.runAfterDelay(45, () -> h.setBlock(trigger, Blocks.REDSTONE_BLOCK));
+        h.runAfterDelay(48, () -> h.setBlock(trigger, Blocks.AIR));
+        h.runAfterDelay(70, () -> h.setBlock(reverse, Blocks.REDSTONE_BLOCK));
+        h.runAfterDelay(95, () -> {
+            h.assertTrue(c.manual() && c.status().equals(
+                    net.minecraft.network.chat.Component.translatable("modernindustry.pacer.release")),
+                    "First pulse did not reach sealed state " + c.status());
+            h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK);
+        });
+        h.runAfterDelay(100, () -> h.setBlock(BREECH.above(), Blocks.AIR));
+        h.runAfterDelay(125, () -> {
+            h.assertTrue(c.phase() == PacerConsoleBlockEntity.Phase.HOLDING_VALVES
+                    && c.chargeCount() == 1 && c.hotSalt() == 4000 && c.gas() == 250, "Invalid hold fixture " + c.phase());
+            h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK);
+        });
+        h.runAfterDelay(129, () -> {
+            PacerPortBlockEntity port = h.getBlockEntity(BREECH);
+            h.assertTrue(c.manual() && c.chargeCount() == 1 && c.shouldCloseValve() && port.dropProgress(0) < 0,
+                    "Second edge during hold: charges=" + c.chargeCount() + " manual=" + c.manual()
+                    + " phase=" + c.phase() + " falling=" + port.dropProgress(0));
+            h.setBlock(BREECH.above(), Blocks.AIR);
+        });
+        h.runAfterDelay(172, () -> h.setBlock(reverse, Blocks.AIR));
+        h.runAfterDelay(213, () -> {
+            h.assertTrue(c.isFormed() && c.manual() && c.chargeCount() == 1
+                    && c.hotSalt() == 4000 && c.coldSalt() == 4000 && c.gas() == 250, "Repeated manual release");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 70)
+    public static void pacerStandaloneReloadInFlight(GameTestHelper h) {
+        var pos = new BlockPos(10, 17, 10);
+        var floor = pos.below(11);
+        h.setBlock(floor, Blocks.STONE);
+        h.setBlock(pos, PacerBlocks.DROP_BREECH.get());
+        PacerPortBlockEntity be = h.getBlockEntity(pos);
+        h.assertTrue(be.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(2), false).isEmpty(), "Load failed");
+        h.runAfterDelay(5, () -> h.setBlock(pos.above(), Blocks.REDSTONE_BLOCK));
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(be.dropProgress(0) > 0 && be.dropDistance() == 11, "Unexpected drop distance");
+            reload(h, be);
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(h.getBlockState(floor).isAir() && be.getStackInSlot(0).getCount() == 1
+                    && be.dropProgress(0) < 0, "In-flight reload lost or repeated a drop");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void pacerRemovedHatchRejectsCachedInput(GameTestHelper h) {
+        var pos = new BlockPos(2, 2, 2);
+        h.setBlock(pos, PacerBlocks.DROP_BREECH.get());
+        var cap = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(pos), Direction.UP);
+        h.assertTrue(cap != null, "Missing input");
+        h.setBlock(pos, Blocks.AIR);
+        h.assertTrue(cap.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(), false).getCount() == 1,
+                "Removed Drop Breech swallowed a charge through the cached handler");
+        h.succeed();
+    }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 40)
+    public static void pacerUnloadedBreechOwner(GameTestHelper h) {
+        h.setBlock(BREECH, PacerBlocks.DROP_BREECH.get());
+        PacerPortBlockEntity port = h.getBlockEntity(BREECH);
+        var level = h.getLevel();
+        var owner = port.getBlockPos().east(4096);
+        h.assertTrue(!level.isLoaded(owner), "Test owner unexpectedly loaded");
+        var tag = port.saveWithFullMetadata(level.registryAccess());
+        tag.putLong("Owner", owner.asLong());
+        port.loadWithComponents(tag, level.registryAccess());
+        h.runAfterDelay(4, () -> {
+            var returned = port.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(), false);
+            h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK);
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(!level.isLoaded(owner) && returned.getCount() == 1 && port.dropProgress(0) < 0,
+                        "Unloaded owner treated as standalone: returned=" + returned.getCount() + " falling=" + port.dropProgress(0));
+                h.succeed();
+            });
+        });
     }
 }

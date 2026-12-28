@@ -50,8 +50,8 @@ Spent Steam cannot power a turbine. Pump it to a fan-cooled vat to recover water
 
 ## Key P1 Processing Highlights
 
-- **Hydraulic Press:** `iron/copper ingot + 100 mB water → 1 sheet`, `refined_iron/copper_ingot + oxygen → 2× create:iron/copper_sheet`, `raw_gold/zinc + oxygen → 1 ingot + 50% bonus ingot`, `powdered_obsidian + water → sturdy_sheet`, plus refined plates, gear blanks, and oxygen iron/copper refining.
-- **Electrorefining Hoist:** Iron, Copper, Gold, and Zinc crushed ores (`water` = 1× + trace nuggets; `caustic_solution` = 2× + byproducts; config-scaled for refined iron/copper).
+- **Hydraulic Press:** `iron/copper ingot + 100 mB water → 1 sheet`, `iron/copper ingot + 100 mB oxygen → 2× create:iron/copper_sheet`, `raw iron/copper/gold/zinc + 150 mB oxygen → 1 ingot + 50% bonus ingot`, `powdered_obsidian + water → sturdy_sheet`, plus `gear_blank` (two iron/copper sheets + `250 mB` water).
+- **Electrorefining Hoist:** Iron, Copper, Gold, and Zinc crushed ores (`water` = `1×` ingot + trace byproducts; `caustic_solution` = `1` guaranteed ingot + `50%` bonus ingot + byproducts; iron/copper bonus chances configurable via `electrorefining.ironBonusChance` / `electrorefining.copperBonusChance`).
 - **Centrifuge:** `gravel + water → flint + 35% iron_nugget + 15% clay_ball`, `soul_sand + water → quartz + 25% gold_nugget`, `mud → clay_ball + 50% sand`, `magma_cream → slime_ball + blaze_powder`, `rotten_flesh + caustic → leather`, plus copper sulfate & caustic recovery.
 - **Precision Assembler:** `golden_sheet + cogwheel + large_cogwheel + 250 mB H₂ → 1× precision_mechanism` (zero RNG scrap!), `polished_rose_quartz + iron_sheet + 200 mB H₂ → 2× electron_tube`, plus `industrial_component`.
 - **Create Mixing:** `#minecraft:wool + 100 mB chlorine → white_wool`, `sugar_cane + 150 mB caustic → 2× paper`, `250 mB caustic + 250 mB H₂ + #minecraft:coals (heated) → 500 mB volatile_electrolyte`.
@@ -68,8 +68,12 @@ At 20 ticks/s one exchanger moves 100 mB/s of salt and 200 mB/s of water. Its fo
 
 At full supply and low exhaust the Mega produces 65,536 SU at 64 RPM. At 75% exhaust it loses its 25% bonus, falling to 80% of the cap. A full outlet halts production. Four pipe-fed Industrial Turbines add up to 10,240 SU at 32 RPM. The combined 75,776 SU is gross capacity across the five sources. Pumps, fans, the gas scrubber and speed conversion still need a working drive. Thirty-two smaller turbines with a clear exhaust can outperform a Mega on the same steam supply if the player builds the larger distribution system.
 
-The scrubber consumes 8 SU per RPM and recovers up to 10 mB/t at 32 RPM by default. The console holds 4,000 mB gas. Each standard shot adds 250 mB, each high-yield shot 500. The standard two-pass assembly costs one Sturdy Sheet, two TNT, two Salt and 1,000 mB Hydrogen. A capsule also requires one Industry Core, one Refined Iron Plate and 500 mB of recovered gas.
+The scrubber consumes 8 SU per RPM and recovers up to 10 mB/t at 32 RPM by default. The console holds 4,000 mB gas. Each standard shot adds 250 mB, each high-yield shot 500. The standard two-pass assembly costs one Sturdy Sheet, two TNT, two Salt and 1,000 mB Hydrogen. A capsule also requires one Industry Core, one Iron Sheet (`#c:plates/iron`) and 500 mB of recovered gas.
 
 ### Linked outlet
 
-In the [Create integration run](CREATE_INTEGRATION_TEST.md), the five turbine sources supplied 75,776 gross SU. The separate drive networks for the pumps, fans, scrubber and linked valve registered 2,304 SU in aggregate at the final sample. Budgeting that amount against the gross rating leaves 73,472 SU before any additional loads. Creative Motors supplied those networks during the test, so this is a planning allowance. The test did not demonstrate a self-starting plant.
+The [hand-started plant](PACER_SELF_POWERED.md#power-budget-per-plant) uses three 32 RPM Industrial Turbines to run its own equipment. Their drive networks draw 256, 512 and 640 SU, including two fans blowing over Packed Ice and a reserve water pump. This leaves 74,368 SU across all five shafts before factory loads. Two Mechanical Drills used another 384 SU in the test. The 256 SU Hand Crank can start the valve and two pumps but has no spare capacity.
+
+In the [externally driven 1.0.2 plant test](PACER_1.0.2_TEST.md), the Mega Steam Turbine and four Industrial Turbines supplied 75,776 gross SU per plant. The pumps, fans, scrubber and linked valve registered 2,560 SU together at the final sample. Budgeting that amount leaves 73,216 SU for other loads. This is a planning estimate. Creative Motors powered the auxiliaries separately during the test.
+
+The [earlier integration test](CREATE_INTEGRATION_TEST.md) recorded 2,304 SU on its older layout. The current build uses a dedicated pump for the Mega steam branch.

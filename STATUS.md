@@ -1,5 +1,49 @@
 # STATUS (single source of truth)
 
+## v1.0.2 · Self-powered PACER · 28 December 2026
+
+[Build, startup and schematics](docs/PACER_SELF_POWERED.md) · [Client and server measurements](docs/diagnostics/self-powered/results.txt) · [In-game captures](docs/diagnostics/self-powered/plant.jpg)
+
+- Fixed the cold-start layout. The salt elbow under the water tank needs a casing. A bare elbow stalled both plants after one pulse. Three Industrial Turbines now drive the valve, pumps, fans and scrubber. Packed Ice cools the two fan paths at 32 RPM.
+- Ran Assisted and Manual together in the Create 6.0.10 client with shaders off. No Creative Motors or stored steam. Each started with a 256 SU Hand Crank and took over after roughly 13.5 seconds of cranking. Both finished ten cycles with the crank removed, conserved fluid totals and held 75,776 gross SU for all 4,001 final ticks. Service loads drew 1,408 SU per plant. Two drills on each plant broke stone and drew another 384 SU.
+- Added two permanent GameTests and two empty schematics with independent Link frequencies. All 140 checks passed on Create 6.0.10, including two extra tests that loaded the files via Create and filled the empty plants with hand-driven pumps. All 92 imports resolved. The pinned Create 6.0.4-73 build, data generation and 138/138 permanent GameTests passed. The JAR checksum matches the in-game copy.
+- The fix is in the build layout, tests and guide. The packaged gameplay code and installed profiles are unchanged.
+
+## v1.0.2 · PACER fixes and Create 6.0.10 client verification · 28 December 2026
+
+[Release notes](RELEASE.md) · [Plant tests and Ponder captures](docs/PACER_1.0.2_TEST.md) · [Run excerpts](docs/diagnostics/pacer-1.0.2/results.txt)
+
+- Manual mode ignores extra Drop Breech pulses through the end of the valve hold. A linked breech waits when its console chunk is unavailable. A cached handler returns any charge delivered after removal.
+- Manual Ponder shows a separate release button on the Drop Breech. The Mega template generator preserves the 5×5×1 casing ring and single heavy shaft. Regeneration reproduced all four PACER templates byte for byte.
+- Added eight regression tests. Data generation, build and dedicated server startup passed on the pinned stack. All 136 required GameTests passed with Create 6.0.4-73 on NeoForge 21.1.172 and with the packaged JAR on Create 6.0.10 and NeoForge 21.1.219. All 91 Create imports resolved.
+- In the shader-free 6.0.10 client, an Assisted plant and a Manual plant ran together. Each completed four cycles, recovered 1,000 mB Vent Gas, conserved fluid totals and sustained 75,776 gross SU for all 301 power readings. Separately driven auxiliaries used 2,560 SU per plant. All 14 Ponder scenes finished twice with 80 keyframes per run. A separate normal-speed check confirmed the falling charge and rotating shaft.
+- Built `build/libs/modernindustry-1.0.2.jar` locally. SHA-256 `9caf411bf0fc75e21d8936b141eeff100f47e5846cfcfefd4ec7f019b5cb7f8f`. Dependency pins and installed profiles are unchanged.
+
+## PACER regression review · v1.0.1 · 28 December 2026
+
+[Findings, test matrix and reproduction](docs/PACER_1.0.1_REVIEW.md) · [Proposed patch](docs/diagnostics/pacer-1.0.1/proposed.patch) · [Run excerpts](docs/diagnostics/pacer-1.0.1/results.txt)
+
+**Historical findings resolved in v1.0.2.** The 128 original GameTests passed. On the tagged build, three additional tests failed. Another rising edge during Manual valve hold spent a spare charge and started a live drop. A saved owner in an unloaded chunk let the breech act standalone. A cached handler accepted an item after removal. The Manual Ponder lesson points at the scrubber for Pulse 2. The shipped Mega lesson has the correct ring, but its generator still builds the old housing.
+
+**Original v1.0.1 patch trial.** All 136 GameTests passed in a disposable copy with the patch. Data generation, build and server startup succeeded. Both versions drove the 5×5×1 Mega at 64 RPM in all four horizontal orientations, recovered after an obstruction and held 75,776 gross SU for 301 of 301 samples on the linked plant. Runtime testing used Create 6.0.4-73. All 91 imports resolved against 6.0.10. The review did not apply the patch to project source, replace a local JAR or modify an installed profile.
+
+## v1.0.1 — Standalone Drop Breech detonation, Manual Pulse 2 & CurseForge polish · 2026-12-28
+
+- **Standalone `Drop Breech` (`PacerPortBlock`, `PacerPortBlockEntity`, `PacerChamber`, `PacerRenderers`):** stores `#modernindustry:pacer_charges` locally (`16` standard / `8` capsule) with zero cube or console required; transfers stored charges seamlessly into a console on `link()`, drops contents on break (`onRemove`), shows standalone goggle status, ignores held/post-reload redstone (`sampleSignal = true`), and on a rising redstone edge drops a live spinning charge straight down (`findImpact`, max `64` blocks) that detonates destructively (`6.0` Standard / `12.0` High-Yield Capsule, overriding PACER block resistance `1200F → 6F` so walls, ports, and even the `Drop Breech` itself break; bedrock/obsidian untouched; honors `pacer.destructiveFailures` and `ExplosionInteraction.TNT`).
+- **Manual Mode Pulse 2 (`PacerConsoleBlockEntity`):** Pulse 1 stays below the `Gas Scrubber` (sprays + seals `Fluid Valve`); Pulse 2 moves to a rising redstone edge on the `Drop Breech`. Fires safely when sealed & ready, or cancels to `Standby` and drops a live destructive bomb if triggered early, unsealed, without salt, or on an unformed chamber. Redundant pulses during `DROPPING`/`DETONATING`/`HOLDING_VALVES` are ignored; formed `Standby`/`Assisted` chambers stay safe under existing op-armed Force-Fire rules.
+- **Operator's Manual, Ponder & Release Polish:** updated all 8 pages of `book.modernindustry.pacer_manual.page_1..8` (`186–212/260` visible chars, zero `%`), `PacerStories.MANUAL`, `PacerStories.CAVITY` (`Poured Concrete` → `vanilla concrete`), bumped `mod_version` to `1.0.1` (dependency pins unchanged), upgraded embedded `src/main/resources/logo.png` to `512×512` RGBA, added `includeEmptyDirs = false` on `tasks.jar`, and updated `docs/PACER.md`, `README.md`, `RELEASE.md`, `CHANGELOG.md`, and `docs/curseforge/*` (`CHANGELOG_1.0.1.md`, `DESCRIPTION.md`, `PUBLISH_CHECKLIST.md`).
+- **GameTests (`PacerCavityGameTests`):** updated `pacerManualEdgesAndReload` and added `pacerStandaloneDropBreechDestroysBlocks`, `pacerStandaloneDropBreechRespectsConfig` (`batch = "configToggle"`), `pacerStandaloneBreechTransfersToConsole`, `pacerManualEarlyBreechPulseDetonates`, and `pacerStandaloneBreechBreaksOnRemove`.
+- **Verification:** `./gradlew runData --offline` PASS, `./gradlew build --offline` PASS (`build/libs/modernindustry-1.0.1.jar`, `1.2M`, SHA-256 `9aacd5f766cc4c6da721891890ace19ed95f0bc147b69ce8afb4a43f3cc7802c`), `./gradlew runGameTestServer --offline` **128/128 required tests passed** (`11.73 s`; `PACER steady state full load 301/301`, `salt=6000`, `water=12000`, `gas=1000`, `SU=65536+10240`, `reversals=4`, `auxiliaries=2560 SU`), `timeout 90s ./gradlew runServer --offline` **`Done (0.404s)!`** (`2852` recipes, `2516` advancements, zero errors/`RuntimeDistCleaner`/`NoClassDefFoundError`), Create `6.0.10` check **`Imports: 91 Missing in Create 6.0.10: []`**.
+- **JAR Audit:** `512×512` RGBA `logo.png` present, `0` `gametest` entries, `0` `structure/` entries, `0` `.cache` entries, `pacer_manual.json` and `en_us.json` present.
+
+## CurseForge v1.0.0 release prep · 2026-12-28
+
+- **Option A (tagged `v1.0.0` JAR kept untouched):** `build/libs/modernindustry-1.0.0.jar` (`911K`, SHA-256 `548914dd8119766769f669598c93aced2fa38ddccc3a86b4f522356e8cc6f413`) unchanged — zero edits under `src/`, `build.gradle`, or `gradle.properties`.
+- **CurseForge copy & checklist (`docs/curseforge/`):** created `DESCRIPTION.md` (Project PACER + `5×5×1` Mega Steam Turbine headliners, 5 overhead machines, Rankine/radial power, 12 fluids, explicit modern *Foundry 2027* visual-style callout, all external links placed strictly at the bottom), `CHANGELOG_1.0.0.md`, and `PUBLISH_CHECKLIST.md` (`133`-char summary, categories, relations `create` Required / `jei` Optional, gallery captions).
+- **CurseForge media (`docs/curseforge/media/`):** generated `avatar-512.png` (`512×512` RGBA PNG from `src/main/resources/logo.png`, meeting CurseForge's `400×400` min) and captured **8 fresh `v1.0.0` in-game screenshots** (`01-hero-pacer-mega.jpg` through `08-manual-ponder.jpg`, `854×480` native, zero removed blocks, real `5×5×1` Mega Steam Turbine + `pacer_mega`/`pacer_manual` Ponder scenes) using an isolated scratch `runClient` harness outside the repo.
+- **Stale doc cleanup:** updated `docs/PACER.md` (`four` lessons, `Iron Sheet`), `docs/BALANCE.md` (`oxygen_roast_*`, caustic `1 + 50%` bonus, `Iron Sheet`), and `docs/WORKSHOP.md` (Engine Cylinder, Hydraulic Press, Precision Assembler, 12-fluid bucket note).
+- **Deferred to `v1.0.1`:** `PacerStories.CAVITY` (`Poured Concrete` → `vanilla concrete`) + embedded `src/main/resources/logo.png` (`256→512`) + `includeEmptyDirs = false` on `tasks.jar`.
+
 ## v1.0.0 public GitHub release prep · 2026-12-27
 
 - Bumped `mod_version` to `1.0.0` (dependency pins unchanged).

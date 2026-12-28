@@ -1,0 +1,508 @@
+diff --git a/docs/CREATE_INTEGRATION_PLAN.md b/docs/CREATE_INTEGRATION_PLAN.md
+index fd6a38a770994900d5a83b6a5649b5b2cbbe8533..4a7c8874a76ae2fb291de53b012fc73a1c72eb93 100644
+--- a/docs/CREATE_INTEGRATION_PLAN.md
++++ b/docs/CREATE_INTEGRATION_PLAN.md
+@@ -15,8 +15,8 @@ Revised 26 December 2026 after the [in-game design review](CREATE_INTEGRATION_RE
+ 
+ - Keep the existing Blast Valve as the pressure barrier. For the advanced build, put a **Create Fluid Valve** in the vertical hot pipe immediately below. Drive the shaft through a Gearshift. A Clutch pauses travel. Rotation and the enabled state come from Create. Use the existing port type for old worlds.
+ - The front of a bare console or the outward face of its attached scrubber transmits a close request. A pair of Redstone Links can reverse the Gearshift. Assert the request continuously from closing through the final hold tick. Preserve the gas pipe above the scrubber, side shaft and existing comparator. Extend the existing Display Link and Goggles diagnostics.
+-- The Wrench selects **Standby**, **Assisted** and **Manual**. An empty hand toggles assisted operation. In Assisted, the existing cycle coordinates spray, release and hold. An installed external valve must respond. In Manual, supply separate rising edges from below the scrubber for spray and release. Require a fitted valve, a confirmed seal and sufficient salt and capacity. Wait for forward reopening after hold.
+-- Reject unsafe requests and held signals. Allow cancellation before release without losing the item. Never grant a Deployer operator privileges. Retain the existing session-only operator override and the real consequences of a breach after release. Preserve saves made before the new modes, including already consumed charges.
++- The Wrench selects **Standby**, **Assisted** and **Manual**. An empty hand toggles assisted operation. In Assisted, the existing cycle coordinates spray, release and hold. An installed external valve must respond. In version 1.0.1, pulse below the scrubber to spray, then power the Drop Breech only after the seal is confirmed. An early breech pulse drops a live charge. Require a fitted valve, a confirmed seal and sufficient salt and capacity. Wait for forward reopening after hold.
++- Ignore held signals and repeated edges during the drop, flash and hold. Allow cancellation before release without losing the item. Never grant a Deployer operator privileges. Retain the existing session-only operator override and the real consequences of a breach after release. Preserve saves made before the new modes, including already consumed charges.
+ - Test blocked and reversed drives, reload, stale input, recovery, conservation and the working four-pulse plant. Measure gross output separately from auxiliary loads.
+ 
+ ## C3 · Show the complete build
+diff --git a/docs/MODPACK_API.md b/docs/MODPACK_API.md
+index eba5bb1e92e15d28b1c6bac8d8bfdd57cd1c3c79..5b499e93c755d31b25acd1ed34abaa19379dfa90 100644
+--- a/docs/MODPACK_API.md
++++ b/docs/MODPACK_API.md
+@@ -118,6 +118,6 @@ The directional `modernindustry:engine_cylinder` block uses `facing` for the out
+ ## Create interaction contracts
+ 
+ - The roof breech retains its top item handler. A stock Chute or inserting Funnel can receive a Mechanical Arm delivery. The final reserved item is unavailable for extraction. Keep the existing item stack limits and the `modernindustry:pacer_charges` tag.
+-- The front close request emits 15 from closing through hold. The scrubber forwards it outward. The manual input is directly below the scrubber. The one-shot operator override still reads above the breech. The comparator, pressure Threshold Switch and Display Link have distinct meanings described in the [operator guide](PACER.md#build-the-create-controls).
++- The front close request emits 15 from closing through hold. The scrubber forwards it outward. In Manual mode, Pulse 1 goes below the scrubber. Pulse 2 goes to the Drop Breech after the seal is confirmed. An early Pulse 2 releases a live charge. Repeat edges during the drop, detonation and hold are ignored. The one-shot operator override still reads above the breech. The comparator, pressure Threshold Switch and Display Link have distinct meanings described in the [operator guide](PACER.md#build-the-create-controls).
+ - An optional Create Fluid Valve directly under the Blast Valve selects the external drive in Assisted. Manual requires it. No PACER port changed its saved block entity type. Old `Auto` and active pulse saves retain their meaning. New `Manual`, `RequiresDrive` and `PendingCharge` fields default to false. A pending charge is still in the magazine. No arming session or pending input edge survives a reload.
+ - With a USE Deployer, the Press and Assembler check enabled recipe fluid ingredients before accepting a supply. Other supported machines use their normal sided tank limits. Direct oxygen buckets exceed a burner's 500 mB oxygen capacity. Pipe oxygen from an Item Drain. Each generic drain pass takes up to 1,000 mB from a Fuel Canister, preserving the returned stack's custom data.
+diff --git a/src/generated/resources/assets/modernindustry/lang/en_us.json b/src/generated/resources/assets/modernindustry/lang/en_us.json
+index 47bff21cffe41e95a491b62d3c86ece064883e18..8ffd301e0d0f50bea7ccf757ddf7b4982453f981 100644
+--- a/src/generated/resources/assets/modernindustry/lang/en_us.json
++++ b/src/generated/resources/assets/modernindustry/lang/en_us.json
+@@ -276,22 +276,22 @@
+   "modernindustry.ponder.pacer_cavity.text_9": "Right-click with an empty hand to start Assisted operation. The Console waits for room in the hot tank.",
+   "modernindustry.ponder.pacer_manual.header": "Operating PACER in Manual mode",
+   "modernindustry.ponder.pacer_manual.text_1": "Manual mode requires a vertical Create Fluid Valve directly below the Blast Valve, driven through a Gearshift. Positive RPM opens it.",
+-  "modernindustry.ponder.pacer_manual.text_10": "Unlinked, incomplete, or early Drop Breech pulses drop a live bomb that destroys blocks. Empty-hand right-click stops safely before Pulse 2.",
++  "modernindustry.ponder.pacer_manual.text_10": "An early pulse or an unlinked breech drops a live charge. Right-click empty-handed to cancel before Pulse 2.",
+   "modernindustry.ponder.pacer_manual.text_2": "Power the Gas Scrubber side shaft so it can relay console interactions and scrub Vent Gas.",
+   "modernindustry.ponder.pacer_manual.text_3": "Wrench the front of the Console or Scrubber to cycle Amber (Standby), Green (Assisted) and Blue (Manual). Deployers cannot pick Manual.",
+   "modernindustry.ponder.pacer_manual.text_4": "Mount a transmitting Redstone Link on the Scrubber front and a matching receiver on the Gearshift. Wrench the Gearshift Link into receiver mode.",
+-  "modernindustry.ponder.pacer_manual.text_5": "Place a button directly below the Scrubber (or in front and below a bare Console). This input accepts rising edges only.",
+-  "modernindustry.ponder.pacer_manual.text_6": "Wait for Goggles to show Ready · Pulse below the scrubber to spray, then press once to start Spraying (20 ticks). The charge stays unspent.",
++  "modernindustry.ponder.pacer_manual.text_5": "Place the spray button under the Scrubber. Use a fresh pulse.",
++  "modernindustry.ponder.pacer_manual.text_6": "When Goggles show Ready, press once to spray for 20 ticks.",
+   "modernindustry.ponder.pacer_manual.text_7": "After spraying, the Console outputs redstone 15 to reverse the Gearshift. Do not power the Drop Breech before the valve seals.",
+   "modernindustry.ponder.pacer_manual.text_8": "Once reversed to closed (320+ RPM-ticks negative, e.g. 5 ticks at -64 RPM), Goggles show Sealed · Power Drop Breech to release.",
+-  "modernindustry.ponder.pacer_manual.text_9": "Send Pulse 2 as a rising redstone edge on the Drop Breech to fire safely. After the hold (45 ticks), the signal clears to reopen the valve.",
++  "modernindustry.ponder.pacer_manual.text_9": "For Pulse 2, power the Drop Breech once. The valve reopens after the hold.",
+   "modernindustry.ponder.pacer_mega.header": "Assembling the Mega Steam Turbine",
+   "modernindustry.ponder.pacer_mega.text_1": "Face the Mega Steam Turbine forward. Craft the turbine (5 × 5), shaft (3 × 5) and casings (3 × 3) in Mechanical Crafters.",
+   "modernindustry.ponder.pacer_mega.text_2": "Keep the inner 3 × 3 ring empty and frame it with 16 outer casings to complete the 5 × 5 × 1 turbine.",
+   "modernindustry.ponder.pacer_mega.text_3": "Pipe Steam down into the top-center casing and drain Spent Steam from the bottom-center casing.",
+   "modernindustry.ponder.pacer_mega.text_4": "Attach a heavy Mega Turbine Shaft to the front bearing. Use a 2:1 gear ratio to link a 32 RPM bank.",
+   "modernindustry.ponder.pacer_mega.text_5": "Keep exhaust below three quarters for full power. A full tank stops the rotor until the condensers catch up.",
+-  "modernindustry.ponder.pacer_mega.text_6": "Fit a Threshold Switch to the exhaust buffer. Use its signal to start extra cooling fans before the tank fills.",
++  "modernindustry.ponder.pacer_mega.text_6": "Use a Threshold Switch to start extra fans as exhaust builds.",
+   "modernindustry.ponder.pacer_power.header": "Circulating salt, recovering gas and timing a pulse",
+   "modernindustry.ponder.pacer_power.text_1": "Pump Superheated Molten Salt into the rear of a Primary Heat Exchanger. The cooled salt leaves below.",
+   "modernindustry.ponder.pacer_power.text_2": "Return that salt to the Spray Nozzles. Feed clean Water to either blue side port.",
+diff --git a/src/main/java/com/zet/modernindustry/client/ponder/PacerManualPonderScene.java b/src/main/java/com/zet/modernindustry/client/ponder/PacerManualPonderScene.java
+index e8080b4d21961c850ba194da90b5820da3f9207d..14834608f9d28b6d78aeb9c812a4e37ad7e047a4 100644
+--- a/src/main/java/com/zet/modernindustry/client/ponder/PacerManualPonderScene.java
++++ b/src/main/java/com/zet/modernindustry/client/ponder/PacerManualPonderScene.java
+@@ -27,6 +27,8 @@ public final class PacerManualPonderScene {
+         var scrubberMotor = util.grid().at(0, 2, 3);
+         var button = util.grid().at(1, 1, 3);
+         var transmitter = util.grid().at(1, 2, 2);
++        var breech = util.grid().at(1, 3, 0);
++        var release = breech.above();
+ 
+         var valve = util.grid().at(5, 2, 3);
+         var gearshift = util.grid().at(4, 2, 3);
+@@ -81,14 +83,12 @@ public final class PacerManualPonderScene {
+         scene.effects().indicateRedstone(receiver);
+         scene.idle(95);
+ 
+-        // 7. Reverse drive + early pulse ignored before full seal
++        // 7. Keep the separate release input off until the valve is sealed.
+         driveValve(lesson, util, valve, false);
+         scene.world().modifyBlockEntity(valve.above(), PacerPortBlockEntity.class, be -> be.previewValve(true));
+         scene.effects().rotationDirectionIndicator(valve);
+         lesson.caption(7, valve, PonderPalette.RED, 115);
+-        scene.idle(20);
+-        pulse(lesson, util, button);
+-        scene.idle(95);
++        scene.idle(115);
+ 
+         // 8. Full reverse seal confirmed
+         scene.effects().indicateSuccess(valve.above());
+@@ -96,11 +96,19 @@ public final class PacerManualPonderScene {
+         scene.idle(125);
+ 
+         // 9. Pulse 2: release charge, hold, then reopen
+-        lesson.caption(9, button, PonderPalette.OUTPUT, 125);
++        lesson.reveal(breech);
++        lesson.reveal(release);
++        lesson.caption(9, release, PonderPalette.OUTPUT, 125);
+         scene.idle(10);
+-        pulse(lesson, util, button);
+-        scene.effects().indicateSuccess(button);
+-        scene.idle(55);
++        pulse(lesson, util, release);
++        scene.effects().indicateSuccess(breech);
++        for (int tick = 0; tick <= 28; tick++) {
++            float t = tick / 28f;
++            scene.world().modifyBlockEntity(breech, PacerPortBlockEntity.class, be -> be.previewDrop(t, 2, false));
++            scene.idle(1);
++        }
++        scene.world().modifyBlockEntity(breech, PacerPortBlockEntity.class, be -> be.previewDrop(-1, 0, false));
++        scene.idle(26);
+         scene.world().toggleRedstonePower(links);
+         driveValve(lesson, util, valve, true);
+         scene.world().modifyBlockEntity(valve.above(), PacerPortBlockEntity.class, be -> be.previewValve(false));
+diff --git a/src/main/java/com/zet/modernindustry/datagen/PacerStories.java b/src/main/java/com/zet/modernindustry/datagen/PacerStories.java
+index fd6e495e667c80e9f0c5db3a055224486da075ec..42a8641bea25951e9bc408af40654676f85c41ab 100644
+--- a/src/main/java/com/zet/modernindustry/datagen/PacerStories.java
++++ b/src/main/java/com/zet/modernindustry/datagen/PacerStories.java
+@@ -32,19 +32,19 @@ public enum PacerStories {
+             "Power the Gas Scrubber side shaft so it can relay console interactions and scrub Vent Gas.",
+             "Wrench the front of the Console or Scrubber to cycle Amber (Standby), Green (Assisted) and Blue (Manual). Deployers cannot pick Manual.",
+             "Mount a transmitting Redstone Link on the Scrubber front and a matching receiver on the Gearshift. Wrench the Gearshift Link into receiver mode.",
+-            "Place a button directly below the Scrubber (or in front and below a bare Console). This input accepts rising edges only.",
+-            "Wait for Goggles to show Ready · Pulse below the scrubber to spray, then press once to start Spraying (20 ticks). The charge stays unspent.",
++            "Place the spray button under the Scrubber. Use a fresh pulse.",
++            "When Goggles show Ready, press once to spray for 20 ticks.",
+             "After spraying, the Console outputs redstone 15 to reverse the Gearshift. Do not power the Drop Breech before the valve seals.",
+             "Once reversed to closed (320+ RPM-ticks negative, e.g. 5 ticks at -64 RPM), Goggles show Sealed · Power Drop Breech to release.",
+-            "Send Pulse 2 as a rising redstone edge on the Drop Breech to fire safely. After the hold (45 ticks), the signal clears to reopen the valve.",
+-            "Unlinked, incomplete, or early Drop Breech pulses drop a live bomb that destroys blocks. Empty-hand right-click stops safely before Pulse 2."),
++            "For Pulse 2, power the Drop Breech once. The valve reopens after the hold.",
++            "An early pulse or an unlinked breech drops a live charge. Right-click empty-handed to cancel before Pulse 2."),
+     MEGA("pacer_mega", "Assembling the Mega Steam Turbine",
+             "Face the Mega Steam Turbine forward. Craft the turbine (5 × 5), shaft (3 × 5) and casings (3 × 3) in Mechanical Crafters.",
+             "Keep the inner 3 × 3 ring empty and frame it with 16 outer casings to complete the 5 × 5 × 1 turbine.",
+             "Pipe Steam down into the top-center casing and drain Spent Steam from the bottom-center casing.",
+             "Attach a heavy Mega Turbine Shaft to the front bearing. Use a 2:1 gear ratio to link a 32 RPM bank.",
+             "Keep exhaust below three quarters for full power. A full tank stops the rotor until the condensers catch up.",
+-            "Fit a Threshold Switch to the exhaust buffer. Use its signal to start extra cooling fans before the tank fills.");
++            "Use a Threshold Switch to start extra fans as exhaust builds.");
+ 
+     public final String id;
+     public final String title;
+diff --git a/src/main/java/com/zet/modernindustry/gametest/PacerCavityGameTests.java b/src/main/java/com/zet/modernindustry/gametest/PacerCavityGameTests.java
+index 5a700315438919481565e323f13ce11779aeb26d..6212b879c450181515deca42983fb42acbb62581 100644
+--- a/src/main/java/com/zet/modernindustry/gametest/PacerCavityGameTests.java
++++ b/src/main/java/com/zet/modernindustry/gametest/PacerCavityGameTests.java
+@@ -812,4 +812,99 @@ public class PacerCavityGameTests {
+                 "The second chunk did not consume its pending cleanup");
+         h.succeed();
+     }
++
++    @GameTest(template = "pacer_hall", timeoutTicks = 230)
++    public static void pacerSecondEdgeDuringHold(GameTestHelper h) {
++        var c = build(h, 3);
++        controlDrive(h);
++        var face = CONSOLE.north();
++        var trigger = face.below();
++        var reverse = VALVE.below().west().north();
++        h.runAfterDelay(35, () -> {
++            load(h, 8000, 2);
++            wrench(h, face, false);
++            wrench(h, face, false);
++        });
++        h.runAfterDelay(45, () -> h.setBlock(trigger, Blocks.REDSTONE_BLOCK));
++        h.runAfterDelay(48, () -> h.setBlock(trigger, Blocks.AIR));
++        h.runAfterDelay(70, () -> h.setBlock(reverse, Blocks.REDSTONE_BLOCK));
++        h.runAfterDelay(95, () -> {
++            h.assertTrue(c.manual() && c.status().equals(
++                    net.minecraft.network.chat.Component.translatable("modernindustry.pacer.release")),
++                    "First pulse did not reach sealed state " + c.status());
++            h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK);
++        });
++        h.runAfterDelay(100, () -> h.setBlock(BREECH.above(), Blocks.AIR));
++        h.runAfterDelay(125, () -> {
++            h.assertTrue(c.phase() == PacerConsoleBlockEntity.Phase.HOLDING_VALVES
++                    && c.chargeCount() == 1 && c.hotSalt() == 4000 && c.gas() == 250, "Invalid hold fixture " + c.phase());
++            h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK);
++        });
++        h.runAfterDelay(129, () -> {
++            PacerPortBlockEntity port = h.getBlockEntity(BREECH);
++            h.assertTrue(c.manual() && c.chargeCount() == 1 && c.shouldCloseValve() && port.dropProgress(0) < 0,
++                    "Second edge during hold: charges=" + c.chargeCount() + " manual=" + c.manual()
++                    + " phase=" + c.phase() + " falling=" + port.dropProgress(0));
++            h.setBlock(BREECH.above(), Blocks.AIR);
++        });
++        h.runAfterDelay(172, () -> h.setBlock(reverse, Blocks.AIR));
++        h.runAfterDelay(213, () -> {
++            h.assertTrue(c.isFormed() && c.manual() && c.chargeCount() == 1
++                    && c.hotSalt() == 4000 && c.coldSalt() == 4000 && c.gas() == 250, "Repeated manual release");
++            h.succeed();
++        });
++    }
++
++    @GameTest(template = "pacer_hall", timeoutTicks = 70)
++    public static void pacerStandaloneReloadInFlight(GameTestHelper h) {
++        var pos = new BlockPos(10, 17, 10);
++        var floor = pos.below(11);
++        h.setBlock(floor, Blocks.STONE);
++        h.setBlock(pos, PacerBlocks.DROP_BREECH.get());
++        PacerPortBlockEntity be = h.getBlockEntity(pos);
++        h.assertTrue(be.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(2), false).isEmpty(), "Load failed");
++        h.runAfterDelay(5, () -> h.setBlock(pos.above(), Blocks.REDSTONE_BLOCK));
++        h.runAfterDelay(10, () -> {
++            h.assertTrue(be.dropProgress(0) > 0 && be.dropDistance() == 11, "Unexpected drop distance");
++            reload(h, be);
++        });
++        h.runAfterDelay(40, () -> {
++            h.assertTrue(h.getBlockState(floor).isAir() && be.getStackInSlot(0).getCount() == 1
++                    && be.dropProgress(0) < 0, "In-flight reload lost or repeated a drop");
++            h.succeed();
++        });
++    }
++
++    @GameTest(template = "empty")
++    public static void pacerRemovedHatchRejectsCachedInput(GameTestHelper h) {
++        var pos = new BlockPos(2, 2, 2);
++        h.setBlock(pos, PacerBlocks.DROP_BREECH.get());
++        var cap = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(pos), Direction.UP);
++        h.assertTrue(cap != null, "Missing input");
++        h.setBlock(pos, Blocks.AIR);
++        h.assertTrue(cap.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(), false).getCount() == 1,
++                "Removed Drop Breech swallowed a charge through the cached handler");
++        h.succeed();
++    }
++
++    @GameTest(template = "pacer_hall", timeoutTicks = 40)
++    public static void pacerUnloadedBreechOwner(GameTestHelper h) {
++        h.setBlock(BREECH, PacerBlocks.DROP_BREECH.get());
++        PacerPortBlockEntity port = h.getBlockEntity(BREECH);
++        var level = h.getLevel();
++        var owner = port.getBlockPos().east(4096);
++        h.assertTrue(!level.isLoaded(owner), "Test owner unexpectedly loaded");
++        var tag = port.saveWithFullMetadata(level.registryAccess());
++        tag.putLong("Owner", owner.asLong());
++        port.loadWithComponents(tag, level.registryAccess());
++        h.runAfterDelay(4, () -> {
++            var returned = port.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(), false);
++            h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK);
++            h.runAfterDelay(3, () -> {
++                h.assertTrue(!level.isLoaded(owner) && returned.getCount() == 1 && port.dropProgress(0) < 0,
++                        "Unloaded owner treated as standalone: returned=" + returned.getCount() + " falling=" + port.dropProgress(0));
++                h.succeed();
++            });
++        });
++    }
+ }
+diff --git a/src/main/java/com/zet/modernindustry/gametest/PacerPowerLoopGameTests.java b/src/main/java/com/zet/modernindustry/gametest/PacerPowerLoopGameTests.java
+index dc674e482ab1ebae51340f90544e1e3169a78ed3..a864b56f30f48734e75377f9c7f083d05c10d1d6 100644
+--- a/src/main/java/com/zet/modernindustry/gametest/PacerPowerLoopGameTests.java
++++ b/src/main/java/com/zet/modernindustry/gametest/PacerPowerLoopGameTests.java
+@@ -308,4 +308,48 @@ public class PacerPowerLoopGameTests {
+             h.succeed();
+         });
+     }
++
++    @GameTest(template = "pacer_hall", timeoutTicks = 130)
++    public static void megaNorthRotation(GameTestHelper h) { checkRing(h, Direction.NORTH); }
++    @GameTest(template = "pacer_hall", timeoutTicks = 130)
++    public static void megaSouthRotation(GameTestHelper h) { checkRing(h, Direction.SOUTH); }
++    @GameTest(template = "pacer_hall", timeoutTicks = 130)
++    public static void megaWestRotation(GameTestHelper h) { checkRing(h, Direction.WEST); }
++    @GameTest(template = "pacer_hall", timeoutTicks = 130)
++    public static void megaEastRotation(GameTestHelper h) { checkRing(h, Direction.EAST); }
++
++    private static void checkRing(GameTestHelper h, Direction front) {
++        BlockPos center = HEAD.above(3);
++        var right = front.getClockWise();
++        for (int x = -2; x <= 2; x++)
++            for (int y = -2; y <= 2; y++)
++                if (Math.max(Math.abs(x), Math.abs(y)) == 2)
++                    h.setBlock(center.relative(right, x).above(y), PacerBlocks.MEGA_TURBINE_CASING.get());
++        h.setBlock(center, PacerBlocks.MEGA_TURBINE.get().defaultBlockState().setValue(MegaTurbineBlock.FACING, front));
++        h.setBlock(center.relative(front), PacerBlocks.MEGA_TURBINE_SHAFT.get().defaultBlockState()
++                .setValue(MegaTurbineShaftBlock.AXIS, front.getAxis()));
++        h.setBlock(center.relative(front, 2), AllBlocks.SHAFT.get().defaultBlockState()
++                .setValue(BlockStateProperties.AXIS, front.getAxis()));
++        MegaTurbineBlockEntity turbine = h.getBlockEntity(center);
++        KineticBlockEntity shaft = h.getBlockEntity(center.relative(front, 2));
++        h.runAfterDelay(12, () -> {
++            h.assertTrue(turbine.isAssembled(), "Failed to assemble " + front);
++            h.assertTrue(port(h, center.above(2), Direction.UP).fill(ReactionVatBlockEntity.steamStack(2000),
++                    FluidAction.EXECUTE) == 2000, "Inlet rejected steam");
++        });
++        h.runAfterDelay(28, () -> {
++            h.assertTrue(turbine.getAllocatedSu() == 65536 && Math.abs(shaft.getSpeed()) == 64, "No power " + front);
++            h.setBlock(center.relative(right).above(), Blocks.STONE);
++        });
++        h.runAfterDelay(48, () -> {
++            h.assertTrue(!turbine.isAssembled() && turbine.getAllocatedSu() == 0 && shaft.getSpeed() == 0, "Blocked rotor spinning " + front);
++            h.setBlock(center.relative(right).above(), Blocks.AIR);
++        });
++        h.runAfterDelay(72, () -> {
++            int drained = port(h, center.below(2), Direction.DOWN).drain(2000, FluidAction.EXECUTE).getAmount();
++            h.assertTrue(drained > 0 && drained + turbine.getSteamAmount() == 2000
++                    && turbine.getAllocatedSu() == 65536 && Math.abs(shaft.getSpeed()) == 64, "Bad restart " + front);
++            h.succeed();
++        });
++    }
+ }
+diff --git a/src/main/java/com/zet/modernindustry/power/pacer/PacerConsoleBlockEntity.java b/src/main/java/com/zet/modernindustry/power/pacer/PacerConsoleBlockEntity.java
+index fcd16b61167a79c0e5b612791245d55ce8991aa7..4d94c5de1b0ccfaa175ff072a66cc63efb923b50 100644
+--- a/src/main/java/com/zet/modernindustry/power/pacer/PacerConsoleBlockEntity.java
++++ b/src/main/java/com/zet/modernindustry/power/pacer/PacerConsoleBlockEntity.java
+@@ -358,8 +358,9 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
+     /** Called by the linked Drop Breech on a rising redstone edge in Manual mode or when unformed. */
+     void onBreechPulse(ServerLevel server) {
+         if (bounds == null || !operational()) return;
+-        if (completed != cycle && (phase == Phase.DROPPING || phase == Phase.DETONATING
+-                || phase == Phase.HOLDING_VALVES)) return;
++        // The fluid exchange commits before HOLDING_VALVES. Keep the hatch interlocked
++        // through the entire hold even after completed has caught up to cycle.
++        if (phase == Phase.DROPPING || phase == Phase.DETONATING || phase == Phase.HOLDING_VALVES) return;
+         if (formed && !manual()) return;
+         var breech = port(bounds.breech());
+         if (breech == null || !hasCharge()) return;
+diff --git a/src/main/java/com/zet/modernindustry/power/pacer/PacerPortBlockEntity.java b/src/main/java/com/zet/modernindustry/power/pacer/PacerPortBlockEntity.java
+index 66a8588b4f16c10651dae8368ee5987b04dca88e..c4bbf8a7013ff3022eb03fcf2c4f717bf3d24888 100644
+--- a/src/main/java/com/zet/modernindustry/power/pacer/PacerPortBlockEntity.java
++++ b/src/main/java/com/zet/modernindustry/power/pacer/PacerPortBlockEntity.java
+@@ -153,18 +153,24 @@ public class PacerPortBlockEntity extends SmartBlockEntity
+     }
+ 
+     @Override public int getSlots() { return 1; }
++    // A cached handler can outlive the hatch. A linked controller across a chunk
++    // boundary can also be temporarily unavailable. Neither case is standalone.
++    private boolean magazineAvailable() {
++        return !isRemoved() && breech() && level != null && (owner == null || level.isLoaded(owner));
++    }
++
+     @Override public int getSlotLimit(int slot) { return 16; }
+ 
+     @Override
+     public ItemStack getStackInSlot(int slot) {
+-        if (slot != 0 || !breech()) return ItemStack.EMPTY;
++        if (slot != 0 || !magazineAvailable()) return ItemStack.EMPTY;
+         var c = controller();
+         return c != null ? c.charges() : localCharges.copy();
+     }
+ 
+     @Override
+     public boolean isItemValid(int slot, ItemStack stack) {
+-        return slot == 0 && breech() && stack.is(ModTags.PACER_CHARGES);
++        return slot == 0 && magazineAvailable() && stack.is(ModTags.PACER_CHARGES);
+     }
+ 
+     @Override
+@@ -185,7 +191,7 @@ public class PacerPortBlockEntity extends SmartBlockEntity
+ 
+     @Override
+     public ItemStack extractItem(int slot, int amount, boolean simulate) {
+-        if (!breech() || slot != 0 || amount <= 0) return ItemStack.EMPTY;
++        if (slot != 0 || amount <= 0 || !magazineAvailable()) return ItemStack.EMPTY;
+         var c = controller();
+         if (c != null) return c.extractCharge(amount, simulate);
+         if (localFalling || localCharges.isEmpty()) return ItemStack.EMPTY;
+@@ -248,6 +254,10 @@ public class PacerPortBlockEntity extends SmartBlockEntity
+             }
+             return;
+         }
++        if (!magazineAvailable()) {
++            sampleSignal = true;
++            return;
++        }
+         boolean powered = server.hasNeighborSignal(worldPosition);
+         boolean edge = !sampleSignal && powered && !lastSignal;
+         lastSignal = powered;
+@@ -313,6 +323,10 @@ public class PacerPortBlockEntity extends SmartBlockEntity
+         var c = controller();
+         if (c != null) return c.addToGoggleTooltip(tooltip, sneaking);
+         if (breech()) {
++            if (!magazineAvailable()) {
++                tooltip.add(Component.translatable("modernindustry.pacer.unloaded"));
++                return true;
++            }
+             tooltip.add(localCharges.isEmpty()
+                     ? Component.translatable("modernindustry.pacer.breech.empty")
+                     : Component.translatable("modernindustry.pacer.breech.standalone", localCharges.getCount()));
+diff --git a/src/main/resources/assets/modernindustry/ponder/pacer_manual.nbt b/src/main/resources/assets/modernindustry/ponder/pacer_manual.nbt
+index 76b99978269e8f634fc5e91e87d85265854db9c8..f0138e94306f4b3ae27e95f19f7e546b41db6fc9 100644
+GIT binary patch
+delta 683
+zcmV;c0#yB`1;Pb?ABzY8000000t3aCTW_2&5QPV9Se7(tRJBoWza%exsq$1+eW?11
+z3=F$gz^1m@B>nX@yCm6I&`zsLT?rwx=N!*BHkTZL!O2JA#5XinY6bAzu7O+m0~w5e
+z0<8Rzj^{O`Wvi=eoBPp+HLzaWd(p#>L1LY7xF5`GB7!C`CTJKz!wH&%ph<tBi3scw
+zfjuIyM+EkWz#b9UBLaI&V2=sxF@ZfMu*U@Un7|$rk*_3w69RieU{46_34uK!uqOoe
+zgutE>*i!;~N?=b3>?wggC9tQ&=R6D8qZthkH1Uik4r*o#nqzi8^KJ??$xKcZXwsQ=
+z=YeK5qhWz2o6&^ztY<V~J^9Q%80MVJJfkS=aj?gp<-k<wGKggjFDrxo@}<GrI<2s1
+zrMiyb<f{>X%68H@G*J#`R|dZisH(dwY3yWu-RT;QlByo8Gk2H9e-{;2w9d~}=|Q>u
+z{5hOHm_Lbo??opSRz@`LveJEzrjTl*pE_ZoC&w(Of5-y=k!9737JU)pr{h@${Ilo~
+zE~c7=s?kb^MJ24a=a7Ff+Gjb5cHCwM_1mD#+G~n`(jZpb1;<fwhn|#!^XDgOuWdwy
+zkTk8<CWF+Ed<~E&ZQS-T>wPeL?@gwtw6eOzAaN<<U68R6wy>2M$`Z{|gw?}w#H*=g
+z`;**Z(P^ib%pCnX{arg&6-vK@Hp?(?0vJ1VeNh`B6><H_)>l{TM7zTU$BPNJX$M))
+zD8u4%GB_8v(iWoCYEv}h4hQbcfElb%iL%A|Fh1(ZG)3okkx;S{ZP9y>rH0n}Mm?I(
+zC-Vk{v0K@=u$5yq5ZyjHX7AG9Fl7e)V(k3=n>3=eBTTPv&__%c{#E>atHSg(WT>1R
+R?fL$t^Ao2^VNW&=00877OK|`I
+
+delta 655
+zcmV;A0&xAp1*QdmABzY8000000t3aC+iKh}5QfK=?DaZ5gwlqdo+Qw_lB*JWQF?1+
+zd3GaWORgkul0JRqjg#F7yPZOz3yYBV|7YeK9o8iPgOks~i|=TiG8*8eTLX9MCo&j+
+z1XzV{K8|b1>(<C?SBBZAHL%{e2hrn)LFT;hxSz~x5`rc$C1@By!wH&<pvixuNeJu-
+zfjuFxCj|C{z@8A;69RimU{49`DS<sDu%`s}l)#=6k*_3wGXi@?V9yBb8G$_`uxAAJ
+zjKH1~*mDAVPGHXo>^XrwC$Q(ldp?bFB@3G4n$wy8lvu-N;v|uV&#V`ZG}(-XMVfp@
+z6W6nv(Zux>GiN7`v!1zIDC}vpH_8&2u6+TiYT&iB7#^QnY@9b5t5)gj1WvwLp<SoE
+zN1K%J;=<y8j{&v3yHM6m*0-H$&}yZd!FhXkZo~Ub<wWa4E@=ks_xVeB{%HOp9=vCr
+z(kQLi_;YFc9&M%c);x8>LQjraPX3Yw{v*q(7cGV&##g>)1@KGJA)HM$3*Deo9xEwa
+zu$NGNwI;;!3f;Ip?$sZoGJ7FII%%{sEk5xSkZ**443Qwy#`>#6j1N(at#Fl-cBpH#
+zOCg*Yjzheeirx=uhgE01Su%4BojQ1rx^=%u_29!8nRzfHtR$+ihTCPBcM*&my1r_x
+zP<o+*?;}IqhU%)FXm_~acs0Rp+Ceol%DA`!PQ|Tqm1vFLR-18;0rz&m0#>L+-C}b;
+zKkCU=l%hj<CA5;Ft@;46)X>J<=!5xmGH+2>ccnHyZsk}FB)130>^b=ZQ(-YI#x9(o
+pY$IAX!t~|_Lx}0YzY71*syO-@3e;YW_Huvi{{n$w{~vG-005YBK$8Ff
+
+diff --git a/src/main/resources/assets/modernindustry/ponder/pacer_mega.nbt b/src/main/resources/assets/modernindustry/ponder/pacer_mega.nbt
+index 403fd5540069fd22ee0f4d611594c02b3123fe6f..9b3db8710cee2a94bf5c67c15bfcdb458fd29a8f 100644
+GIT binary patch
+literal 494
+zcmV<K0TKQmiwFP!000021C7>CZ<{a}2JqMT4-T6&?b050+P=dsJ@-8Av}@$To5ZRy
+z2s=&JPe16Ar9&irkT@V7zwgf&EGi;NAMRatzj#Q#i$tH&id6D1ENQw)v^t)8Mdl%N
+z^<%2WtNRtnzDuXjzeAEv*=2scSk4F_QvewWWYm?60L%g~3&1P@vjEHmU@ic20hkNG
+zTmWVXm?dDAfLQ`&378dNR)ARnW(AlPVAg<H17;1FHDK0&*#Kq(m<?byfY|`%5-^v5
+zxdhB5U@if(1<V#OTfl4qvjx9FJ?kYF_8&RR6bl&zWHgX5K&E^rBLTAn>L{R&0_td>
+zjt1%&ppF67!T@VwfVD8-Gt{$pUS7z&{dUws#?E@_g-iit#4KYL-i>*t95ZF_0_V)r
+z@0qovez=zDrXF~V+_~6r@|oAQOFnKZs(ub#&qMZ{Ci>s>m$qwoh(0#^l!xDUEpOdA
+z?}rB;`M)8S%*NGYA=0rM^6p&X+m#a6n}5AFGVR<Z&j`vr`$Xd9T;k(#wpjY~Y+9~&
+zF8bPqb-!=>3lmjMcZlb~pO1q#VegxDcJcATv~EwPJpMcPK8$lY_+0PiZL%A-oJk#A
+k2yeQwOWBeR{KSF8_i2-~9J8NBRj<3|A303Njl~N90E9B?0{{R3
+
+literal 504
+zcmV<U0SEpciwFp&O)zT$|8QYrWpZC_WoKb7Zenx*jn+MH+b|FY;G_5<+AUCYX@*Sg
+zf9R4qbI_@)!ANJDh(rk_U8ni=l>*xd2*rI3co6vV?x9aIv?h}D>E31cn`81rAo`M4
+zq>_JON%JDn>h#qssz=vx&b*#3ttIu~dZuqpWS9BQg_e`gylGtWVMpin+kR*{1|Ql(
+z%JJ`A&pWrthxq8jRA~Jx4kO3xIaxAW*UVdW7-HVjrNoabCCYZ+uVvHTZFA97xo4k9
+zyu7vhd^!=9KA*qmX77S;T(=ny{rJJrR688Q+vcyQ&D-wa+f8=i>9TZlR^*|18htnE
+zk3Kj1vT$~B$C=d8b=|u@>{7O*JO0BRiJ$Wf&0{x}O7ryYS0u+Foo9UcNYW`!U0*Mj
+zGXls|Kt=)?btNMJvjEHjFblve0CNSHE5KX<<_a)ZfLQ`&3792dmVj9TW(AlPU{-)x
+z0cHi5HDK0&Sp#Mbm^ENFfY|_M1DFk9Hh{SX%r#)H0dozQYrt#)vjxl+Fk8TE!Dmnx
+zy~M)*k1R6PLPh}@4P*?EssEFafLQ`{6i`P2bu>^%19c2g#{jc1z$^?f3j_X!y13`%
+u2buTJj#|jrqL*ICR6s@)8MAP2l$m<USPt3G?{w?ehv^^J_<=*43jhG`jPl<A
+
+diff --git a/tools/pacer-ponder.cjs b/tools/pacer-ponder.cjs
+index 0cf6a47c76e501db39864872b40c0e655ddb1da2..06510a8fcef896b9df20f7e6516642f92c2e2264 100644
+--- a/tools/pacer-ponder.cjs
++++ b/tools/pacer-ponder.cjs
+@@ -1,4 +1,4 @@
+-// Rebuild the three complete 1.21.1 StructureTemplates used by PACER Ponder.
++// Rebuild the four complete 1.21.1 StructureTemplates used by PACER Ponder.
+ // Every occupied point belongs to the source structure, including high ports,
+ // so Ponder's bounds, camera pivot and layer selections match the instructions.
+ const fs = require('node:fs');
+@@ -23,11 +23,11 @@ const point = (type,mode,offset) => record(tag('Type',8,string('create:'+type)),
+ const frequency = (key,id) => tag(key,10,record(tag('id',8,string(id)),tag('count',3,number(1))));
+ 
+ const only = process.argv.slice(2);
+-function template(name,width,height,layout) {
++function template(name,width,height,layout,depth=width) {
+     if (only.length && !only.includes(name)) return;
+     const blocks=[], palette=[], ids=new Map(), locations=new Set();
+     function place(x,y,z,id,properties={},data=null) {
+-        assert(Math.min(x,y,z)>=0 && Math.max(x,z)<width && y<height);
++        assert(Math.min(x,y,z)>=0 && x<width && z<depth && y<height);
+         assert(!locations.has([x,y,z].join()), 'double placement at '+[x,y,z]);
+         locations.add([x,y,z].join());
+         const key=JSON.stringify({id,properties});
+@@ -40,9 +40,9 @@ function template(name,width,height,layout) {
+         const nbt=data ? tag('nbt',10,record(tag('id',8,string(id)),...data)) : Buffer.alloc(0);
+         blocks.push(record(vec('pos',[x,y,z]),tag('state',3,number(ids.get(key))),nbt));
+     }
+-    for(let x=0;x<width;x++)for(let z=0;z<width;z++)place(x,0,z,'create:andesite_casing');
++    for(let x=0;x<width;x++)for(let z=0;z<depth;z++)place(x,0,z,'create:andesite_casing');
+     layout(place);
+-    const raw=tag('',10,record(tag('DataVersion',3,number(3955)),vec('size',[width,height,width]),
++    const raw=tag('',10,record(tag('DataVersion',3,number(3955)),vec('size',[width,height,depth]),
+         list('blocks',10,blocks),list('palette',10,palette),list('entities',10,[])));
+     fs.writeFileSync('src/main/resources/assets/modernindustry/ponder/'+name+'.nbt', gzipSync(raw,{level:9}));
+     console.log(name,blocks.length,'blocks,',palette.length,'states');
+@@ -122,21 +122,21 @@ template('pacer_power',9,6,place=>{
+     }
+ });
+ 
+-template('pacer_mega',7,7,place=>{
+-    for(let z=1;z<=5;z++){
+-        if(z===1)place(3,4,z,'mega_turbine',{facing:'north'});
+-        else place(3,4,z,'mega_turbine_shaft',{axis:'z'});
+-        for(let x=2;x<=4;x++)for(let y=3;y<=5;y++)
+-            if(x!==3||y!==4)place(x,y,z,'mega_turbine_casing');
+-    }
+-    place(3,4,0,'create:shaft',{axis:'z'});
+-    for(let y of [2,6])place(3,y,1,'create:mechanical_pump',{facing:'down'});
+-    place(3,1,1,'create:fluid_tank');
+-    place(2,1,1,'create:stockpile_switch',{target:'wall',facing:'east',level:5});
+-});
++template('pacer_mega',9,9,place=>{
++    place(4,5,2,'mega_turbine',{facing:'north'});
++    for(let x=2;x<=6;x++)for(let y=3;y<=7;y++)
++        if(x===2||x===6||y===3||y===7)place(x,y,2,'mega_turbine_casing');
++    place(4,5,1,'mega_turbine_shaft',{axis:'z'});
++    place(4,5,0,'create:shaft',{axis:'z'});
++    for(let y of [8,2])place(4,y,2,'create:mechanical_pump',{facing:'down'});
++    place(4,1,2,'create:fluid_tank');
++    place(3,1,2,'create:stockpile_switch',{target:'wall',facing:'east',level:5});
++},5);
+ 
+ template('pacer_manual',7,6,place=>{
+     const pump=(x,y,z,facing)=>place(x,y,z,'create:mechanical_pump',{facing});
++    place(1,3,0,'drop_breech');
++    place(1,4,0,'minecraft:stone_button',{face:'floor',facing:'north'});
+     place(1,2,4,'pacer_console',{facing:'north'});
+     place(1,2,3,'gas_scrubber',{facing:'south'});
+     place(0,2,3,'create:creative_motor',{facing:'east'});

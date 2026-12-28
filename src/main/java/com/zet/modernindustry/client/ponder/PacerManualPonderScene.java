@@ -27,6 +27,8 @@ public final class PacerManualPonderScene {
         var scrubberMotor = util.grid().at(0, 2, 3);
         var button = util.grid().at(1, 1, 3);
         var transmitter = util.grid().at(1, 2, 2);
+        var breech = util.grid().at(1, 3, 0);
+        var release = breech.above();
 
         var valve = util.grid().at(5, 2, 3);
         var gearshift = util.grid().at(4, 2, 3);
@@ -81,14 +83,12 @@ public final class PacerManualPonderScene {
         scene.effects().indicateRedstone(receiver);
         scene.idle(95);
 
-        // 7. Reverse drive + early pulse ignored before full seal
+        // 7. Keep the separate release input off until the valve is sealed.
         driveValve(lesson, util, valve, false);
         scene.world().modifyBlockEntity(valve.above(), PacerPortBlockEntity.class, be -> be.previewValve(true));
         scene.effects().rotationDirectionIndicator(valve);
         lesson.caption(7, valve, PonderPalette.RED, 115);
-        scene.idle(20);
-        pulse(lesson, util, button);
-        scene.idle(95);
+        scene.idle(115);
 
         // 8. Full reverse seal confirmed
         scene.effects().indicateSuccess(valve.above());
@@ -96,11 +96,19 @@ public final class PacerManualPonderScene {
         scene.idle(125);
 
         // 9. Pulse 2: release charge, hold, then reopen
-        lesson.caption(9, button, PonderPalette.OUTPUT, 125);
+        lesson.reveal(breech);
+        lesson.reveal(release);
+        lesson.caption(9, release, PonderPalette.OUTPUT, 125);
         scene.idle(10);
-        pulse(lesson, util, button);
-        scene.effects().indicateSuccess(button);
-        scene.idle(55);
+        pulse(lesson, util, release);
+        scene.effects().indicateSuccess(breech);
+        for (int tick = 0; tick <= 28; tick++) {
+            float t = tick / 28f;
+            scene.world().modifyBlockEntity(breech, PacerPortBlockEntity.class, be -> be.previewDrop(t, 2, false));
+            scene.idle(1);
+        }
+        scene.world().modifyBlockEntity(breech, PacerPortBlockEntity.class, be -> be.previewDrop(-1, 0, false));
+        scene.idle(26);
         scene.world().toggleRedstonePower(links);
         driveValve(lesson, util, valve, true);
         scene.world().modifyBlockEntity(valve.above(), PacerPortBlockEntity.class, be -> be.previewValve(false));
