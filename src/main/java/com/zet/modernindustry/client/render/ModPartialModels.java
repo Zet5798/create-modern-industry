@@ -67,6 +67,10 @@ public final class ModPartialModels {
             PartialModel.of(ModernIndustry.asResource("block/mega_turbine_rotor"));
     public static final PartialModel MEGA_TURBINE_SHAFT =
             PartialModel.of(ModernIndustry.asResource("block/mega_turbine_shaft"));
+    public static final PartialModel PRESSURE_RELIEF_POPPET =
+            PartialModel.of(ModernIndustry.asResource("block/pressure_relief_poppet"));
+    public static final PartialModel CAVITY_DISSOLVER_DRILL =
+            PartialModel.of(ModernIndustry.asResource("block/cavity_dissolver_drill"));
 
     // Solid brass-framed status bezel partials (zero translucent z-fighting).
     public static final PartialModel STATUS_BEZEL_OFF =

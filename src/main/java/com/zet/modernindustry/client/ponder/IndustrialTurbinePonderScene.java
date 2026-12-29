@@ -119,13 +119,39 @@ public final class IndustrialTurbinePonderScene {
 
         scene.world().setBlock(lamp, Blocks.REDSTONE_LAMP.defaultBlockState()
                 .setValue(RedstoneLampBlock.LIT, true), false);
-        scene.world().showSection(util.select().position(lamp), Direction.SOUTH);
-        scene.overlay().showText(80)
+        // Show closed condensate water return pipe heading from the Reaction Vat back to the reservoir.
+        var retEast = vat.north();
+        var retCorner = retEast.west(4);
+        var retLink = reservoir.north();
+        var pipeBase = AllBlocks.FLUID_PIPE.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.PipeBlock.NORTH, false)
+                .setValue(net.minecraft.world.level.block.PipeBlock.SOUTH, false)
+                .setValue(net.minecraft.world.level.block.PipeBlock.EAST, false)
+                .setValue(net.minecraft.world.level.block.PipeBlock.WEST, false)
+                .setValue(net.minecraft.world.level.block.PipeBlock.UP, false)
+                .setValue(net.minecraft.world.level.block.PipeBlock.DOWN, false);
+        scene.world().setBlock(retEast, pipeBase
+                .setValue(net.minecraft.world.level.block.PipeBlock.SOUTH, true)
+                .setValue(net.minecraft.world.level.block.PipeBlock.WEST, true), false);
+        for (int i = 1; i <= 3; i++)
+            scene.world().setBlock(retEast.west(i), pipeBase
+                    .setValue(net.minecraft.world.level.block.PipeBlock.EAST, true)
+                    .setValue(net.minecraft.world.level.block.PipeBlock.WEST, true), false);
+        scene.world().setBlock(retCorner, pipeBase
+                .setValue(net.minecraft.world.level.block.PipeBlock.EAST, true)
+                .setValue(net.minecraft.world.level.block.PipeBlock.SOUTH, true), false);
+        scene.world().setBlock(retLink, pipeBase
+                .setValue(net.minecraft.world.level.block.PipeBlock.NORTH, true)
+                .setValue(net.minecraft.world.level.block.PipeBlock.SOUTH, true), false);
+        var returnPipe = util.select().fromTo(retCorner, retEast).add(util.select().position(retLink));
+        scene.world().showSection(returnPipe.add(util.select().position(lamp)), Direction.SOUTH);
+        scene.overlay().showOutline(PonderPalette.GREEN, "closed_loop", returnPipe, 85);
+        scene.overlay().showText(90)
                 .attachKeyFrame()
-                .colored(PonderPalette.OUTPUT)
-                .text("Use Display Links and comparators to monitor the burner, turbine and cooling vat.")
-                .pointAt(util.vector().centerOf(lamp));
-        scene.idle(90);
+                .colored(PonderPalette.GREEN)
+                .text("Return condensed Water to the boiler tank to close the loop. Use Display Links and comparators to monitor.")
+                .pointAt(util.vector().centerOf(retEast.west(2)));
+        scene.idle(100);
 
         scene.world().setKineticSpeed(util.select().position(fan).add(util.select().position(turbine))
                 .add(util.select().position(feedPump)).add(util.select().position(exhaustPump)), 0);

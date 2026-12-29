@@ -1,0 +1,110 @@
+Create: Modern Industry 2.0.0 | T10 release checks | 2026-12-28
+modernindustry-2.0.0.jar
+SHA-256 78b7cf0531cfe93a182993c164ea47eeb9a21436e51877ee9f4d3c6588b5cd7f
+Minecraft 1.21.1 | Java 21 | isolated game directories, no player saves
+
+project-runData
+[21:50:37] [main/INFO] [minecraft/HashCache]: Caching: total files: 263, old count: 263, new count: 264, removed stale: 0, written: 1
+BUILD SUCCESSFUL in 27s
+
+project-build
+BUILD SUCCESSFUL in 1s
+
+Validated all JSON, 11 PACER v2 models, 18 16x16 sheets, UV bounds, translation keys, 512x512 logo and test exclusions.
+Imports: 92 Missing in Create 6.0.10: []
+Packaged manual recipe contains 12 localized pages. English visible characters per page [173, 147, 180, 166, 184, 173, 168, 172, 170, 170, 163, 190]. No percent signs.
+15 packaged Ponder structures and 19 advancements outside recipe unlocks.
+All 86 captured keyframes match the 15 registered lesson IDs and their individual frame counts.
+pacer-brick.nbt 21x34x12 | 1369 blocks | 16 casings (12 windows) | 2 paired links | empty stores | no motors | SHA-256 cff1013919b0a5143a566a9fb92e15252825774dcf33b64b23d715f975abf116
+pacer-paper.nbt 21x34x12 | 1369 blocks | 16 casings (12 windows) | 2 paired links | empty stores | no motors | SHA-256 271753ba4a1e1bcef3c4cddd1be14919494af009fe7ecd1374effa40c5349c1a
+
+Create 6.0.4-73 | NeoForge 21.1.172 | development classes
+		Create 6.0.4 (create)
+[21:52:42] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.4 initializing! Commit hash: b703199f485e369341a6cd780b963d58d73a0b9c
+[21:52:50] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'steamCircuit:0' (2 tests)...
+[21:52:53] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (50 tests)...
+[21:52:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:1' (50 tests)...
+[21:53:19] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [5400/0/300/300] water=12000 [188/564] vat=12/4 Mega=3232/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[21:53:52] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10617 MANUAL_CREATE starterRemoved=325 sends=10/10 reversals=10 fullTicks=6618 IDLE charges=0 gas=0+2500 salt=6000 [1000/4680/320/0] water=12000 [1370/0] vat=8/0 Mega=2742/0 SU=65536+10240
+[21:53:52] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10624 ASSISTED starterRemoved=326 sends=0/0 reversals=10 fullTicks=6625 IDLE charges=0 gas=0+2500 salt=6000 [900/4696/304/100] water=12000 [1419/0] vat=8/0 Mega=2688/0 SU=65536+10240
+[21:53:53] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:2' (44 tests)...
+[21:53:55] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configToggle:0' (6 tests)...
+[21:53:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configPause:0' (1 tests)...
+[21:53:56] [Server thread/INFO] [minecraft/GameTestServer]: All 153 required tests passed :)
+BUILD SUCCESSFUL in 1m 34s
+
+Create 6.0.10 | NeoForge 21.1.219 | packaged mod plus separate test harness
+153 project tests and two release-only Create schematic replay tests.
+SchematicItem.loadSchematic → unrotated StructureTemplate.placeInWorld in a clear test area.
+Temporary Hand Cranks drove the water and salt pumps. The main crank was removed on turbine takeover.
+The test used survival-mode control inputs and the same ten-cycle checks as PacerSelfPoweredGameTests.
+Material gathering, rotations, mirroring and the Schematicannon were outside the replay.
+		Create 6.0.10 (create)
+[21:54:34] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[21:54:43] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'steamCircuit:0' (2 tests)...
+[21:54:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'pacerFiles:0' (2 tests)...
+[21:54:45] [Server thread/INFO] [Create: Modern Industry/]: SCHEMATIC pacer-brick.nbt placed via Create template Vec3i{x=21, y=34, z=12}
+[21:54:45] [Server thread/INFO] [Create: Modern Industry/]: SCHEMATIC pacer-paper.nbt placed via Create template Vec3i{x=21, y=34, z=12}
+[21:54:50] [Server thread/INFO] [Create: Modern Industry/]: SCHEMATIC pacer-brick.nbt pumped 8 B water, 4 B reserve, 6 B salt STANDBY starterRemoved=-1 sends=0/0 reversals=0 fullTicks=0 IDLE charges=0 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0
+[21:54:50] [Server thread/INFO] [Create: Modern Industry/]: SCHEMATIC pacer-paper.nbt pumped 8 B water, 4 B reserve, 6 B salt STANDBY starterRemoved=-1 sends=0/0 reversals=0 fullTicks=0 IDLE charges=0 gas=0+0 salt=6000 [6000/0/0/0] water=12000 [8000/0] vat=0/0 Mega=0/0 SU=0+0
+[21:55:23] [Server thread/INFO] [Create: Modern Industry/]: SCHEMATIC pacer-brick.nbt passed ASSISTED starterRemoved=325 sends=0/0 reversals=10 fullTicks=6483 IDLE charges=0 gas=0+2500 salt=6000 [224/4680/420/676] water=12000 [223/344] vat=8/0 Mega=3416/0 SU=65536+10240
+[21:55:23] [Server thread/INFO] [Create: Modern Industry/]: SCHEMATIC pacer-paper.nbt passed MANUAL_CREATE starterRemoved=325 sends=10/10 reversals=10 fullTicks=6483 IDLE charges=0 gas=0+2500 salt=6000 [224/4680/420/676] water=12000 [223/344] vat=8/0 Mega=3416/0 SU=65536+10240
+[21:55:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (50 tests)...
+[21:55:31] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:1' (50 tests)...
+[21:55:49] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [5400/0/300/300] water=12000 [188/564] vat=12/4 Mega=3232/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[21:56:35] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10617 MANUAL_CREATE starterRemoved=325 sends=10/10 reversals=10 fullTicks=6618 IDLE charges=0 gas=0+2500 salt=6000 [1000/4680/320/0] water=12000 [1370/0] vat=8/0 Mega=2742/0 SU=65536+10240
+[21:56:35] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10624 ASSISTED starterRemoved=326 sends=0/0 reversals=10 fullTicks=6625 IDLE charges=0 gas=0+2500 salt=6000 [900/4696/304/100] water=12000 [1419/0] vat=8/0 Mega=2688/0 SU=65536+10240
+[21:56:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:2' (44 tests)...
+[21:56:38] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configToggle:0' (6 tests)...
+[21:56:39] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configPause:0' (1 tests)...
+[21:56:39] [Server thread/INFO] [minecraft/GameTestServer]: All 155 required tests passed :)
+BUILD SUCCESSFUL in 2m 18s
+
+Dedicated server smoke test | NeoForge 21.1.172 | loopback only | 50 s limit
+[21:57:10] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.495s)! For help, type "help"
+
+Packaged client | Create 6.0.10 | Ponder 1.0.82 | NeoForge 21.1.219 | shaders off
+Font.split at 114 pixels. Client character totals include section-sign formatting pairs.
+Accelerated PonderUI playback, 1280x720, GUI scale 2, one snapshot per keyframe.
+The isolated runtime warned about the optional JetBrains ScheduledForRemoval annotation.
+LIVE Create=6.0.10 ModernIndustry=2.0.0 iris=false oculus=false
+LIVE PAGE 1 lines=10 chars=177 percent=false
+LIVE PAGE 2 lines=10 chars=151 percent=false
+LIVE PAGE 3 lines=10 chars=184 percent=false
+LIVE PAGE 4 lines=10 chars=170 percent=false
+LIVE PAGE 5 lines=11 chars=188 percent=false
+LIVE PAGE 6 lines=10 chars=177 percent=false
+LIVE PAGE 7 lines=10 chars=172 percent=false
+LIVE PAGE 8 lines=10 chars=176 percent=false
+LIVE PAGE 9 lines=10 chars=174 percent=false
+LIVE PAGE 10 lines=10 chars=174 percent=false
+LIVE PAGE 11 lines=9 chars=167 percent=false
+LIVE PAGE 12 lines=12 chars=194 percent=false
+LIVE modernindustry:pacer_mega finished=true frames=6/6 ticks=804/804
+LIVE modernindustry:pacer_manual finished=true frames=10/10 ticks=1428/1428
+LIVE modernindustry:pacer_cavity finished=true frames=8/8 ticks=1004/1004
+LIVE modernindustry:pacer_dome finished=true frames=10/10 ticks=1356/1356
+LIVE modernindustry:pacer_power finished=true frames=9/9 ticks=1284/1284
+LIVE modernindustry:electrolyzer finished=true frames=4/4 ticks=396/396
+LIVE modernindustry:electrorefining_cell finished=true frames=4/4 ticks=393/393
+LIVE modernindustry:hydraulic_press finished=true frames=4/4 ticks=393/393
+LIVE modernindustry:centrifuge finished=true frames=4/4 ticks=383/383
+LIVE modernindustry:precision_assembler finished=true frames=5/5 ticks=583/583
+LIVE modernindustry:reaction_vat finished=true frames=4/4 ticks=387/387
+LIVE modernindustry:fuel_burner finished=true frames=4/4 ticks=452/452
+LIVE modernindustry:industrial_turbine finished=true frames=5/5 ticks=553/553
+LIVE modernindustry:fuel_engine finished=true frames=4/4 ticks=372/372
+LIVE modernindustry:engine_cylinder finished=true frames=5/5 ticks=573/573
+LIVE completed 15 scenes, 86 keyframes
+BUILD SUCCESSFUL in 1m 42s
+
+Gallery verification | Minecraft 1.21.1 | separate controlled world
+Both templates reproduced byte-for-byte before adding the scenery.
+The live client check covers startup and the first drop. The GameTests above cover ten cycles.
+LIVE Create=6.0.10 ModernIndustry=2.0.0 iris=false oculus=false
+LIVE LAYOUT vista-pacer-brick blocks=1369 cold=empty
+LIVE LAYOUT vista-pacer-paper blocks=1369 cold=empty
+LIVE DISSOLVER mined=15
+LIVE PLANTS t=930 32.0 translation{key='modernindustry.pacer.cold', args=[700]} ASSISTED starterRemoved=326 sends=0/0 reversals=1 fullTicks=0 IDLE charges=9 gas=0+250 salt=6000 [4300/0/1600/100] water=12000 [5567/375] vat=5/0 Mega=0/0 SU=0+10240 / MANUAL_CREATE starterRemoved=325 sends=1/1 reversals=1 fullTicks=0 IDLE charges=9 gas=0+250 salt=6000 [3000/0/2400/600] water=12000 [6935/128] vat=0/72 Mega=32/16 SU=65536+10240
+LIVE END frames=15
+BUILD SUCCESSFUL in 1m 35s

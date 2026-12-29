@@ -41,13 +41,16 @@ public final class PacerMegaPonderScene {
         scene.world().modifyBlockEntityNBT(select.position(bearing), MegaTurbineBlockEntity.class,
                 tag -> tag.putBoolean("Assembled", true));
         scene.effects().indicateSuccess(bearing);
+        lesson.outline(outerFrame, PonderPalette.GREEN, "ring", 100);
         lesson.caption(2, bearing.above(2), PonderPalette.GREEN, 104);
         scene.idle(112);
         lesson.reveal(inlet);
         lesson.item(inlet, ModFluids.STEAM_BUCKET.get());
+        lesson.outline(inlet, PonderPalette.INPUT, "steam_in", 95);
         lesson.caption(3, bearing.above(2), PonderPalette.INPUT, 108);
         scene.idle(47);
         lesson.reveal(exhaust);
+        lesson.outline(exhaust, PonderPalette.BLUE, "exhaust_out", 60);
         lesson.item(exhaust, ModFluids.SPENT_STEAM_BUCKET.get());
         scene.idle(55);
         lesson.reveal(buffer);
@@ -66,6 +69,7 @@ public final class PacerMegaPonderScene {
         });
         scene.world().setKineticSpeed(select.position(exhaust), 0);
         scene.world().setKineticSpeed(network, 0);
+        lesson.outline(buffer, PonderPalette.RED, "exhaust_full", 95);
         lesson.caption(5, exhaust, PonderPalette.RED, 89);
         scene.idle(99);
         lesson.reveal(sensor);

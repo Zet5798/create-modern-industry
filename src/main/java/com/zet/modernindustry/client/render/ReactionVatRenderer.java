@@ -51,7 +51,7 @@ public class ReactionVatRenderer extends SafeBlockEntityRenderer<ReactionVatBloc
         float inHeight = totalHeight * (combined > 0.0f ? (inFrac / Math.max(1.0f, outFrac + inFrac)) : 0.0f);
 
         float wave = 0.0f;
-        if (be.getLevel() != null && controller.getCoolingTier() != ReactionVatBlockEntity.CoolingTier.NONE) {
+        if (be.getLevel() != null && controller.outputRate() > 0) {
             float t = (be.getLevel().getGameTime() % 72000L) + partialTicks;
             float phase = (be.getBlockPos().getX() * 0.7f + be.getBlockPos().getZ() * 0.9f);
             wave = (float) Math.sin(t * 0.12f + phase) * (0.35f / 16.0f);

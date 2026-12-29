@@ -1,5 +1,7 @@
 # PACER commissioning report · 26 December 2026
 
+> **Historical report (pre-1.0.0).** Covers the original freestanding chamber and `3×3×5` turbine build. For `2.0.0` surface-plant tests and captures see [PACER_V2.md](PACER_V2.md) and [pacer-v2-release.txt](diagnostics/pacer-v2-release.txt).
+
 This report covers the original installation. See the [Create integration run](CREATE_INTEGRATION_TEST.md) for the linked valve, all nine machines and updated Ponder scenes with shader packs off.
 
 [Build the plant](PACER.md) · [Shader capture](foundry/pacer/station.jpg) · [Same camera without shaders](foundry/pacer/station-plain.jpg) · [Turbine hall](foundry/pacer/turbines.jpg)

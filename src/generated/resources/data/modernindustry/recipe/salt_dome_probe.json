@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "P": {
+      "item": "create:copper_sheet"
+    },
+    "S": {
+      "item": "modernindustry:salt"
+    }
+  },
+  "pattern": [
+    " S ",
+    "PCP",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:salt_dome_probe"
+  }
+}

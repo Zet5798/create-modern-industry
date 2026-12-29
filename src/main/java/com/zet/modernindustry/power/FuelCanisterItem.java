@@ -160,8 +160,6 @@ public class FuelCanisterItem extends Item {
                     .withStyle(stored.getFluid().defaultFluidState().is(ModTags.GASES)
                             ? ChatFormatting.BLUE : ChatFormatting.AQUA));
         }
-        tooltip.add(Component.translatable("modernindustry.tooltip.fuel_canister.hint")
-                .withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private record CanisterHandler(ItemStack container) implements IFluidHandlerItem {

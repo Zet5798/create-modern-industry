@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "assembled=false": {
+      "model": "modernindustry:block/wellhead_flange"
+    },
+    "assembled=true": {
+      "model": "modernindustry:block/wellhead_flange_assembled"
+    }
+  }
+}

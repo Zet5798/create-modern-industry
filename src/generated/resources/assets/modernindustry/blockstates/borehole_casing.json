@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "assembled=false,windowed=false": {
+      "model": "modernindustry:block/borehole_casing"
+    },
+    "assembled=false,windowed=true": {
+      "model": "modernindustry:block/borehole_casing_windowed"
+    },
+    "assembled=true,windowed=false": {
+      "model": "modernindustry:block/borehole_casing_assembled"
+    },
+    "assembled=true,windowed=true": {
+      "model": "modernindustry:block/borehole_casing_windowed_assembled"
+    }
+  }
+}

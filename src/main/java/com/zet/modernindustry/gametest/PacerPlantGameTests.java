@@ -19,6 +19,8 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zet.modernindustry.ModernIndustry;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraft.world.level.block.Blocks;
 import com.zet.modernindustry.power.IndustrialTurbineBlock;
 import com.zet.modernindustry.power.IndustrialTurbineBlockEntity;
 import com.zet.modernindustry.power.ReactionVatBlockEntity;
@@ -60,7 +62,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(ModernIndustry.MODID)
 @PrefixGameTestTemplate(false)
 public class PacerPlantGameTests {
-    public static final BlockPos CONSOLE = new BlockPos(4, 8, 4);
+    public static final BlockPos CONSOLE = new BlockPos(4, 4, 5);
+    public static final BlockPos HEAD = CONSOLE.south();
+    public static final BlockPos BASE = BlockPos.ZERO.above(20);
     public static final BlockPos BEARING = new BlockPos(18, 12, 7);
     public static final BlockPos EXCHANGER = new BlockPos(11, 3, 7);
 
@@ -120,21 +124,31 @@ public class PacerPlantGameTests {
         motor(p.getX(), p.getY(), p.getZ(), drive.getOpposite());
     }
 
+    Block cavityWall() { return PacerBlocks.CAVITY_LINER.get(); }
+
     public void build() {
-        // Chamber with a glazed inspection face. Keep the two salt lines at different elevations.
-        for (int x = 1; x <= 7; x++) for (int y = 5; y <= 11; y++) for (int z = 4; z <= 10; z++) {
-            if (x != 1 && x != 7 && y != 5 && y != 11 && z != 4 && z != 10) continue;
-            boolean glass = (z == 4 && x > 1 && x < 7 || x == 7 && z > 4 && z < 10) && y >= 7 && y <= 9;
-            place(x, y, z, glass ? PacerBlocks.ARMORED_VIEWPORT.get() : PacerBlocks.CAVITY_LINER.get());
+        // A stepped glass vault with a floor penetration for the integrated riser.
+        for (int x = 0; x <= 12; x++) for (int z = 0; z <= 11; z++) {
+            int roof = 14 - Math.max(0, Math.abs(x - 6) - 3);
+            for (int y = 1; y <= roof; y++)
+                if (y == 1 || y == roof || x == 0 || x == 12 || z == 0 || z == 11)
+                    place(x, y, z, y == 1 ? Blocks.STONE_BRICKS : Blocks.GLASS);
         }
-        place(4, 11, 7, PacerBlocks.DROP_BREECH.get());
-        place(4, 5, 7, PacerBlocks.SUMP_DRAIN.get());
+        // Sixteen rings, including the last one in the cavity ceiling.
+        for (int x = 1; x <= 7; x++) for (int y = -18; y <= -12; y++) for (int z = 3; z <= 9; z++) {
+            boolean wall = x == 1 || x == 7 || y == -18 || y == -12 || z == 3 || z == 9;
+            place(x, y, z, wall ? cavityWall() : Blocks.AIR);
+        }
+        for (int y = -12; y < 4; y++) place(4, y, 6, PacerBlocks.BOREHOLE_CASING.get());
+        place(4, -18, 6, PacerBlocks.SUMP_DRAIN.get());
+        place(1, -13, 6, PacerBlocks.SPRAY_NOZZLE.get().defaultBlockState().setValue(PacerNozzleBlock.FACING, EAST));
+        place(7, -13, 6, PacerBlocks.SPRAY_NOZZLE.get().defaultBlockState().setValue(PacerNozzleBlock.FACING, WEST));
+        place(4, 4, 6, PacerBlocks.WELLHEAD_FLANGE.get());
+        place(4, 5, 6, PacerBlocks.DROP_BREECH.get());
         place(4, 4, 7, PacerBlocks.BLAST_VALVE.get());
-        place(1, 10, 7, PacerBlocks.SPRAY_NOZZLE.get().defaultBlockState().setValue(PacerNozzleBlock.FACING, EAST));
-        place(7, 10, 7, PacerBlocks.SPRAY_NOZZLE.get().defaultBlockState().setValue(PacerNozzleBlock.FACING, WEST));
-        place(4, 8, 4, PacerBlocks.PACER_CONSOLE.get().defaultBlockState().setValue(PacerConsoleBlock.FACING, NORTH));
-        place(4, 8, 3, PacerBlocks.GAS_SCRUBBER.get().defaultBlockState().setValue(GasScrubberBlock.FACING, SOUTH));
-        motor(3, 8, 3, EAST);
+        place(4, 4, 5, PacerBlocks.PACER_CONSOLE.get().defaultBlockState().setValue(PacerConsoleBlock.FACING, NORTH));
+        place(4, 4, 4, PacerBlocks.GAS_SCRUBBER.get().defaultBlockState().setValue(GasScrubberBlock.FACING, SOUTH));
+        motor(3, 4, 4, EAST);
         place(11, 3, 7, PacerBlocks.HEAT_EXCHANGER.get().defaultBlockState().setValue(HeatExchangerBlock.FACING, EAST));
         pipe(4, 3, 7, UP, EAST);
         for (int x = 5; x <= 10; x++) if (x != 8) pipe(x, 3, 7, WEST, EAST);
@@ -145,9 +159,13 @@ public class PacerPlantGameTests {
         for (int x = 9; x <= 10; x++) pipe(x, 2, 5, WEST, EAST);
         pipe(8, 2, 5, EAST, UP);
         for (int y = 3; y < 10; y++) if (y != 6) pipe(8, y, 5, DOWN, UP);
-        pipe(8, 10, 5, DOWN, SOUTH);
-        pipe(8, 10, 6, NORTH, SOUTH);
-        pipe(8, 10, 7, NORTH, WEST);
+        pipe(8, 10, 5, DOWN, WEST);
+        pipe(7, 10, 5, EAST, WEST);
+        pipe(6, 10, 5, EAST, DOWN);
+        for (int y = 5; y <= 9; y++) pipe(6, y, 5, UP, DOWN);
+        pipe(6, 4, 5, UP, SOUTH);
+        pipe(6, 4, 6, NORTH, WEST);
+        encasedPipe(5, 4, 6, EAST, WEST);
         pump(8, 6, 5, UP, EAST, UP);
 
         // Separate 32 and 64 RPM shafts, supplied by a common live steam header.
@@ -208,7 +226,7 @@ public class PacerPlantGameTests {
     public MegaTurbineBlockEntity mega() { return (MegaTurbineBlockEntity) level.getBlockEntity(origin.offset(BEARING)); }
     public HeatExchangerBlockEntity exchanger() { return (HeatExchangerBlockEntity) level.getBlockEntity(origin.offset(EXCHANGER)); }
     public ReactionVatBlockEntity vat() { return (ReactionVatBlockEntity) level.getBlockEntity(origin.offset(15, 3, 7)); }
-    public GasScrubberBlockEntity scrubber() { return (GasScrubberBlockEntity) level.getBlockEntity(origin.offset(4, 8, 3)); }
+    public GasScrubberBlockEntity scrubber() { return (GasScrubberBlockEntity) level.getBlockEntity(origin.offset(CONSOLE.north())); }
     public IndustrialTurbineBlockEntity turbine(int x) {
         return (IndustrialTurbineBlockEntity) level.getBlockEntity(origin.offset(x, 7, 7));
     }
@@ -223,7 +241,7 @@ public class PacerPlantGameTests {
                 .setValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE, true));
         place(3, 3, 7, AllBlocks.GEARSHIFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Axis.X));
         motor(2, 3, 7, EAST);
-        installLink(4, 8, 2, false);
+        installLink(4, 4, 3, false);
         installLink(3, 3, 6, true);
     }
 
@@ -257,9 +275,9 @@ public class PacerPlantGameTests {
     }
 
     private void prime(int salt) {
-        var nozzle = (PacerPortBlockEntity) level.getBlockEntity(origin.offset(1, 10, 7));
-        var breech = (PacerPortBlockEntity) level.getBlockEntity(origin.offset(4, 11, 7));
-        nozzle.fill(new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), salt), FluidAction.EXECUTE);
+        var inlet = level.getCapability(Capabilities.FluidHandler.BLOCK, origin.offset(HEAD), EAST);
+        var breech = (PacerPortBlockEntity) level.getBlockEntity(origin.offset(HEAD.above()));
+        inlet.fill(new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), salt), FluidAction.EXECUTE);
         breech.insertItem(0, new ItemStack(ModItems.STANDARD_PULSE_CHARGE.get(), 4), false);
         // Commission the four small receivers first. With only 4 B total the bank can
         // retain the entire water inventory before steam reaches the far bearing.
@@ -297,15 +315,15 @@ public class PacerPlantGameTests {
 
     @GameTest(template = "pacer_hall", timeoutTicks = 1500)
     public static void plantReturnsSaltAndWater(GameTestHelper h) {
-        var rig = new PacerPlantGameTests(h.getLevel(), h.absolutePos(BlockPos.ZERO));
+        var rig = new PacerPlantGameTests(h.getLevel(), h.absolutePos(BASE));
         rig.build();
         h.runAfterDelay(20, () -> {
             h.assertTrue(FluidPropagator.hasFluidCapability(h.getLevel(),
-                    h.absolutePos(BEARING.above(2)), UP)
+                    h.absolutePos(BASE.offset(BEARING).above(2)), UP)
                     && FluidPropagator.hasFluidCapability(h.getLevel(),
-                    h.absolutePos(BEARING.below(2)), DOWN), "Create could not find the bearing manifolds");
+                    h.absolutePos(BASE.offset(BEARING).below(2)), DOWN), "Create could not find the bearing manifolds");
             rig.prime();
-            h.useBlock(CONSOLE);
+            h.useBlock(BASE.offset(CONSOLE));
         });
         int[] full = {0};
         for (int t = 100; t <= 1400; t += 20) {
@@ -327,7 +345,7 @@ public class PacerPlantGameTests {
     /** Extra circulating salt covers the time between a batch returning and the next valve opening. */
     @GameTest(template = "pacer_hall", timeoutTicks = 3800)
     public static void sustainedFourPulseRun(GameTestHelper h) {
-        var rig = new PacerPlantGameTests(h.getLevel(), h.absolutePos(BlockPos.ZERO));
+        var rig = new PacerPlantGameTests(h.getLevel(), h.absolutePos(BASE));
         rig.build();
         rig.buildDrive();
         int[] closures = {0};
@@ -335,7 +353,7 @@ public class PacerPlantGameTests {
         h.runAfterDelay(20, () -> {
             rig.prime(6000);
             h.assertTrue(rig.valveSpeed() > 0, "Valve did not open at startup " + rig.valveSpeed());
-            h.useBlock(CONSOLE);
+            h.useBlock(BASE.offset(CONSOLE));
         });
         for (int tick = 30; tick < 3500; tick += 4) {
             h.runAfterDelay(tick, () -> {

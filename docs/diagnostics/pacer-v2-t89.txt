@@ -1,0 +1,75 @@
+PACER v2.0.0 | T8 and T9 | 2026-12-28
+modernindustry-2.0.0.jar
+SHA-256 1d0b3a434b37bb1dd1f5577b5cfeddd783931a92d95029ccad59175d33273303
+Logo 512x512 | no GameTest classes, test structures or cache entries
+Minecraft 1.21.1 | Java 21 | headless, isolated test worlds, no shader loader
+
+project-runData
+[21:10:30] [main/INFO] [minecraft/HashCache]: Caching: total files: 263, old count: 263, new count: 264, removed stale: 0, written: 1
+BUILD SUCCESSFUL in 19s
+
+project-build
+BUILD SUCCESSFUL in 1s
+
+Create 6.0.4-73 | NeoForge 21.1.172 | development classes
+		Create 6.0.4 (create)
+[21:11:42] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.4 initializing! Commit hash: b703199f485e369341a6cd780b963d58d73a0b9c
+[21:11:50] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'steamCircuit:0' (2 tests)...
+[21:11:53] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (50 tests)...
+[21:11:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:1' (50 tests)...
+[21:12:18] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [5400/0/300/300] water=12000 [188/564] vat=12/4 Mega=3232/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[21:12:52] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10617 MANUAL_CREATE starterRemoved=325 sends=10/10 reversals=10 fullTicks=6618 IDLE charges=0 gas=0+2500 salt=6000 [1000/4680/320/0] water=12000 [1370/0] vat=8/0 Mega=2742/0 SU=65536+10240
+[21:12:52] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10624 ASSISTED starterRemoved=326 sends=0/0 reversals=10 fullTicks=6625 IDLE charges=0 gas=0+2500 salt=6000 [900/4696/304/100] water=12000 [1419/0] vat=8/0 Mega=2688/0 SU=65536+10240
+[21:12:53] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:2' (44 tests)...
+[21:12:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configToggle:0' (6 tests)...
+[21:12:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configPause:0' (1 tests)...
+[21:12:57] [Server thread/INFO] [minecraft/GameTestServer]: All 153 required tests passed :)
+BUILD SUCCESSFUL in 1m 30s
+
+Create 6.0.10 | NeoForge 21.1.219 | packaged mod
+		Create 6.0.10 (create)
+[21:13:12] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[21:13:19] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'steamCircuit:0' (2 tests)...
+[21:13:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (50 tests)...
+[21:13:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:1' (50 tests)...
+[21:13:46] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [5400/0/300/300] water=12000 [188/564] vat=12/4 Mega=3232/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[21:14:18] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10617 MANUAL_CREATE starterRemoved=325 sends=10/10 reversals=10 fullTicks=6618 IDLE charges=0 gas=0+2500 salt=6000 [1000/4680/320/0] water=12000 [1370/0] vat=8/0 Mega=2742/0 SU=65536+10240
+[21:14:18] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10624 ASSISTED starterRemoved=326 sends=0/0 reversals=10 fullTicks=6625 IDLE charges=0 gas=0+2500 salt=6000 [900/4696/304/100] water=12000 [1419/0] vat=8/0 Mega=2688/0 SU=65536+10240
+[21:14:19] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:2' (44 tests)...
+[21:14:21] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configToggle:0' (6 tests)...
+[21:14:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configPause:0' (1 tests)...
+[21:14:22] [Server thread/INFO] [minecraft/GameTestServer]: All 153 required tests passed :)
+BUILD SUCCESSFUL in 1m 24s
+
+Dedicated server smoke test | NeoForge 21.1.172 | 50 s limit
+[21:14:43] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.579s)! For help, type "help"
+
+Imports: 93 Missing in Create 6.0.10: []
+
+Asset audit | 11 v2 models, 18 16x16 sheets, valid JSON and UV bounds, all new instrument keys in en_us
+
+Shader-free Minecraft client | packaged JAR | NeoForge 21.1.219 | 1280x720
+A separate surface test stand used Create motors for the three fans and the drill. The two self-powered tests above use a removable Hand Crank.
+The 96-ring test plant was primed with 3,600 mB of gas to open the valve. It fired a standard charge through the windowed borehole.
+LIVE Create=6.0.10 ModernIndustry=2.0.0 iris=false oculus=false
+LIVE tick=35 formed=true depth=96 phase=IDLE hot=0 dome=0 status=translation{key='modernindustry.pacer.charge', args=[]}
+LIVE client pool Condensing Steam → Water · Closed-loop Reservoir Pool output · 1500 mB/s FROST size=9 RPM=-64.0 mined=5
+LIVE tick=137 formed=false depth=0 phase=INVALID hot=0 dome=0 status=translation{key='modernindustry.pacer.dome_leak', args=[10, 212, 3]}
+LIVE leak readout=translation{key='modernindustry.pacer.dome_open', args=[0, 4000]} intake=0
+LIVE tick=195 formed=true depth=96 phase=IDLE hot=0 dome=600 status=translation{key='modernindustry.pacer.charge', args=[]}
+LIVE client valve lift=1.0 venting=true Relief Valve · Sealed Containment Dome Dome pressure: 600 mB
+LIVE tick=245 formed=true depth=96 phase=IDLE hot=0 dome=600 status=translation{key='modernindustry.pacer.charge', args=[]}
+LIVE client drop t=255 progress=-1.0 distance=100 camera=80.9927138650626 visible=false bounds=1.0
+LIVE charged 4000 left=0 minecraft:air status=translation{key='modernindustry.pacer.ready', args=[]}
+LIVE tick=325 formed=true depth=96 phase=DROPPING hot=0 dome=600 status=translation{key='modernindustry.pacer.dropping', args=[11]}
+LIVE client drop t=330 progress=0.825 distance=100 camera=80.9927138650626 visible=true bounds=101.0
+LIVE client drop t=331 progress=0.85 distance=100 camera=80.9927138650626 visible=true bounds=101.0
+LIVE client drop t=332 progress=0.875 distance=100 camera=80.9927138650626 visible=true bounds=101.0
+LIVE client drop t=333 progress=0.9 distance=100 camera=80.9927138650626 visible=true bounds=101.0
+LIVE client drop t=334 progress=0.925 distance=100 camera=80.9927138650626 visible=true bounds=101.0
+LIVE client drop t=335 progress=0.95 distance=100 camera=80.9927138650626 visible=true bounds=101.0
+LIVE client drop t=336 progress=0.975 distance=100 camera=80.9927138650626 visible=true bounds=101.0
+LIVE client drop t=394 progress=-1.0 distance=100 camera=80.9927138650626 visible=false bounds=1.0
+LIVE tick=405 formed=true depth=96 phase=COOLDOWN hot=4000 dome=600 status=translation{key='modernindustry.pacer.cooldown', args=[0]}
+LIVE END drop shots=7
+BUILD SUCCESSFUL in 54s

@@ -4,6 +4,7 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.zet.modernindustry.registry.PacerBlockEntities;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -13,6 +14,11 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class MegaTurbineCasingBlock extends Block implements IWrenchable, EntityBlock {
     public MegaTurbineCasingBlock(Properties properties) {
         super(properties.isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false));
+    }
+
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacent, Direction side) {
+        return adjacent.is(this) || super.skipRendering(state, adjacent, side);
     }
 
     @Override

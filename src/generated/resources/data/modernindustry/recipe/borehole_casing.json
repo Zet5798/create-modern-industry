@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "create:fluid_pipe"
+    },
+    "P": {
+      "tag": "c:plates/iron"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "P P",
+    "PCP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "modernindustry:borehole_casing"
+  }
+}

@@ -91,6 +91,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
         return model;
     }
 
+    ModelBuilder<?> foundryV2(String name) {
+        var model = models().withExistingParent(name, mcLoc("block/block"))
+                .renderType("minecraft:cutout")
+                .texture("particle", texture("machine_iron"));
+        PacerV2Models.build(name, model);
+        return model;
+    }
+
     private void registerMachinePartials() {
         foundry("hydraulic_press_head");
         foundry("vertical_piston_shaft");
@@ -206,7 +214,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     private void registerExtraItems() {
         for (String item : new String[] { "fuel_canister", "standard_pulse_charge", "incomplete_pulse_charge",
-                "high_yield_fusion_capsule", "incomplete_fusion_capsule" })
+                "high_yield_fusion_capsule", "incomplete_fusion_capsule", "salt_dome_probe" })
             itemModels().basicItem(modLoc(item));
     }
 }

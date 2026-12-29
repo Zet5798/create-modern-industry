@@ -20,14 +20,45 @@ public class ModernIndustryPonderPlugin implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        helper.forComponents(java.util.stream.Stream.of("rock_salt", "cavity_liner", "armored_viewport", "drop_breech",
+        // Dedicated component mini-scenes come FIRST on blocks with standalone mechanics.
+        helper.addStoryBoard(
+                ModernIndustry.asResource("cavity_dissolver"),
+                PacerStories.DISSOLVER.id,
+                CavityDissolverPonderScene::program,
+                AllCreatePonderTags.KINETIC_APPLIANCES,
+                AllCreatePonderTags.FLUIDS);
+        helper.addStoryBoard(
+                ModernIndustry.asResource("drop_breech"),
+                PacerStories.BREECH.id,
+                DropBreechPonderScene::program,
+                AllCreatePonderTags.REDSTONE,
+                AllCreatePonderTags.FLUIDS);
+        helper.addStoryBoard(
+                ModernIndustry.asResource("pressure_relief_valve"),
+                PacerStories.RELIEF.id,
+                PressureReliefValvePonderScene::program,
+                AllCreatePonderTags.FLUIDS);
+
+        helper.forComponents(java.util.stream.Stream.of("salt_dome_probe", "cavity_dissolver", "borehole_casing",
+                "wellhead_flange", "rock_salt", "cavity_liner", "armored_viewport",
                 "spray_nozzle", "sump_drain", "blast_valve", "pacer_console", "standard_pulse_charge",
                 "high_yield_fusion_capsule", "molten_salt_bucket").map(ModernIndustry::asResource).toList())
                 .addStoryBoard(PacerStories.CAVITY.id, PacerCavityPonderScene::program, AllCreatePonderTags.FLUIDS);
-        helper.forComponents(java.util.stream.Stream.of("heat_exchanger", "gas_scrubber", "pacer_console", "blast_valve",
+        helper.addStoryBoard(
+                ModernIndustry.asResource("heat_exchanger"),
+                PacerStories.POWER.id,
+                PacerPowerPonderScene::program,
+                AllCreatePonderTags.FLUIDS);
+        helper.forComponents(java.util.stream.Stream.of("wellhead_flange", "borehole_casing", "pressure_relief_valve",
+                "pacer_console", "gas_scrubber", "drop_breech", "blast_valve", "heat_exchanger",
+                "cavity_liner", "armored_viewport", "standard_pulse_charge")
+                .map(ModernIndustry::asResource).toList())
+                .addStoryBoard(PacerStories.DOME.id, PacerDomePonderScene::program, AllCreatePonderTags.FLUIDS);
+        helper.forComponents(java.util.stream.Stream.of("gas_scrubber", "pacer_console", "blast_valve",
+                "wellhead_flange", "reaction_vat", "spent_steam_bucket", "industrial_turbine",
                 "superheated_molten_salt_bucket", "vent_gas_bucket").map(ModernIndustry::asResource).toList())
                 .addStoryBoard(PacerStories.POWER.id, PacerPowerPonderScene::program, AllCreatePonderTags.FLUIDS);
-        helper.forComponents(java.util.stream.Stream.of("pacer_console", "gas_scrubber", "blast_valve")
+        helper.forComponents(java.util.stream.Stream.of("pacer_console", "gas_scrubber", "blast_valve", "drop_breech")
                 .map(ModernIndustry::asResource).toList())
                 .addStoryBoard(PacerStories.MANUAL.id, PacerManualPonderScene::program,
                         AllCreatePonderTags.REDSTONE, AllCreatePonderTags.FLUIDS);

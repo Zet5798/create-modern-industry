@@ -18,8 +18,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 public final class ReactionVatPonderScene {
@@ -57,7 +61,7 @@ public final class ReactionVatPonderScene {
         scene.idle(12);
         scene.overlay().showText(80)
                 .attachKeyFrame()
-                .text("Reaction Vats connect horizontally into open pools of any size — 1x1, 2x2, 3x3 and more")
+                .text("Reaction Vats merge horizontally into open pools up to 64 blocks — 1x1, 2x2, 3x3 and larger.")
                 .pointAt(util.vector().centerOf(vat2))
                 .placeNearTarget();
         scene.idle(90);
@@ -67,10 +71,11 @@ public final class ReactionVatPonderScene {
                     be -> be.getFluidHandler().fill(ReactionVatBlockEntity.volatileStack(2000), FluidAction.EXECUTE));
         scene.overlay().showControls(util.vector().topOf(vat2), Pointing.DOWN, 40)
                 .withItem(new ItemStack(ModFluids.VOLATILE_ELECTROLYTE.get().getBucket()));
+        scene.overlay().showOutline(PonderPalette.INPUT, "fuel_in", poolSel, 80);
         scene.overlay().showText(85)
                 .attachKeyFrame()
                 .colored(PonderPalette.INPUT)
-                .text("Pipe or bucket hot Volatile Electrolyte (from a heated Basin mixing Caustic, Hydrogen and Coal) into the pool")
+                .text("Pipe Volatile Electrolyte (from Caustic, Hydrogen and Coal) into the pool to make Synthetic Fuel.")
                 .pointAt(util.vector().centerOf(vat1))
                 .placeNearTarget();
         scene.idle(95);
@@ -85,7 +90,7 @@ public final class ReactionVatPonderScene {
         scene.overlay().showText(85)
                 .attachKeyFrame()
                 .colored(PonderPalette.BLUE)
-                .text("Blow an Encased Fan across the pool; adding Snow or Ice chills the air 2x-3x faster")
+                .text("Blow an Encased Fan across the pool: Air 1x, Snow/Ice 2x, or Packed/Blue Ice 3x faster.")
                 .pointAt(util.vector().centerOf(snowPos))
                 .placeNearTarget();
         scene.idle(95);
@@ -96,13 +101,43 @@ public final class ReactionVatPonderScene {
                 be.getFluidHandler().fill(ReactionVatBlockEntity.syntheticStack(2000), FluidAction.EXECUTE);
             });
         }
+        scene.overlay().showOutline(PonderPalette.OUTPUT, "fuel_out", poolSel, 70);
         scene.overlay().showText(80)
                 .attachKeyFrame()
                 .colored(PonderPalette.OUTPUT)
-                .text("Condenses Volatile Electrolyte into Synthetic Fuel — or condenses Spent Steam into Water for the boiler")
+                .text("Mode 1: Volatile Electrolyte cools into Synthetic Fuel for Burners and Fuel Engines.")
                 .pointAt(util.vector().centerOf(vat4))
                 .placeNearTarget();
         scene.idle(90);
+
+        // Mode 2: Spent Steam -> Water condenser loop + Display Link actual throughput.
+        for (BlockPos pos : pool) {
+            scene.world().modifyBlockEntity(pos, ReactionVatBlockEntity.class, be -> {
+                be.getFluidHandler().drain(2000, FluidAction.EXECUTE);
+                be.getFluidHandler().fill(new FluidStack((Fluid) ModFluids.SPENT_STEAM.getSource(), 2000), FluidAction.EXECUTE);
+            });
+        }
+        scene.effects().emitParticles(util.vector().topOf(vat2),
+                scene.effects().simpleParticleEmitter(ParticleTypes.CLOUD, new Vec3(-0.02, 0.04, 0)), 0.8f, 60);
+        scene.overlay().showControls(util.vector().topOf(vat1), Pointing.DOWN, 40)
+                .withItem(new ItemStack(ModFluids.SPENT_STEAM_BUCKET.get()));
+        scene.overlay().showOutline(PonderPalette.BLUE, "steam_condense", poolSel, 85);
+        scene.overlay().showText(95)
+                .attachKeyFrame()
+                .colored(PonderPalette.BLUE)
+                .text("Mode 2: Spent Steam condenses back into Water. A Display Link reads real output (0 mB/s when blocked).")
+                .pointAt(util.vector().centerOf(vat2))
+                .placeNearTarget();
+        scene.idle(42);
+        for (BlockPos pos : pool) {
+            scene.world().modifyBlockEntity(pos, ReactionVatBlockEntity.class, be -> {
+                be.getFluidHandler().drain(2000, FluidAction.EXECUTE);
+                be.getFluidHandler().fill(new FluidStack(Fluids.WATER, 2000), FluidAction.EXECUTE);
+            });
+        }
+        scene.overlay().showControls(util.vector().topOf(vat4), Pointing.DOWN, 40)
+                .withItem(new ItemStack(Items.WATER_BUCKET));
+        scene.idle(63);
 
         scene.world().setKineticSpeed(util.select().position(fanPos), 0);
         scene.markAsFinished();

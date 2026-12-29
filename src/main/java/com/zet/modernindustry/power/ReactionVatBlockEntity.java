@@ -2,9 +2,11 @@ package com.zet.modernindustry.power;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -27,6 +29,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -34,6 +37,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -72,6 +76,24 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
             this.key = key;
             this.condenseMultiplier = condenseMultiplier;
         }
+    }
+
+    public enum Mode { IDLE, CONDENSING, SYNTHETIC, COOLING }
+
+    // Only completed recipe output counts. A spinning fan alone is not throughput.
+    private final int[] outputHistory = new int[20];
+    private int historyIndex, outputRate;
+    private Mode mode = Mode.IDLE;
+    private boolean displayDirty;
+    private int mistCursor;
+
+    public Mode mode() { return getControllerBE().mode; }
+    public int outputRate() { return getControllerBE().outputRate; }
+    public MutableComponent modeLabel() {
+        return Component.translatable("modernindustry.tooltip.vat.mode." + mode().name().toLowerCase(Locale.ROOT));
+    }
+    public MutableComponent rateLabel() {
+        return Component.translatable("modernindustry.tooltip.vat.rate", outputRate());
     }
 
     private BlockPos controllerPos;
@@ -232,8 +254,11 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide)
+        if (level == null) return;
+        if (level.isClientSide) {
+            if (isController() && mode != Mode.IDLE && level.getGameTime() % 4 == 0) spawnSurfaceParticles();
             return;
+        }
 
         if (needsPoolInit && evalTimer == 0)
             restoreMembership();
@@ -246,9 +271,19 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
         if (++evalTimer >= EVAL_INTERVAL_TICKS) {
             evalTimer = 0;
             evaluateEnvironment();
-            spawnSurfaceParticles();
         }
+        historyIndex = (historyIndex + 1) % outputHistory.length;
+        int previousRate = outputRate;
+        outputRate -= outputHistory[historyIndex];
+        outputHistory[historyIndex] = 0;
         tickCondensing();
+        if (outputRate == 0) mode = Mode.IDLE;
+        displayDirty |= previousRate != outputRate;
+        // A 64-member pool can have many independent pump actions in the same tick.
+        if (displayDirty && level.getGameTime() % 4 == 0) {
+            displayDirty = false;
+            sendData();
+        }
     }
 
     public void forceEvaluate() {
@@ -288,10 +323,22 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
             return;
         condenseAccumulator -= ops * inPerOp;
 
+        Mode next = Mode.COOLING;
+        if ((ModFluids.STEAM.is(inFluid.getFluid()) || ModFluids.SPENT_STEAM.is(inFluid.getFluid()))
+                && outTemplate.getFluid() == Fluids.WATER)
+            next = Mode.CONDENSING;
+        else if (ModFluids.VOLATILE_ELECTROLYTE.is(inFluid.getFluid())
+                && ModFluids.SYNTHETIC_FUEL.is(outTemplate.getFluid()))
+            next = Mode.SYNTHETIC;
+        if (mode != next) {
+            resetMeter();
+            mode = next;
+        }
         inputTank.drain(ops * inPerOp, IFluidHandler.FluidAction.EXECUTE);
-        outputTank.fill(outTemplate.copyWithAmount(ops * outPerOp), IFluidHandler.FluidAction.EXECUTE);
-        setChanged();
-        sendData();
+        outputHistory[historyIndex] = outputTank.fill(outTemplate.copyWithAmount(ops * outPerOp),
+                IFluidHandler.FluidAction.EXECUTE);
+        outputRate += outputHistory[historyIndex];
+        contentsChanged();
     }
 
     private void evaluateEnvironment() {
@@ -317,8 +364,7 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
         coolingRateMbPerSec = cooling.totalRateMbPerSec;
 
         if (prevCool != coolingTier || Math.abs(prevRate - coolingRateMbPerSec) > 0.01) {
-            setChanged();
-            sendData();
+            contentsChanged();
         }
     }
 
@@ -394,17 +440,35 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
         return null;
     }
 
+    private void resetMeter() {
+        Arrays.fill(outputHistory, 0);
+        outputRate = 0;
+        mode = Mode.IDLE;
+    }
+
+    // Local to the client. Sample actual members, including L-shaped pools, with a
+    // sublinear particle budget and no per-member particle packets from the server.
     private void spawnSurfaceParticles() {
-        if (!(level instanceof ServerLevel sl) || coolingTier == CoolingTier.NONE || inputTank.isEmpty())
-            return;
-        for (BlockPos member : poolMembers) {
-            double x = member.getX() + 0.2 + sl.random.nextDouble() * 0.6;
-            double y = member.getY() + 0.92;
-            double z = member.getZ() + 0.2 + sl.random.nextDouble() * 0.6;
-            sl.sendParticles(
-                    coolingTier == CoolingTier.FROST ? ParticleTypes.SNOWFLAKE : ParticleTypes.CLOUD,
-                    x, y, z, 1, 0.08, 0.04, 0.08, 0.01);
+        if (coolingTier == CoolingTier.NONE || outputRate <= 0 || poolMembers.isEmpty()) return;
+        boolean steam = mode == Mode.CONDENSING;
+        int tier = coolingTier.ordinal();
+        int jets = steam ? Math.min(8, (int) Math.ceil(Math.sqrt(poolMembers.size()) * (tier + 1) / 4.0)) : 1;
+        var random = level.random;
+        for (int i = 0; i < jets; i++) {
+            BlockPos p = poolMembers.get((mistCursor + i * poolMembers.size() / jets) % poolMembers.size());
+            if (!level.isLoaded(p) || level.getBlockState(p.above()).isSolidRender(level, p.above())) continue;
+            double x = p.getX() + .2 + random.nextDouble() * .6;
+            double z = p.getZ() + .2 + random.nextDouble() * .6;
+            double y = p.getY() + .93;
+            if (steam) {
+                level.addParticle(ParticleTypes.CLOUD, x, y, z, 0, .025 + tier * .014, 0);
+                if (tier >= 2)
+                    level.addParticle(ParticleTypes.WHITE_SMOKE, x, y + .09, z, .006, .04 + tier * .01, -.006);
+            }
+            if (!steam || tier == 3 && i == 0)
+                level.addParticle(tier == 3 ? ParticleTypes.SNOWFLAKE : ParticleTypes.CLOUD, x, y, z, 0, .025, 0);
         }
+        mistCursor = (mistCursor + 1) % poolMembers.size();
     }
 
     private void resizeTanksToPool() {
@@ -589,6 +653,7 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
         }
         // Publish capabilities only after every member has switched ownership.
         for (ReactionVatBlockEntity vat : vats) {
+            vat.resetMeter();
             vat.controllerPos = controller;
             vat.poolMembers.clear();
             vat.poolMembers.addAll(members);
@@ -642,6 +707,8 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
                 .append(Component.translatable("modernindustry.tooltip.vat.header",
                         c.poolWidth, c.poolDepth, c.getPoolSize()))
                 .withStyle(ChatFormatting.WHITE));
+        tooltip.add(Component.literal("    ").append(c.modeLabel()).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("    ").append(c.rateLabel()).withStyle(ChatFormatting.WHITE));
         FluidStack in = c.inputTank.getFluid();
         tooltip.add(Component.literal("    ")
                 .append(Component.translatable("modernindustry.tooltip.vat.input_fluid",
@@ -658,9 +725,6 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
                 .append(Component.translatable("modernindustry.tooltip.vat.cooling"))
                 .append(Component.literal(" "))
                 .append(Component.translatable(c.getCoolingKey()))
-                .append(c.coolingRateMbPerSec > 0
-                        ? Component.literal(String.format(" (%.1f mB/s)", c.coolingRateMbPerSec))
-                        : Component.empty())
                 .withStyle(c.coolingTier == CoolingTier.NONE ? ChatFormatting.GRAY : ChatFormatting.AQUA));
         return true;
     }
@@ -678,6 +742,10 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
         tag.put("Members", membersTag);
         tag.put("InputTank", inputTank.writeToNBT(registries, new CompoundTag()));
         tag.put("OutputTank", outputTank.writeToNBT(registries, new CompoundTag()));
+        if (clientPacket) {
+            tag.putString("VatMode", mode.name());
+            tag.putInt("OutputRate", outputRate);
+        }
         tag.putString("Cooling", coolingTier.name());
         tag.putDouble("CoolRate", coolingRateMbPerSec);
         tag.putDouble("CondAcc", condenseAccumulator);
@@ -719,6 +787,12 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
             condenseAccumulator = 0;
         poolWidth = Math.max(1, tag.getInt("PoolW"));
         poolDepth = Math.max(1, tag.getInt("PoolD"));
+        resetMeter();
+        if (clientPacket) {
+            for (Mode candidate : Mode.values())
+                if (candidate.name().equals(tag.getString("VatMode"))) mode = candidate;
+            outputRate = Math.max(0, tag.getInt("OutputRate"));
+        }
         needsPoolInit = !clientPacket;
         evalTimer = 0;
     }
@@ -804,6 +878,6 @@ public class ReactionVatBlockEntity extends SmartBlockEntity implements IHaveGog
 
     private void contentsChanged() {
         setChanged();
-        sendData();
+        displayDirty = true;
     }
 }

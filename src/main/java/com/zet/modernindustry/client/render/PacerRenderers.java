@@ -6,6 +6,8 @@ import com.mojang.math.Axis;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import com.zet.modernindustry.power.pacer.CavityDissolverBlock;
+import com.zet.modernindustry.power.pacer.CavityDissolverBlockEntity;
 import com.zet.modernindustry.power.pacer.GasScrubberBlock;
 import com.zet.modernindustry.power.pacer.GasScrubberBlockEntity;
 import com.zet.modernindustry.power.pacer.MegaTurbineBlock;
@@ -15,15 +17,18 @@ import com.zet.modernindustry.power.pacer.MegaTurbineShaftBlockEntity;
 import com.zet.modernindustry.power.pacer.PacerConsoleBlock;
 import com.zet.modernindustry.power.pacer.PacerConsoleBlockEntity;
 import com.zet.modernindustry.power.pacer.PacerPortBlockEntity;
+import com.zet.modernindustry.power.pacer.PressureReliefValveBlockEntity;
 import com.zet.modernindustry.registry.PacerBlocks;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** Visuals only. The console owns the timing and commits every transaction. */
 public final class PacerRenderers {
@@ -49,8 +54,21 @@ public final class PacerRenderers {
         @Override
         public AABB getRenderBoundingBox(PacerPortBlockEntity be) {
             AABB port = new AABB(be.getBlockPos());
-            return be.getBlockState().is(PacerBlocks.DROP_BREECH.get())
+            return shouldRenderOffScreen(be) && be.dropProgress(0) >= 0
                     ? port.expandTowards(0, -Math.max(1, be.dropDistance()), 0) : port;
+        }
+
+        // Minecraft decides which renderers survive section culling when it builds the
+        // section, before a pulse can begin. Keep breeches eligible, then cull by distance.
+        @Override
+        public boolean shouldRenderOffScreen(PacerPortBlockEntity be) {
+            return be.getBlockState().is(PacerBlocks.DROP_BREECH.get());
+        }
+
+        @Override
+        public boolean shouldRender(PacerPortBlockEntity be, Vec3 camera) {
+            int range = getViewDistance();
+            return getRenderBoundingBox(be).distanceToSqr(camera) < range * range;
         }
 
         @Override
@@ -84,7 +102,7 @@ public final class PacerRenderers {
             PartialModel charge = be.highYield() ? ModPartialModels.PACER_CHARGE_HIGH_YIELD
                     : ModPartialModels.PACER_CHARGE_STANDARD;
             CachedBuffers.partial(charge, state).rotateCenteredDegrees(progress * 270, Direction.Axis.Y)
-                    .light(progress > .84f ? LIT : light).overlay(overlay).renderInto(pose, solid);
+                    .light(LIT).overlay(overlay).renderInto(pose, solid);
             pose.popPose();
         }
     }
@@ -109,6 +127,40 @@ public final class PacerRenderers {
             pose.mulPose(Axis.XP.rotationDegrees(-90));
             pose.translate(-.5, 0, -.5);
             CachedBuffers.partial(modeLight(be), state).light(LIT).overlay(overlay)
+                    .renderInto(pose, buffers.getBuffer(RenderType.solid()));
+            pose.popPose();
+        }
+    }
+
+    public static final class CavityDissolver extends SafeBlockEntityRenderer<CavityDissolverBlockEntity> {
+        @Override
+        protected void renderSafe(CavityDissolverBlockEntity be, float partialTick, PoseStack pose,
+                MultiBufferSource buffers, int light, int overlay) {
+            var state = be.getBlockState();
+            Direction.Axis axis = state.getValue(CavityDissolverBlock.HORIZONTAL_AXIS);
+            float angle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), axis);
+            var solid = buffers.getBuffer(RenderType.solid());
+            shaft(be, Direction.get(Direction.AxisDirection.POSITIVE, axis), angle, pose, solid, light, overlay);
+            shaft(be, Direction.get(Direction.AxisDirection.NEGATIVE, axis), angle, pose, solid, light, overlay);
+            CachedBuffers.partial(ModPartialModels.CAVITY_DISSOLVER_DRILL, state)
+                    .rotateCenteredDegrees((float) Math.toDegrees(angle), Direction.Axis.Y)
+                    .light(light).overlay(overlay).renderInto(pose, solid);
+        }
+    }
+
+    public static final class PressureReliefValve extends SafeBlockEntityRenderer<PressureReliefValveBlockEntity> {
+        @Override
+        public AABB getRenderBoundingBox(PressureReliefValveBlockEntity be) {
+            return new AABB(be.getBlockPos()).expandTowards(0, .25, 0);
+        }
+
+        @Override
+        protected void renderSafe(PressureReliefValveBlockEntity be, float partialTick, PoseStack pose,
+                MultiBufferSource buffers, int light, int overlay) {
+            pose.pushPose();
+            pose.translate(0, 4 * PX * be.lift(partialTick), 0);
+            CachedBuffers.partial(ModPartialModels.PRESSURE_RELIEF_POPPET, be.getBlockState())
+                    .light(be.isVenting() ? LIT : light).overlay(overlay)
                     .renderInto(pose, buffers.getBuffer(RenderType.solid()));
             pose.popPose();
         }

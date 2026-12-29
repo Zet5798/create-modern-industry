@@ -33,9 +33,22 @@ public final class HeatExchangerBlockEntity extends SmartBlockEntity implements 
             s -> s.getFluid() == ModFluids.MOLTEN_SALT.getSource(), this::connected, this::changed);
     private final PowerPort steam = new PowerPort(CAPACITY, false,
             s -> s.getFluid() == ModFluids.STEAM.getSource(), this::connected, this::changed);
+    private BlockPos owner;
+    private int steamRate;
     private int ticks;
     private boolean operating;
     private boolean dirty;
+
+    void link(BlockPos controller) {
+        if (controller.equals(owner)) return;
+        owner = controller;
+        setChanged();
+    }
+
+    private PacerConsoleBlockEntity controller() {
+        return owner != null && level.isLoaded(owner)
+                && level.getBlockEntity(owner) instanceof PacerConsoleBlockEntity c ? c : null;
+    }
 
     public HeatExchangerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -48,7 +61,7 @@ public final class HeatExchangerBlockEntity extends SmartBlockEntity implements 
     public int getWaterAmount() { return water.amount(); }
     public int getColdAmount() { return cold.amount(); }
     public int getSteamAmount() { return steam.amount(); }
-    public int getSteamRate() { return operating ? WATER_BATCH : 0; }
+    public int getSteamRate() { return operating ? steamRate : 0; }
     public int comparator() { return steam.comparator(); }
 
     @Nullable
@@ -68,9 +81,9 @@ public final class HeatExchangerBlockEntity extends SmartBlockEntity implements 
         setChanged();
     }
 
-    private boolean canExchange() {
-        return hot.amount() >= SALT_BATCH && water.amount() >= WATER_BATCH
-                && cold.space() >= SALT_BATCH && steam.space() >= WATER_BATCH;
+    private boolean canExchange(int amount) {
+        return hot.amount() >= SALT_BATCH && water.amount() >= amount
+                && cold.space() >= SALT_BATCH && steam.space() >= amount;
     }
 
     @Override
@@ -80,16 +93,20 @@ public final class HeatExchangerBlockEntity extends SmartBlockEntity implements 
             return;
         // A blocked bank consumes neither input. Its local tanks are the only
         // participants in this commit, so no pipe can change a reservation.
-        if (canExchange() || operating) {
+        var console = hot.amount() >= SALT_BATCH ? controller() : null;
+        int batch = WATER_BATCH + (console == null ? 0 : console.extraSteam(worldPosition, false));
+        if (canExchange(batch) || operating) {
             level.blockEntityChanged(worldPosition);
             if (++ticks >= PERIOD) {
                 ticks = 0;
-                operating = canExchange();
+                operating = canExchange(batch);
+                steamRate = operating ? batch : 0;
                 if (operating) {
+                    if (console != null) console.extraSteam(worldPosition, true);
                     hot.consume(SALT_BATCH);
-                    water.consume(WATER_BATCH);
+                    water.consume(batch);
                     cold.credit(ModFluids.MOLTEN_SALT.getSource(), SALT_BATCH);
-                    steam.credit(ModFluids.STEAM.getSource(), WATER_BATCH);
+                    steam.credit(ModFluids.STEAM.getSource(), batch);
                 }
                 changed();
             }
@@ -105,6 +122,8 @@ public final class HeatExchangerBlockEntity extends SmartBlockEntity implements 
         tooltip.add(Component.translatable("modernindustry.pacer.hx.salt", getHotAmount(), getColdAmount()));
         tooltip.add(Component.translatable("modernindustry.pacer.hx.water", getWaterAmount(), getSteamAmount()));
         tooltip.add(Component.translatable("modernindustry.pacer.hx.rate", getSteamRate()));
+        if (getHotAmount() < SALT_BATCH || getWaterAmount() < WATER_BATCH)
+            tooltip.add(Component.translatable("modernindustry.pacer.hx.ports"));
         if (cold.space() < SALT_BATCH || steam.space() < WATER_BATCH)
             tooltip.add(Component.translatable("modernindustry.pacer.hx.blocked"));
         return true;
@@ -117,6 +136,8 @@ public final class HeatExchangerBlockEntity extends SmartBlockEntity implements 
         water.write(tag, "Water", registry);
         cold.write(tag, "Cold", registry);
         steam.write(tag, "Steam", registry);
+        if (owner != null) tag.putLong("Owner", owner.asLong());
+        tag.putInt("SteamRate", steamRate);
         tag.putInt("Ticks", ticks);
         tag.putBoolean("Operating", operating);
     }
@@ -128,6 +149,8 @@ public final class HeatExchangerBlockEntity extends SmartBlockEntity implements 
         water.read(tag, "Water", registry);
         cold.read(tag, "Cold", registry);
         steam.read(tag, "Steam", registry);
+        owner = tag.contains("Owner") ? BlockPos.of(tag.getLong("Owner")) : null;
+        steamRate = Math.clamp(tag.getInt("SteamRate"), 0, 2 * WATER_BATCH);
         ticks = Math.clamp(tag.getInt("Ticks"), 0, PERIOD - 1);
         operating = tag.getBoolean("Operating");
     }

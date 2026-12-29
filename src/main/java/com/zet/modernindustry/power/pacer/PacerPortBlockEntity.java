@@ -205,7 +205,9 @@ public class PacerPortBlockEntity extends SmartBlockEntity
     }
 
     void triggerDrop(ServerLevel server, ItemStack oneCharge) {
-        BlockPos impact = PacerChamber.findImpact(server, worldPosition);
+        var console = controller();
+        BlockPos impact = console != null && console.isFormed() ? console.sump()
+                : PacerChamber.findImpact(server, worldPosition);
         impactPos = impact;
         localDistance = Math.max(1, worldPosition.getY() - impact.getY());
         localDuration = Math.max(10, 6 + localDistance);
@@ -362,7 +364,7 @@ public class PacerPortBlockEntity extends SmartBlockEntity
         localFalling = tag.getBoolean("LocalFalling");
         localRemaining = Math.clamp(tag.getInt("LocalRemaining"), 0, 200);
         localDuration = Math.clamp(tag.getInt("LocalDuration"), 0, 200);
-        localDistance = Math.clamp(tag.getInt("LocalDistance"), 0, 64);
+        localDistance = Math.clamp(tag.getInt("LocalDistance"), 0, 144);
         localHigh = tag.getBoolean("LocalHigh");
         impactPos = tag.contains("ImpactPos") ? BlockPos.of(tag.getLong("ImpactPos")) : null;
         sampleSignal = true;

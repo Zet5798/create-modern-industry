@@ -1,12 +1,14 @@
 # Create: Modern Industry
 
-A kinetic-first **Create** addon for Minecraft `1.21.1` (NeoForge) that upgrades ordinary Minecraft and Create materials into higher yields, deterministic bulk parts, everyday chemical processing, scalable liquid-fueled steam power, and **Project PACER** pulsed thermal power — with zero FE power networks, zero new metallic ore generation (only non-ore Rock Salt Domes), and zero oil content.
+Turn Create's shafts, pumps and belts into a working factory. Press sheets, automate precision parts, build a radial engine, or drill a salt cavity and power a turbine hall with Project PACER.
 
-**Mod ID:** `modernindustry`  
-**Display name:** `Create: Modern Industry`  
-**Version:** `1.0.2` · [Download Latest Release](https://github.com/Zet5798/create-modern-industry/releases/latest)
+**2.0.0** · Minecraft 1.21.1 · NeoForge 21.1.172+ · Create required · JEI optional · Mod ID `modernindustry`
 
-**Target:** Minecraft `1.21.1` · NeoForge `21.1.172+` · Create `6.0.4–6.0.10+` · Optional: `JEI`
+![PACER surface dome and turbine hall in Minecraft](docs/curseforge/media/01-pacer-surface.png)
+
+[Start a plant](docs/PACER.md) · [Brick and Paper schematics](docs/PACER_SELF_POWERED.md) · [Release notes](RELEASE.md) · [GitHub releases](https://github.com/Zet5798/create-modern-industry/releases)
+
+**Upgrading from 1.x?** Back up the world first. Old freestanding chambers enter Standby. [Recover the contents](docs/PACER_V2.md#recover-a-102-plant) and rebuild the controls above a cased borehole.
 
 ---
 
@@ -20,31 +22,31 @@ A kinetic-first **Create** addon for Minecraft `1.21.1` (NeoForge) that upgrades
    - **Precision Assembler** — a screw-driven gripper transfers actual Basin components to a lifting jig using Hydrogen to assemble `Precision Mechanism`, `2× Electron Tube`, and `Industrial Component`.
 
 2. **Rankine Steam Plants & Radial Fuel Engines**
-   - **Reaction Vat** — open-topped cooling/condensing pool (`1×1` up to `25` connected blocks) cooled by Create `Encased Fan` + Snow/Ice (`Volatile Electrolyte → Synthetic Fuel`, `Steam`/`Spent Steam → Water`).
+   - **Reaction Vat** — open-topped cooling/condensing pool (`1×1` up to `64` connected blocks) cooled by Create `Encased Fan` + Snow/Ice (`Volatile Electrolyte → Synthetic Fuel`, `Steam`/`Spent Steam → Water`).
    - **Fuel Burner** — liquid-fueled Create `BoilerHeater` placed under a `Basin` or `Fluid Tank` multiblock (`KINDLED` on Synthetic Fuel, `SEETHING` with Oxygen boost, `PASSIVE` gas buffer).
    - **Industrial Turbine** — pipe in Steam or mount onto a heated boiler tank (`4+` tanks, water feed, whistle/engine). Draining `Spent Steam` below `75%` grants `+25%` SU.
    - **Fuel Engine & Engine Cylinders** — starts at `1,024 SU` (`32 RPM`) on Synthetic Fuel. Add opposed pairs of `Engine Cylinder`s and inward-facing `Encased Fan`s for up to `8,192 SU` at `32 RPM`. Emergency Hydrogen runs the base engine at `256 SU` / `16 RPM`.
    - **Fuel Canister** — portable `4,000 mB` pressurized tank compatible with Create Spouts, tanks, and right-click refueling/siphoning.
 
-3. **Project PACER (Endgame Pulsed Thermal Power)**
-   - Variable-size hollow `7³–15³` pulse chambers using `Cavity Liner`, `Armored Viewport`, `Drop Breech`, `Spray Nozzle`, `Sump Drain`, `Blast Valve`, and `PACER Console` (with `Rock Salt` or any of the 16 vanilla Minecraft concrete blocks as backing for chambers larger than `7³`).
-   - Native Create integration: Chutes, Mechanical Arms, Brass Funnels, Deployers, Wrench-selectable `Standby`/`Assisted`/`Manual` modes, Redstone Links + Gearshift + reversible `Create Fluid Valve`, Threshold Switches, and Display Links.
-   - **Real Drop Breech bomb hazard:** unlinked or incomplete `Drop Breech` blocks store `#modernindustry:pacer_charges` locally and drop a live destructive bomb (`6.0` Standard / `12.0` Capsule, breaking normal blocks and PACER panels) on a rising redstone edge. In **Manual** mode, Pulse 1 (below scrubber) seals the valve and Pulse 2 (redstone on `Drop Breech`) fires safely — early/unready triggers detonate destructively!
-   - Dedicated **`pacer_manual` Ponder lesson** and lectern-compatible **`PACER Operator's Manual`** (`Book` + `Redstone` + `Salt`, updated for `Drop Breech` Pulse 2 and hazard warnings).
-   - **`5×5×1` Mega Steam Turbine** — `16` outer casings around an open `3×3` interior with a `3×3` octagonal shroud, 12-blade spinning rotor, thickened kinetic `Mega Turbine Shaft` (`0.0 SU` relay), and up to `65,536 SU` at `64 RPM`. Crafted exclusively in Create **Mechanical Crafters** (`5×5`, `3×5`, `3×3`).
-   - Natural non-ore **Rock Salt Domes** in new Overworld terrain (configurable), plus heated salt packing/mixing recipes.
+3. **Project PACER**
+   - Locate Rock Salt with a Salt Dome Probe. Drive the Cavity Dissolver with rotation and water, collect Salt, and fit an 8–96 ring borehole with optional windows. Alternatively, build a lined chamber.
+   - Put the Drop Breech on a Wellhead Flange. Enclose the controls and a Primary Heat Exchanger under a sealed roof. Trace leaks with Goggles and watch pressure on Create Display Links.
+   - Use Assisted mode or wire Manual mode with Redstone Links and a Gearshift. Pulse below the Scrubber, wait for the seal, then pulse the Breech. **Early power or an unlinked Breech can release a live charge.**
+   - Send steam to a 5×5×1 Mega Steam Turbine for up to 65,536 SU at 64 RPM. Condense its exhaust and return the water. A deeper shaft lets a bank boil more water from each hot salt batch.
+   - Hold W for eight PACER lessons or craft the lectern-compatible, 12-page Operator's Manual with a Book, Redstone and Salt.
 
 4. **Pure Vanilla & Create Materials**
    - Uses vanilla Minecraft ingots/concrete and Create sheets/casings directly — zero decorative building-block bloat and zero duplicate refined metal tiers.
    - **12 fluids with buckets:** 6 placeable liquids (`caustic_solution`, `copper_sulfate_solution`, `volatile_electrolyte`, `synthetic_fuel`, `molten_salt`, `superheated_molten_salt`) and 6 virtual non-placeable gases (`hydrogen`, `oxygen`, `chlorine`, `steam`, `spent_steam`, `vent_gas`) usable in Create `Smart Fluid Pipe` filters and Spouts.
-   - **14 Ponder lessons**, **19 advancements**, JEI categories (chance badges, heat bars, `Vat Cooling`, `Generator Fuels`, `PACER Thermal Loop`), and Display Link sources.
+   - [Connected PACER textures](docs/diagnostics/pacer-v2/foundry-lineup.png) distinguish raw steel from assembled teal and brass. Clear windows let you see inside the chamber. Copper braces tie the Mega Turbine ring together.
+   - **18 Ponder lessons** (including 8 PACER lessons with standalone mini-scenes for `Cavity Dissolver`, `Drop Breech`, and `Pressure Relief Valve`), native Create **Hold `[Shift]` for Summary** + `KineticStats` hover tooltips across all 27 blocks & 7 key items, **19 advancements**, JEI categories (chance badges, heat bars, `Vat Cooling`, `Generator Fuels`, `PACER Thermal Loop`), and Display Link sources.
 
 ---
 
 ## Foundry Visuals & Media
 
 - [Watch the Precision Assembler](docs/foundry/gantry.mp4) · [See the radial Fuel Engine](docs/foundry/radial.mp4) · [Workshop guide](docs/WORKSHOP.md)
-- [Build and commission PACER](docs/PACER.md) · [Self-powered plant and schematics](docs/PACER_SELF_POWERED.md) · [Create controls guide](docs/PACER.md#build-the-create-controls) · [1.0.2 plant and Ponder tests](docs/PACER_1.0.2_TEST.md)
+- [Build and commission PACER](docs/PACER.md) · [Self-powered plant and schematics](docs/PACER_SELF_POWERED.md) · [Create controls guide](docs/PACER.md#build-the-create-controls) · [2.0.0 verification](docs/diagnostics/pacer-v2-release.txt)
 - [Original Foundry gallery](docs/foundry/in-game.png) · [Interactive model comparison](docs/foundry/compare.html) · [Factory test report](docs/FACTORY_TEST.md)
 
 ## Documentation
@@ -59,7 +61,7 @@ A kinetic-first **Create** addon for Minecraft `1.21.1` (NeoForge) that upgrades
 
 1. Install **Minecraft `1.21.1`** and **NeoForge `21.1.172+`**.
 2. Install **Create `6.0.4–6.0.10+`**. For Create 6.0.10, use NeoForge 21.1.219 or later. Ponder and Flywheel are bundled with Create.
-3. Place `modernindustry-1.0.2.jar` in your `mods/` folder. Remove the previous Modern Industry JAR when updating.
+3. Place `modernindustry-2.0.0.jar` in your `mods/` folder. Remove the previous Modern Industry JAR when updating.
 4. Optional: install **JEI** for recipe viewer pages.
 
 ## Building from Source

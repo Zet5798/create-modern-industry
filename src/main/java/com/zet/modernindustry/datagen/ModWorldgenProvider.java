@@ -38,7 +38,7 @@ public class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                 .add(Registries.PLACED_FEATURE, c -> PlacementUtils.register(c, placed,
                         c.lookup(Registries.CONFIGURED_FEATURE).getOrThrow(configured),
                         RarityFilter.onAverageOnceEvery(56), InSquarePlacement.spread(),
-                        HeightRangePlacement.uniform(VerticalAnchor.absolute(-48), VerticalAnchor.absolute(16)),
+                        HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(40)),
                         BiomeFilter.biome()))
                 .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, c -> c.register(
                         ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, id),

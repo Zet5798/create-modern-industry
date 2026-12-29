@@ -93,6 +93,13 @@ public final class ModConfig {
     public static final ModConfigSpec.BooleanValue PACER_SHAKE;
     public static final ModConfigSpec.BooleanValue PACER_FLASHES;
     public static final ModConfigSpec.BooleanValue PACER_GENERATE_DOMES;
+    public static final ModConfigSpec.IntValue PACER_BOREHOLE_MIN_DEPTH;
+    public static final ModConfigSpec.IntValue PACER_BOREHOLE_MAX_DEPTH;
+    public static final ModConfigSpec.DoubleValue PACER_DEPTH_EFFICIENCY_CAP;
+    public static final ModConfigSpec.IntValue PACER_DOME_MAX_VOLUME;
+    public static final ModConfigSpec.DoubleValue PACER_DISSOLVER_STRESS_IMPACT;
+    public static final ModConfigSpec.IntValue PACER_DISSOLVER_WATER_PER_BLOCK;
+    public static final ModConfigSpec.IntValue PACER_DISSOLVER_SALT_YIELD;
     public static final ModConfigSpec.BooleanValue RECIPE_PACER_SALT;
     public static final ModConfigSpec.BooleanValue RECIPE_PACER_STANDARD;
     public static final ModConfigSpec.BooleanValue RECIPE_PACER_CAPSULE;
@@ -179,7 +186,7 @@ public final class ModConfig {
                 .defineInRange("fuelBurnIntervalTicks", 10, 1, 1200);
         REACTION_VAT_MAX_POOL_BLOCKS = builder
                 .comment("Maximum number of connected Reaction Vat blocks in a single open pool.")
-                .defineInRange("maxPoolBlocks", 25, 1, 64);
+                .defineInRange("maxPoolBlocks", 64, 1, 64);
         builder.pop();
 
         builder.push("industrial_turbine");
@@ -249,6 +256,27 @@ public final class ModConfig {
         PACER_SHAKE = builder.define("shake", true);
         PACER_FLASHES = builder.define("flashes", true);
         PACER_GENERATE_DOMES = builder.define("generateDomes", true);
+        PACER_BOREHOLE_MIN_DEPTH = builder
+                .comment("Minimum Borehole Casing depth between Wellhead Flange and underground salt cavity.")
+                .defineInRange("boreholeMinDepth", 8, 4, 64);
+        PACER_BOREHOLE_MAX_DEPTH = builder
+                .comment("Maximum Borehole Casing depth between Wellhead Flange and underground salt cavity.")
+                .defineInRange("boreholeMaxDepth", 96, 12, 128);
+        PACER_DEPTH_EFFICIENCY_CAP = builder
+                .comment("Maximum Steam efficiency multiplier per mB of Molten Salt at deep overburden.")
+                .defineInRange("depthEfficiencyCap", 1.65, 1.0, 2.0);
+        PACER_DOME_MAX_VOLUME = builder
+                .comment("Maximum interior air blocks allowed inside a sealed Surface Containment Dome.")
+                .defineInRange("domeMaxVolume", 2048, 256, 8192);
+        PACER_DISSOLVER_STRESS_IMPACT = builder
+                .comment("Stress impact (SU/RPM) of the Cavity Dissolver solution-mining rig.")
+                .defineInRange("dissolverStressImpact", 8.0, 0.0, 256.0);
+        PACER_DISSOLVER_WATER_PER_BLOCK = builder
+                .comment("mB of Water consumed per Rock Salt block dissolved by the Cavity Dissolver.")
+                .defineInRange("dissolverWaterPerBlock", 250, 50, 2000);
+        PACER_DISSOLVER_SALT_YIELD = builder
+                .comment("Salt items yielded per Rock Salt block dissolved by the Cavity Dissolver.")
+                .defineInRange("dissolverSaltYield", 4, 1, 4);
         builder.pop();
 
         builder.push("recipes");
@@ -444,6 +472,15 @@ public final class ModConfig {
     public static boolean pacerShake() { return PACER_SHAKE.get(); }
     public static boolean pacerFlashes() { return PACER_FLASHES.get(); }
     public static boolean pacerGenerateDomes() { return PACER_GENERATE_DOMES.get(); }
+    public static int pacerBoreholeMinDepth() { return Math.clamp(PACER_BOREHOLE_MIN_DEPTH.get(), 4, 64); }
+    public static int pacerBoreholeMaxDepth() {
+        return Math.max(pacerBoreholeMinDepth(), Math.clamp(PACER_BOREHOLE_MAX_DEPTH.get(), 12, 128));
+    }
+    public static double pacerDepthEfficiencyCap() { return Math.clamp(PACER_DEPTH_EFFICIENCY_CAP.get(), 1.0, 2.0); }
+    public static int pacerDomeMaxVolume() { return Math.clamp(PACER_DOME_MAX_VOLUME.get(), 256, 8192); }
+    public static double pacerDissolverStressImpact() { return Math.clamp(PACER_DISSOLVER_STRESS_IMPACT.get(), 0.0, 256.0); }
+    public static int pacerDissolverWaterPerBlock() { return Math.clamp(PACER_DISSOLVER_WATER_PER_BLOCK.get(), 50, 2000); }
+    public static int pacerDissolverSaltYield() { return Math.clamp(PACER_DISSOLVER_SALT_YIELD.get(), 1, 4); }
 
     public static boolean isRecipeEnabled(ResourceLocation id) {
         if (id == null || !ModernIndustry.MODID.equals(id.getNamespace()))

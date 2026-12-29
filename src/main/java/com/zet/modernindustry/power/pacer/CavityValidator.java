@@ -14,16 +14,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A single scan from the inside of a console. No global searches or chunk tickets. */
+/** Read-only geometry checks from the wellhead down to the sump. No global searches or chunk tickets. */
 public final class CavityValidator {
     private CavityValidator() {}
 
     public enum Backing {
-        NONE, CONCRETE, ROCK_SALT;
+        NONE, CONCRETE, ROCK_SALT, NATURAL;
 
         double multiplier() {
             return switch (this) {
                 case NONE -> 1;
+                case NATURAL -> 1.25;
                 case CONCRETE -> ModConfig.pacerConcreteBackingMultiplier();
                 case ROCK_SALT -> ModConfig.pacerSaltDomeBonusMultiplier();
             };
@@ -46,8 +47,7 @@ public final class CavityValidator {
         }
 
         public BlockPos sump() { return center().atY(min.getY()); }
-        public BlockPos valve() { return sump().below(); }
-        public BlockPos breech() { return center().atY(max.getY()); }
+        public BlockPos throat() { return center().atY(max.getY()); }
 
         int batch(Backing backing, boolean high) {
             int volume = (width() - 2) * (depth() - 2) * (height() - 2);
@@ -105,10 +105,39 @@ public final class CavityValidator {
         }
     }
 
-    public record Scan(Bounds bounds, Backing backing, List<BlockPos> nozzles, String issue, BlockPos position,
-            boolean needsAssembly) {
-        boolean sealed() { return bounds != null; }
-        boolean valid() { return issue.isEmpty(); }
+    public record Borehole(BlockPos throat, int depth, String issue, BlockPos position) {
+        public boolean valid() { return issue.isEmpty(); }
+        public double efficiency() {
+            int min = ModConfig.pacerBoreholeMinDepth();
+            double fraction = (depth - min) / (double) Math.max(1, ModConfig.pacerBoreholeMaxDepth() - min);
+            return 1 + Math.clamp(fraction, 0, 1) * (ModConfig.pacerDepthEfficiencyCap() - 1);
+        }
+    }
+
+    /** The last ring is flush with the ceiling, just as it is during solution mining. */
+    public static Borehole scanBorehole(Level level, BlockPos head) {
+        int max = ModConfig.pacerBoreholeMaxDepth();
+        for (int i = 1; i <= max + 1; i++) {
+            BlockPos p = head.below(i);
+            if (!level.isLoaded(p)) return new Borehole(null, 0, "unloaded", p);
+            if (level.getBlockState(p).is(PacerBlocks.BOREHOLE_CASING.get())) continue;
+            // An air gap in a deep shaft is not a new cavity entrance.
+            for (int j = i + 1; j <= Math.min(i + 14, max); j++) {
+                var next = level.getBlockState(head.below(j));
+                if (next.is(PacerBlocks.BOREHOLE_CASING.get())) return new Borehole(null, 0, "borehole_broken", p);
+                if (!next.isAir()) break;
+            }
+            if (i <= ModConfig.pacerBoreholeMinDepth()) return new Borehole(null, 0, "borehole_depth", p);
+            if (!level.getBlockState(p).isAir())
+                return new Borehole(null, 0, "borehole_broken", p);
+            return new Borehole(p.above(), i - 1, "", head);
+        }
+        return new Borehole(null, 0, "borehole_depth", head.below(max + 1));
+    }
+
+    public record Scan(Bounds bounds, Backing backing, List<BlockPos> nozzles, String issue,
+            BlockPos position, boolean needsAssembly) {
+        public boolean valid() { return issue.isEmpty(); }
         boolean unloaded() { return issue.equals("unloaded"); }
     }
 
@@ -116,79 +145,146 @@ public final class CavityValidator {
         return new Scan(null, Backing.NONE, List.of(), issue, pos.immutable(), false);
     }
 
-    public static Scan scan(Level level, BlockPos console, Direction front, Bounds known) {
-        if (known == null) {
-            BlockPos start = console.relative(front.getOpposite());
-            int[] distances = new int[6];
-            for (Direction side : Direction.values()) {
-                for (int step = 1; step <= 13; step++) {
-                    BlockPos p = start.relative(side, step);
-                    if (!level.isLoaded(p)) return problem("unloaded", p);
-                    if (!level.getBlockState(p).isAir()) {
-                        distances[side.ordinal()] = step;
-                        break;
-                    }
-                }
-                if (distances[side.ordinal()] == 0) return problem("dimensions", start.relative(side, 13));
-            }
-            known = new Bounds(start.offset(-distances[Direction.WEST.ordinal()], -distances[Direction.DOWN.ordinal()],
-                            -distances[Direction.NORTH.ordinal()]),
-                    start.offset(distances[Direction.EAST.ordinal()], distances[Direction.UP.ordinal()],
-                            distances[Direction.SOUTH.ordinal()]));
-        }
-        if (!known.supported() || !known.contains(console) || known.faces(console) != 1 || known.outside(console) != front)
-            return problem("dimensions", console);
-        if (!known.loaded(level)) return problem("unloaded", console);
+    /** Shared rounded cut used by solution mining and the Ponder cutaway. */
+    public static boolean minedCell(int x, int y, int z, int radius) {
+        return x * x + y * y + z * z <= (radius - 1) * (radius - 1) + 1;
+    }
 
-        boolean needsAssembly = false;
+    private static boolean minedWall(int x, int y, int z, int radius) {
+        for (Direction side : Direction.values())
+            if (minedCell(x + side.getStepX(), y + side.getStepY(), z + side.getStepZ(), radius)) return true;
+        return false;
+    }
+
+    public static Scan scanCavity(Level level, BlockPos throat) {
+        int height = 1;
+        while (height < 15) {
+            BlockPos p = throat.below(height++);
+            if (!level.isLoaded(p)) return problem("unloaded", p);
+            var state = level.getBlockState(p);
+            if (state.is(PacerBlocks.BOREHOLE_CASING.get())) return problem("borehole_broken", throat.below());
+            if (state.is(PacerBlocks.SUMP_DRAIN.get())) break;
+            if (!state.isAir()) return problem(height < 7 ? "cavity_obstruction" : "sump", p);
+        }
+        if (height < 7 || !level.getBlockState(throat.below(height - 1)).is(PacerBlocks.SUMP_DRAIN.get()))
+            return problem("sump", throat.below(height - 1));
+        BlockPos center = throat.below(height / 2);
+        int rx = 0, rz = 0;
+        for (int r = 1; r <= 7 && (rx == 0 || rz == 0); r++) {
+            if (!level.isLoaded(center.east(r)) || !level.isLoaded(center.south(r)))
+                return problem("unloaded", center);
+            if (rx == 0 && !level.getBlockState(center.east(r)).isAir()) rx = r;
+            if (rz == 0 && !level.getBlockState(center.south(r)).isAir()) rz = r;
+        }
+        if (rx < 3 || rz < 3) return problem("dimensions", center);
+        return inspect(level, new Bounds(throat.offset(-rx, 1 - height, -rz), throat.offset(rx, 0, rz)));
+    }
+
+    private static Scan inspect(Level level, Bounds bounds) {
+        if (!bounds.loaded(level)) return problem("unloaded", bounds.throat());
+        BlockPos center = bounds.center();
+        int r = bounds.width() / 2;
+        boolean round = bounds.height() == 2 * r + 1 && bounds.depth() == bounds.height()
+                && level.getBlockState(bounds.throat().offset(1 - r, -1, 1 - r)).is(ModTags.PACER_SALT_BACKING);
+        boolean natural = level.getBlockState(center.west(r)).is(ModTags.PACER_SALT_BACKING);
+        boolean assemble = false;
         int salt = 0, concrete = 0, eligible = 0;
         List<BlockPos> nozzles = new ArrayList<>();
-        BlockPos breech = known.breech(), sump = known.sump();
-        for (BlockPos p : BlockPos.betweenClosed(known.min(), known.max())) {
-            int faces = known.faces(p);
+        for (BlockPos p : BlockPos.betweenClosed(bounds.min(), bounds.max())) {
+            int faces = bounds.faces(p);
+            int x = p.getX() - center.getX(), y = p.getY() - center.getY(), z = p.getZ() - center.getZ();
+            boolean inside = round ? minedCell(x, y, z, r) : faces == 0;
+            if (round && !inside && !minedWall(x, y, z, r)) continue;
             BlockState s = level.getBlockState(p);
-            if (faces == 0) {
-                if (!s.isAir()) return problem("obstruction", p);
+            if (inside) {
+                if (!s.isAir()) return problem("cavity_obstruction", p);
                 continue;
             }
-            if (!s.is(ModTags.PACER_CAVITY_SHELL)) return problem("liner", p);
-            if (p.equals(console)) {
-                if (!s.is(PacerBlocks.PACER_CONSOLE.get())) return problem("console", p);
-                continue;
-            }
-            if (s.is(PacerBlocks.PACER_CONSOLE.get())) return problem("owner", p);
-            if (p.equals(breech)) {
-                if (!s.is(PacerBlocks.DROP_BREECH.get())) return problem("breech", p);
-            } else if (p.equals(sump)) {
+            if (p.equals(bounds.throat())) {
+                if (!s.is(PacerBlocks.BOREHOLE_CASING.get())) return problem("borehole_broken", p);
+            } else if (p.equals(bounds.sump())) {
                 if (!s.is(PacerBlocks.SUMP_DRAIN.get())) return problem("sump", p);
             } else if (s.is(PacerBlocks.SPRAY_NOZZLE.get())) {
-                if (faces != 1 || p.getY() < known.max().getY() - 2
-                        || s.getValue(PacerNozzleBlock.FACING) != known.outside(p).getOpposite())
+                Direction jet = s.getValue(PacerNozzleBlock.FACING);
+                if (p.getY() < bounds.max().getY() - 2 || (round
+                        ? !minedCell(x + jet.getStepX(), y, z + jet.getStepZ(), r)
+                        : faces != 1 || jet != bounds.outside(p).getOpposite()))
                     return problem("orientation", p);
                 nozzles.add(p.immutable());
+            } else if (natural) {
+                if (!s.is(ModTags.PACER_SALT_BACKING)) return problem("cavity_wall", p);
             } else {
-                if (s.getBlock() instanceof PacerPortBlock) return problem("misplaced", p);
+                if (!s.is(ModTags.PACER_CAVITY_SHELL) || s.getBlock() instanceof PacerPortBlock
+                        || s.is(PacerBlocks.PACER_CONSOLE.get())) return problem("cavity_wall", p);
                 if (s.hasProperty(PacerPartBlock.ASSEMBLED) && !s.getValue(PacerPartBlock.ASSEMBLED))
-                    needsAssembly = true;
+                    assemble = true;
                 if (faces == 1) {
                     eligible++;
-                    BlockState backing = level.getBlockState(p.relative(known.outside(p)));
+                    var backing = level.getBlockState(p.relative(bounds.outside(p)));
                     if (backing.is(ModTags.PACER_SALT_BACKING)) salt++;
                     else if (backing.is(ModTags.PACER_CONCRETE_BACKING)) concrete++;
                 }
-                continue;
             }
+        }
+        if (nozzles.size() < (natural ? 1 : 2)) return problem("nozzles", suggestNozzlePos(bounds, round, nozzles));
+        Backing tier = natural ? Backing.NATURAL : salt * 5 >= eligible * 3 ? Backing.ROCK_SALT
+                : concrete * 5 >= eligible * 3 ? Backing.CONCRETE : Backing.NONE;
+        return new Scan(bounds, tier, List.copyOf(nozzles), "", center, assemble);
+    }
+
+    private static BlockPos suggestNozzlePos(Bounds bounds, boolean round, List<BlockPos> existing) {
+        BlockPos row = bounds.throat().below();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            int offset = round ? 2 : side.getAxis() == Direction.Axis.X ? bounds.width() / 2 : bounds.depth() / 2;
+            BlockPos candidate = row.relative(side, offset);
+            if (!existing.contains(candidate)) return candidate;
+        }
+        return row.east(round ? 2 : bounds.width() / 2);
+    }
+
+    public static ContainmentDome scanContainmentDome(Level level, BlockPos head) {
+        return ContainmentDome.scan(level, head, java.util.Set.of());
+    }
+
+    static Scan scan(Level level, BlockPos console, Direction front, Bounds known, Borehole shaft) {
+        BlockPos head = console.relative(front.getOpposite());
+        if (!level.isLoaded(head)) return problem("unloaded", head);
+        if (!(level.getBlockEntity(head) instanceof WellheadFlangeBlockEntity flange))
+            return problem("legacy_requires_borehole", head);
+        if (!flange.availableTo(console)) return problem("owner", head);
+        if (!shaft.valid()) return problem(shaft.issue(), shaft.position());
+        BlockPos hatch = head.above(), outlet = head.relative(front.getOpposite());
+        if (!level.isLoaded(outlet)) return problem("unloaded", outlet);
+        if (!level.getBlockState(hatch).is(PacerBlocks.DROP_BREECH.get())) return problem("breech", hatch);
+        if (!level.getBlockState(outlet).is(PacerBlocks.BLAST_VALVE.get())) return problem("valve", outlet);
+        Scan result = scanCavity(level, shaft.throat());
+        if (!result.valid() && known != null && known.throat().equals(shaft.throat())) {
+            var previous = inspect(level, known);
+            if (!previous.valid()) return previous;
+        }
+        if (!result.valid()) return result;
+        List<BlockPos> ports = new ArrayList<>(result.nozzles());
+        ports.add(hatch);
+        ports.add(outlet);
+        ports.add(result.bounds().sump());
+        for (BlockPos p : ports)
             if (!(level.getBlockEntity(p) instanceof PacerPortBlockEntity port) || !port.availableTo(console))
                 return problem("owner", p);
+        return result;
+    }
+
+    static void assembleShaft(ServerLevel level, BlockPos head, Bounds bounds, boolean locked) {
+        for (int y = head.getY(); y >= bounds.max().getY(); y--) {
+            BlockPos p = head.atY(y);
+            if (!level.isLoaded(p)) {
+                if (!locked) PacerPanelCleanup.writable(level).defer(p);
+                continue;
+            }
+            var state = level.getBlockState(p);
+            if ((state.getBlock() instanceof BoreholeCasingBlock || state.getBlock() instanceof WellheadFlangeBlock)
+                    && state.getValue(PacerPartBlock.ASSEMBLED) != locked)
+                level.setBlock(p, state.setValue(PacerPartBlock.ASSEMBLED, locked),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
-        if (nozzles.size() < 2) return problem("nozzles", breech.below());
-        Backing tier = salt * 5 >= eligible * 3 ? Backing.ROCK_SALT
-                : concrete * 5 >= eligible * 3 ? Backing.CONCRETE : Backing.NONE;
-        BlockPos outlet = known.valve();
-        if (!level.getBlockState(outlet).is(PacerBlocks.BLAST_VALVE.get())
-                || !(level.getBlockEntity(outlet) instanceof PacerPortBlockEntity valve))
-            return new Scan(known, tier, List.copyOf(nozzles), "valve", outlet, false);
-        if (!valve.availableTo(console)) return problem("owner", outlet);
-        return new Scan(known, tier, List.copyOf(nozzles), "", console, needsAssembly);
     }
 }

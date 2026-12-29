@@ -7,6 +7,10 @@ import com.zet.modernindustry.registry.PacerRecipeCondition;
 import com.zet.modernindustry.power.pacer.PacerChamber;
 import com.zet.modernindustry.power.pacer.PacerPower;
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.KineticStats;
+import com.simibubi.create.foundation.item.TooltipModifier;
+import net.createmod.catnip.lang.FontHelper;
 import com.zet.modernindustry.machine.centrifuge.CentrifugeBlockEntity;
 import com.zet.modernindustry.machine.electrolyzer.ElectrolyzerBlockEntity;
 import com.zet.modernindustry.machine.electrorefining.ElectrorefiningCellBlockEntity;
@@ -49,7 +53,10 @@ public class ModernIndustry {
      * as Create: Copycats+ Arches.
      */
     public static final CreateRegistrate REGISTRATE = new com.zet.modernindustry.registry.ModernIndustryRegistrate(MODID)
-            .defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
+            .defaultCreativeTab((ResourceKey<CreativeModeTab>) null)
+            .setTooltipModifierFactory(item ->
+                    new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
+                            .andThen(TooltipModifier.mapNull(KineticStats.create(item))));
 
     public ModernIndustry(IEventBus modBus, ModContainer container) {
         REGISTRATE.registerEventListeners(modBus);

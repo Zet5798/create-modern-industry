@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:fluid_pipe"
+    },
+    "G": {
+      "item": "modernindustry:gear_blank"
+    },
+    "X": {
+      "item": "modernindustry:borehole_casing"
+    }
+  },
+  "pattern": [
+    "BGB",
+    "CXC",
+    "BGB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:wellhead_flange"
+  }
+}

@@ -1,4 +1,6 @@
 # Project PACER · Create: Modern Industry
+> **Historical design record (26 December 2026).** Kept for context only — references to `Refined Iron Plate`, freestanding chambers, and the original `64,000 mB` reserve predate `1.0.0`/`2.0.0`. For current `2.0.0` mechanics see [PACER.md](PACER.md) and [PACER_V2.md](PACER_V2.md).
+
 Updated 26 December 2026 after the in-game feasibility review. This plan supersedes the earlier proposal. Verification results and any remaining deviations belong in STATUS.md.
 
 Build an endgame kinetic power station around a sealed pulse chamber, a reusable hot salt circuit and the existing steam cycle. All charges, quantities and effects are fictional game mechanics. Keep the project's Minecraft 1.21.1, NeoForge and Create pins. Provide no FE conversion, oil content or new ores. The approved geology exception applies solely to the solid Rock Salt Dome.

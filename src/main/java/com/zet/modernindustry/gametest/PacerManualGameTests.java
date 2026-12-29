@@ -1,16 +1,20 @@
 package com.zet.modernindustry.gametest;
 
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.zet.modernindustry.ModernIndustry;
 import com.zet.modernindustry.power.pacer.PacerManual;
+import com.zet.modernindustry.power.pacer.PacerPartBlock;
+import com.zet.modernindustry.registry.PacerBlocks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -39,7 +43,7 @@ public final class PacerManualGameTests {
         h.assertTrue(content != null && content.resolved(), "Manual WrittenBookContent must be resolved");
         h.assertTrue(content.title().raw().length() <= 16, "Manual title exceeds WrittenBookContent.TITLE_LENGTH");
         h.assertTrue(PacerManual.AUTHOR.equals(content.author()), "Unexpected manual author");
-        h.assertTrue(content.pages().size() == PacerManual.PAGE_COUNT, "Unexpected manual page count");
+        h.assertTrue(PacerManual.PAGE_COUNT == 12 && content.pages().size() == PacerManual.PAGE_COUNT, "Unexpected manual page count");
 
         var pos = new BlockPos(2, 1, 2);
         h.setBlock(pos, Blocks.LECTERN);
@@ -81,25 +85,78 @@ public final class PacerManualGameTests {
                 h.assertTrue(!visible.isBlank() && visible.length() <= 260 && !visible.contains("%"),
                         "Invalid manual page text for " + key + " (len=" + visible.length() + ")");
             }
-            h.assertTrue(lang.has("modernindustry.ponder.pacer_manual.header"), "Missing pacer_manual header");
-            for (int i = 1; i <= 10; i++)
-                h.assertTrue(lang.has("modernindustry.ponder.pacer_manual.text_" + i), "Missing pacer_manual text_" + i);
-            for (int i = 1; i <= 9; i++)
-                h.assertTrue(lang.has("modernindustry.ponder.pacer_power.text_" + i), "Missing pacer_power text_" + i);
+            var chapters = Map.of("pacer_cavity", 8, "pacer_dome", 10, "pacer_power", 9,
+                    "pacer_manual", 10, "pacer_mega", 6, "cavity_dissolver", 6,
+                    "drop_breech", 5, "pressure_relief_valve", 5);
+            for (var entry : chapters.entrySet()) {
+                String id = entry.getKey();
+                String prefix = "modernindustry.ponder." + id + ".";
+                h.assertTrue(lang.has(prefix + "header"), "Missing " + id + " header");
+                for (int i = 1; i <= entry.getValue(); i++) {
+                    var caption = lang.get(prefix + "text_" + i);
+                    h.assertTrue(caption != null && !caption.getAsString().isBlank()
+                            && !caption.getAsString().contains("%"), "Invalid " + id + " caption " + i);
+                }
+                h.assertTrue(!lang.has(prefix + "text_" + (entry.getValue() + 1)), "Stale caption for " + id);
+                try (var raw = openResource("assets/modernindustry/ponder/" + id + ".nbt")) {
+                    h.assertTrue(raw != null, "Missing " + id + " structure");
+                    try (var gz = new GZIPInputStream(raw)) {
+                        var bytes = gz.readAllBytes();
+                        h.assertTrue(bytes.length > 64 && bytes[0] == 10, "Invalid " + id + " template");
+                    }
+                }
+            }
         } catch (Exception e) {
-            h.fail("Failed reading en_us.json: " + e.getMessage());
+            h.fail("PACER book or Ponder resources: " + e.getMessage());
             return;
         }
+        h.succeed();
+    }
 
-        var ponderStream = openResource("assets/modernindustry/ponder/pacer_manual.nbt");
-        h.assertTrue(ponderStream != null, "Missing ponder/pacer_manual.nbt");
-        try (var raw = ponderStream;
-             var gz = new GZIPInputStream(new ByteArrayInputStream(raw.readAllBytes()))) {
-            var bytes = gz.readAllBytes();
-            h.assertTrue(bytes.length > 64 && bytes[0] == 10, "pacer_manual.nbt is empty or invalid NBT compound");
+    @GameTest(template = "empty")
+    public static void createTooltipSequences(GameTestHelper h) {
+        try (var reader = new InputStreamReader(openResource("assets/modernindustry/lang/en_us.json"),
+                StandardCharsets.UTF_8)) {
+            var lang = JsonParser.parseReader(reader).getAsJsonObject();
+            for (var key : lang.keySet()) {
+                if (!key.contains(".modernindustry.") || !key.contains(".tooltip.")) continue;
+                String value = lang.get(key).getAsString();
+                h.assertTrue(!value.isBlank() && !value.contains("%"), "Invalid tooltip " + key);
+                String prefix = key.substring(0, key.lastIndexOf('.') + 1);
+                String tail = key.substring(prefix.length());
+                if (tail.startsWith("condition") || tail.startsWith("control"))
+                    h.assertTrue(!value.contains("_"), "Formatting in tooltip header " + key);
+                checkPair(h, lang, prefix, tail, "condition", "behaviour");
+                checkPair(h, lang, prefix, tail, "control", "action");
+            }
+            for (String id : new String[] {"borehole_casing", "cavity_dissolver"})
+                h.assertTrue(lang.has("block.modernindustry." + id + ".tooltip.control1"), "Missing control for " + id);
         } catch (Exception e) {
-            h.fail("Failed reading pacer_manual.nbt: " + e.getMessage());
+            h.fail("Create tooltip check failed " + e);
             return;
+        }
+        h.succeed();
+    }
+
+    // Create stops reading each series independently at its first missing number.
+    private static void checkPair(GameTestHelper h, JsonObject lang, String prefix, String tail,
+            String header, String body) {
+        if (!tail.startsWith(header) && !tail.startsWith(body)) return;
+        int n = Integer.parseInt(tail.substring(tail.startsWith(header) ? header.length() : body.length()));
+        h.assertTrue(n >= 1 && lang.has(prefix + header + n) && lang.has(prefix + body + n)
+                && (n == 1 || lang.has(prefix + header + (n - 1))), "Missing tooltip pair at " + prefix + tail);
+    }
+
+    @GameTest(template = "empty")
+    public static void connectedGlassCullsOnlyMatchingNeighbors(GameTestHelper h) {
+        var glass = PacerBlocks.ARMORED_VIEWPORT.get().defaultBlockState();
+        var locked = glass.setValue(PacerPartBlock.ASSEMBLED, true);
+        var casing = PacerBlocks.MEGA_TURBINE_CASING.get().defaultBlockState();
+        for (Direction side : Direction.values()) {
+            h.assertTrue(glass.skipRendering(glass, side) && locked.skipRendering(locked, side)
+                    && casing.skipRendering(casing, side), "Visible internal plane on " + side);
+            h.assertTrue(!glass.skipRendering(locked, side) && !locked.skipRendering(glass, side)
+                    && !casing.skipRendering(locked, side), "Distinct frames merged on " + side);
         }
         h.succeed();
     }

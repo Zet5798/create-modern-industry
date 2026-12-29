@@ -1,5 +1,7 @@
 # Create integration test · 26 December 2026
 
+> **Historical report (pre-1.0.0).** `Refined Iron`/`Refined Copper` items were removed in `1.0.0`, and PACER moved to a surface-dome + borehole design in `2.0.0` (15 Ponder lessons). See [PACER_V2.md](PACER_V2.md) and [pacer-v2-release.txt](diagnostics/pacer-v2-release.txt).
+
 [Plan](CREATE_INTEGRATION_PLAN.md) · [Player guide](PACER.md#build-the-create-controls) · [Recorded results and JAR checksum](diagnostics/create-integration.txt) · [World captures](foundry/integration/station.jpg)
 
 **All nine machines ran together.** The same Minecraft client ran a new PACER plant with a linked valve, loaded two plants from before the update and played all 13 Ponder lessons with shader packs disabled.

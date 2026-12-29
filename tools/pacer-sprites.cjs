@@ -35,6 +35,27 @@ module.exports = ({icon, bucket, lip, valve, ramps, png, textures}) => {
     bucket('superheated_molten_salt','SUPERHEATED SALT','plasma',lip,['.x.','xxx','x.x']);
     bucket('vent_gas','VENT GAS','vent',valve,['xxx','x.x','.x.']);
 
+    // v2.0 Salt Dome Probe: symmetric brass-bezeled seismic compass with warm pink-salt crystal core.
+    ramps.rose_salt = ramp('3a1b24 683040 9c4d5e c97482 e39fa6 f2c3c6 fce3e2 fffff8');
+    icon('salt_dome_probe','SALT DOME PROBE',[
+        '.....00000',
+        '...00HGGGD00',
+        '..0H544344D0',
+        '..0G4aeeeaC0',
+        '.0G4aefhfeaC0',
+        '.0F3afhhfaB0',
+        '.0E3aefhfeaB0',
+        '.0D2acfeecaB0',
+        '..0C223322B0',
+        '..00B1111B00',
+        '....065430',
+        '....054320',
+        '.....0430',
+        '.....0320',
+        '......00',
+        '......00'
+    ], 'steel', 'rose_salt', 'brass');
+
     function paint(id, color) {
         const pixels = Array.from({length:256}, (_,i) => color(i%16, i>>4));
         if (!pixels.every(c => c===null || Number.isInteger(c))) throw Error('Bad texel on '+id);
@@ -56,35 +77,7 @@ module.exports = ({icon, bucket, lip, valve, ramps, png, textures}) => {
         if(face%4===0)return gradient[Math.min(7,6+tone)];
         return salt[4+tone+(face%3===0?1:0)];
     });
-    function hull(name,window,locked,turbine=false) {
-        const plate=turbine?enamel:steel;
-        paint('block/'+name,(x,y) => {
-            const u=Math.min(x,15-x), v=Math.min(y,15-y), d=Math.min(u,v);
-            const lum=x===u&&u<=v||y===v&&v<=u;
-            if(d===0) return plate[locked?2:0];
-            if(u<=2 && v<=2) return u===v&&v===2?steel[7]:steel[lum?3:1];
-            if(window) {
-                if(d===1)return plate[lum?5:3];
-                if(d===2 && locked)return brass[lum?5:2];
-                if(d===2 || (u+v<8 && locked))return steel[1];
-                if((x+y===11||x+y===12)&&x<7 || x+y===21&&x>10)return iron[5];
-                if(x+y===10&&x<6)return iron[3];
-                return null;
-            }
-            if(d===1) return plate[lum?5:1];
-            if(v<4 && u>=5 && locked)return (x+y)%4<2?brass[5]:steel[1];
-            if(d===2) return locked?enamel[lum?4:2]:steel[2];
-            if(locked && u===3 && v>=6)return copper[5];
-            const noise=(x*7+y*31+x*y*3)%23;
-            return plate[d===3 ? (lum?4:2) : noise<2?4:3];
-        });
-    }
-    for (const assembled of [false,true]) {
-        const suffix=assembled?'_assembled':'';
-        hull('cavity_liner'+suffix,false,assembled);
-        hull('armored_viewport'+suffix,true,assembled);
-    }
-    hull('mega_turbine_casing',true,true,true);
+    require('./pacer-ctm.cjs').generate(path.join(textures,'..','block'));
     // Opposing sine bands tile at 16 px. Narrow vertical streaks on the
     // flowing variant preserve the direction of falling liquid.
     for(const [fluid,palette] of Object.entries({

@@ -58,6 +58,8 @@ public final class ModTags {
     public static final TagKey<Block> PACER_CONCRETE_BACKING = modBlock("pacer_concrete_backing");
     public static final TagKey<Item> PACER_CONCRETE_BACKING_ITEM = mod("pacer_concrete_backing");
     public static final TagKey<Block> PACER_SALT_BACKING = modBlock("pacer_salt_backing");
+    public static final TagKey<Block> PACER_DOME_SHELL = modBlock("pacer_dome_shell");
+    public static final TagKey<Block> PACER_DOME_PASS_THROUGH = modBlock("pacer_dome_pass_through");
     public static final TagKey<Item> PACER_CHARGES = mod("pacer_charges");
 
     private ModTags() {

@@ -34,7 +34,7 @@ public final class ModWorldgen {
             if (!ModConfig.pacerGenerateDomes()) return false;
             WorldGenLevel level = context.level();
             BlockPos center = context.origin();
-            int radius = 8 + context.random().nextInt(5);
+            int radius = 12 + context.random().nextInt(4); // 12–15 stays cleanly inside Minecraft's 3×3 chunk write window.
             int placed = 0;
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             var rock = PacerBlocks.ROCK_SALT.get().defaultBlockState();

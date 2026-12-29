@@ -15,10 +15,12 @@ import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.crank.HandCrankBlockEntity;
 import com.zet.modernindustry.ModernIndustry;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import com.zet.modernindustry.power.pacer.PacerConsoleBlockEntity.Phase;
 import com.zet.modernindustry.power.pacer.PacerPortBlockEntity;
 import com.zet.modernindustry.registry.ModFluids;
 import com.zet.modernindustry.registry.ModItems;
+import com.zet.modernindustry.registry.PacerBlocks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
@@ -49,7 +52,7 @@ public class PacerSelfPoweredGameTests {
     public static final class Plant extends PacerPlantGameTests {
         private static final BlockPos CRANK = new BlockPos(13, 7, 1);
         private static final BlockPos SPRAY = CONSOLE.north().below();
-        private static final BlockPos RELEASE = new BlockPos(4, 12, 7);
+        private static final BlockPos RELEASE = HEAD.above(2);
         private static final BlockPos SMALL_DRILL = new BlockPos(16, 7, 5);
         private static final BlockPos MEGA_DRILL = BEARING.north(2);
         private static final Component READY = Component.translatable("modernindustry.pacer.spray_request");
@@ -63,6 +66,8 @@ public class PacerSelfPoweredGameTests {
             super(level, origin);
             this.manual = manual;
         }
+
+        @Override Block cavityWall() { return PacerBlocks.ROCK_SALT.get(); }
 
         // Omit every external drive in the common fixture, including those on pumps and the valve.
         @Override void motor(int x, int y, int z, Direction facing) {}
@@ -144,9 +149,10 @@ public class PacerSelfPoweredGameTests {
             shaft(15, 9, 3, Y);
             box(15, 10, 3, Z);
             for (int x = 6; x < 15; x++) if (x != 9 && x != 11) shaft(x, 10, 3, X);
-            box(5, 10, 3, Z);
-            shaft(5, 9, 3, Y);
-            box(5, 8, 3, Z);
+            box(5, 10, 3, Y);
+            box(5, 10, 4, X);
+            for (int y = 5; y <= 9; y++) shaft(5, y, 4, Y);
+            box(5, 4, 4, Z);
             box(9, 10, 3, Y);
             shaft(9, 10, 4, Z);
             box(9, 10, 5, X);
@@ -174,9 +180,9 @@ public class PacerSelfPoweredGameTests {
 
         /** Only water, salt and consumable charges. No preheated salt or stored steam. */
         public void commission(Player player) {
-            var nozzle = (PacerPortBlockEntity) level.getBlockEntity(origin.offset(1, 10, 7));
-            var breech = (PacerPortBlockEntity) level.getBlockEntity(origin.offset(4, 11, 7));
-            nozzle.fill(new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), 6000), FluidAction.EXECUTE);
+            var inlet = level.getCapability(Capabilities.FluidHandler.BLOCK, origin.offset(HEAD), Direction.EAST);
+            var breech = (PacerPortBlockEntity) level.getBlockEntity(origin.offset(HEAD.above()));
+            inlet.fill(new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), 6000), FluidAction.EXECUTE);
             breech.insertItem(0, new ItemStack(ModItems.STANDARD_PULSE_CHARGE.get(), 10), false);
             exchanger().getFluidHandler(SOUTH).fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE);
             reserve().getTankInventory().fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
@@ -237,7 +243,7 @@ public class PacerSelfPoweredGameTests {
                 new BlockPos(15, 4, 7), new BlockPos(18, 4, 7), new BlockPos(15, 3, 5),
                 new BlockPos(18, 3, 5), new BlockPos(14, 3, 10)};
         private static final BlockPos[] PROCESS = {
-                new BlockPos(4, 8, 3), new BlockPos(8, 6, 5), new BlockPos(12, 9, 8), new BlockPos(11, 3, 6)};
+                CONSOLE.north(), new BlockPos(8, 6, 5), new BlockPos(12, 9, 8), new BlockPos(11, 3, 6)};
 
         // An allocated SU reading alone does not prove that the shaft turns or powers its load.
         private boolean drives(KineticBlockEntity source, int capacity, int stress, BlockPos... loads) {
@@ -255,11 +261,14 @@ public class PacerSelfPoweredGameTests {
 
         public String fault(int t) {
             var c = console();
-            if (!c.isFormed() || !(manual ? c.manual() : c.automatic())) return "Chamber or mode lost";
+            if (!c.isFormed() || !(manual ? c.manual() : c.automatic()))
+                return "Chamber or mode lost " + c.status() + " at " + c.problemPosition().subtract(origin);
+            if (c.depth() != 16 || c.batchSize() != 5000) return "Incorrect shaft or salt wall";
+            if (exchanger().getSteamRate() != 0 && exchanger().getSteamRate() != 212) return "Depth yield";
             if (water() != 12000 || salt() != 6000) return "Inventory imbalance";
             if (c.phase() == Phase.DROPPING && !reversed) return "Valve open during release";
             if (t == 49) {
-                for (BlockPos pos : BlockPos.betweenClosed(origin, origin.offset(20, 15, 10)))
+                for (BlockPos pos : BlockPos.betweenClosed(origin.below(18), origin.offset(20, 15, 11)))
                     if (AllBlocks.CREATIVE_MOTOR.has(level.getBlockState(pos))) return "Creative motor present";
                 if (valveSpeed() != 0 || bank() != 0 || mega().getAllocatedSu() != 0 || c.chargeCount() != 10
                         || exchanger().getWaterAmount() != 8000 || reserve().getTankInventory().getFluidAmount() != 4000)
@@ -285,10 +294,17 @@ public class PacerSelfPoweredGameTests {
                 if (!level.isEmptyBlock(origin.offset(SMALL_DRILL.north()))
                         || !level.isEmptyBlock(origin.offset(MEGA_DRILL.north()))) return "Drills did not break stone";
             }
-            if (t == END && (reversals != 10 || valveSpeed() <= 0 || full != END - 4000 + 1
-                    || c.chargeCount() != 0 || c.gas() != 0 || scrubber().getGasAmount() != 2500
-                    || manual && (sprays != 10 || releases != 10))) return "Incomplete run";
+            if (t >= 4000 && full != t - 4000 + 1) return "Rated power interrupted";
+            if (t == END && !finished(t)) return "Tenth cycle never settled";
             return "";
+        }
+
+        // Completion depends on valve travel and the full 5,000 mB salt return, not a particular tick.
+        public boolean finished(int t) {
+            var c = console();
+            return t >= 8000 && c.phase() == Phase.IDLE && reversals == 10 && valveSpeed() > 0
+                    && c.chargeCount() == 0 && c.gas() == 0 && scrubber().getGasAmount() == 2500
+                    && (!manual || sprays == 10 && releases == 10);
         }
 
         public String report() {
@@ -297,7 +313,8 @@ public class PacerSelfPoweredGameTests {
         }
     }
 
-    public static final int END = 8000;
+    // Ten 5,000 mB pulses through a single 100 mB/s bank, including crank startup and valve travel.
+    public static final int END = 13000;
 
     @GameTest(template = "pacer_hall", timeoutTicks = END + 100)
     public static void selfPoweredAssisted(GameTestHelper h) { run(h, false); }
@@ -306,7 +323,7 @@ public class PacerSelfPoweredGameTests {
     public static void selfPoweredManual(GameTestHelper h) { run(h, true); }
 
     private static void run(GameTestHelper h, boolean manual) {
-        var plant = new Plant(h.getLevel(), h.absolutePos(BlockPos.ZERO), manual);
+        var plant = new Plant(h.getLevel(), h.absolutePos(PacerPlantGameTests.BASE), manual);
         plant.build();
         h.runAfterDelay(30, () -> plant.commission(h.makeMockPlayer(GameType.SURVIVAL)));
         h.onEachTick(() -> {
@@ -315,8 +332,8 @@ public class PacerSelfPoweredGameTests {
             plant.step(t);
             String error = plant.fault(t);
             if (!error.isEmpty()) h.fail(error + " at tick " + t + " " + plant.report());
-            if (t == END) {
-                ModernIndustry.LOGGER.info("PACER self-powered {}", plant.report());
+            if (plant.finished(t)) {
+                ModernIndustry.LOGGER.info("PACER self-powered tick={} {}", t, plant.report());
                 h.succeed();
             }
         });

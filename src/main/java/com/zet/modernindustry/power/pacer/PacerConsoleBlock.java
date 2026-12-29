@@ -6,6 +6,10 @@ import com.zet.modernindustry.registry.PacerBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -48,6 +52,23 @@ public class PacerConsoleBlock extends Block implements IBE<PacerConsoleBlockEnt
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         var console = getBlockEntity(context.getLevel(), context.getClickedPos());
         return console == null ? InteractionResult.PASS : console.wrench(context);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        var console = getBlockEntity(level, pos);
+        if (console != null && console.recovering() && player.mayBuild() && !player.isSpectator()
+                && FluidUtil.interactWithFluidHandler(player, hand, console.recovery()))
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block changed, BlockPos from,
+            boolean moving) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof PacerConsoleBlockEntity console)
+            console.invalidateStructure();
     }
 
     @Override

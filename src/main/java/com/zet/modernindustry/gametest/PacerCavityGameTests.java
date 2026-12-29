@@ -60,26 +60,41 @@ import net.neoforged.neoforge.items.IItemHandler;
 @PrefixGameTestTemplate(false)
 public class PacerCavityGameTests {
     private static final BlockPos CENTER = new BlockPos(10, 10, 10);
-    private static final BlockPos CONSOLE = CENTER.north(3);
-    private static final BlockPos BREECH = CENTER.above(3);
-    private static final BlockPos VALVE = CENTER.below(4);
+    private static final BlockPos HEAD = CENTER.above(11);
+    private static final BlockPos CONSOLE = HEAD.north();
+    private static final BlockPos BREECH = HEAD.above();
+    private static final BlockPos VALVE = HEAD.south();
     private static final BlockPos SPRAY = CENTER.east(3).above(2);
     private static final BlockPos WALL = CENTER.south(3);
 
-    private static PacerConsoleBlockEntity build(GameTestHelper h, int r) {
+    static PacerConsoleBlockEntity build(GameTestHelper h, int r) {
+        return build(h, r, 8);
+    }
+
+    static PacerConsoleBlockEntity build(GameTestHelper h, int r, int depth) {
         for (BlockPos p : BlockPos.betweenClosed(CENTER.offset(-r, -r, -r), CENTER.offset(r, r, r))) {
             if (Math.abs(p.getX() - 10) == r || Math.abs(p.getY() - 10) == r || Math.abs(p.getZ() - 10) == r)
                 h.setBlock(p.immutable(), PacerBlocks.CAVITY_LINER.get());
         }
-        h.setBlock(CENTER.above(r), PacerBlocks.DROP_BREECH.get());
+        var head = CENTER.above(r + depth);
+        for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) for (int y = -4; y <= 5; y++)
+            if (Math.abs(x) == 5 || Math.abs(z) == 5 || y == -4 || y == 5)
+                h.setBlock(head.offset(x, y, z), Blocks.GLASS);
+        for (int i = 1; i <= depth; i++) h.setBlock(head.below(i), PacerBlocks.BOREHOLE_CASING.get());
+        h.setBlock(head, PacerBlocks.WELLHEAD_FLANGE.get());
+        if (!h.getBlockState(head.above()).is(PacerBlocks.DROP_BREECH.get()))
+            h.setBlock(head.above(), PacerBlocks.DROP_BREECH.get());
+        h.setBlock(head.south(), PacerBlocks.BLAST_VALVE.get());
+        h.setBlock(head.east(3), PacerBlocks.HEAT_EXCHANGER.get());
+        h.setBlock(head.north(2), PacerBlocks.GAS_SCRUBBER.get().defaultBlockState()
+                .setValue(GasScrubberBlock.FACING, Direction.SOUTH));
         h.setBlock(CENTER.below(r), PacerBlocks.SUMP_DRAIN.get());
-        h.setBlock(CENTER.below(r + 1), PacerBlocks.BLAST_VALVE.get());
         for (Direction side : new Direction[]{Direction.EAST, Direction.WEST})
             h.setBlock(CENTER.relative(side, r).above(r - 1), PacerBlocks.SPRAY_NOZZLE.get()
                     .defaultBlockState().setValue(PacerNozzleBlock.FACING, side.getOpposite()));
-        h.setBlock(CENTER.north(r), PacerBlocks.PACER_CONSOLE.get().defaultBlockState()
+        h.setBlock(head.north(), PacerBlocks.PACER_CONSOLE.get().defaultBlockState()
                 .setValue(PacerConsoleBlock.FACING, Direction.NORTH));
-        return h.getBlockEntity(CENTER.north(r));
+        return h.getBlockEntity(head.north());
     }
 
     private static void back(GameTestHelper h, Block block) {
@@ -95,9 +110,9 @@ public class PacerCavityGameTests {
     @GameTest(template = "pacer_hall", timeoutTicks = 180)
     public static void pacerThresholdReadsPressureWithoutDrain(GameTestHelper h) {
         var c = build(h, 3);
-        var meter = CONSOLE.north();
+        var meter = CONSOLE.east();
         h.setBlock(meter, AllBlocks.THRESHOLD_SWITCH.get().defaultBlockState()
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
         ThresholdSwitchBlockEntity sensor = h.getBlockEntity(meter);
         sensor.onWhenAbove = 200;
         sensor.offWhenBelow = 100;
@@ -114,7 +129,7 @@ public class PacerCavityGameTests {
         });
     }
 
-    private static void wrench(GameTestHelper h, BlockPos pos, boolean pickup) {
+    static void wrench(GameTestHelper h, BlockPos pos, boolean pickup) {
         var player = h.makeMockPlayer(GameType.SURVIVAL);
         player.setShiftKeyDown(pickup);
         var tool = AllItems.WRENCH.asStack();
@@ -282,20 +297,7 @@ public class PacerCavityGameTests {
         h.assertTrue(cap != null && cap.insertItem(0, ModItems.STANDARD_PULSE_CHARGE.asStack(2), false).isEmpty(),
                 "Could not preload unlinked Drop Breech");
         // Build the rest of the 7×7×7 chamber around the preloaded Drop Breech without overwriting it.
-        int r = 3;
-        for (BlockPos p : BlockPos.betweenClosed(CENTER.offset(-r, -r, -r), CENTER.offset(r, r, r))) {
-            if (p.equals(BREECH)) continue;
-            if (Math.abs(p.getX() - 10) == r || Math.abs(p.getY() - 10) == r || Math.abs(p.getZ() - 10) == r)
-                h.setBlock(p.immutable(), PacerBlocks.CAVITY_LINER.get());
-        }
-        h.setBlock(CENTER.below(r), PacerBlocks.SUMP_DRAIN.get());
-        h.setBlock(CENTER.below(r + 1), PacerBlocks.BLAST_VALVE.get());
-        for (Direction side : new Direction[]{Direction.EAST, Direction.WEST})
-            h.setBlock(CENTER.relative(side, r).above(r - 1), PacerBlocks.SPRAY_NOZZLE.get()
-                    .defaultBlockState().setValue(PacerNozzleBlock.FACING, side.getOpposite()));
-        h.setBlock(CONSOLE, PacerBlocks.PACER_CONSOLE.get().defaultBlockState()
-                .setValue(PacerConsoleBlock.FACING, Direction.NORTH));
-        PacerConsoleBlockEntity c = h.getBlockEntity(CONSOLE);
+        var c = build(h, 3);
         h.runAfterDelay(10, () -> {
             h.assertTrue(c.isFormed() && c.chargeCount() == 2,
                     "Linking breech did not transfer local charges into console (got " + c.chargeCount() + ")");
@@ -477,7 +479,7 @@ public class PacerCavityGameTests {
         // Wait more than two scans. Discovery must not start counting the backing as a deeper wall.
         h.runAfterDelay(125, () -> {
             h.assertTrue(!c.isFormed() && !h.getBlockState(WALL.east()).getValue(PacerPartBlock.ASSEMBLED)
-                    && c.status().getString().contains(h.absolutePos(WALL).toShortString()),
+                    && c.problemPosition().equals(h.absolutePos(WALL)),
                     "Missing wall diagnostic. Console reports " + c.status().getString());
             h.succeed();
         });
@@ -567,6 +569,12 @@ public class PacerCavityGameTests {
             GasScrubberBlockEntity scrubber = h.getBlockEntity(port);
             h.assertTrue(c.gas() == 0 && scrubber.getGasAmount() == 250 && c.hotSalt() == 4000,
                     "Sealed scrubber lost gas or blocked the controls");
+            var flange = fluid(h, HEAD, Direction.WEST);
+            var filter = new FluidStack((Fluid) ModFluids.VENT_GAS.getSource(), 250);
+            h.assertTrue(flange.getFluidInTank(2).getAmount() == 250
+                    && flange.drain(filter, FluidAction.SIMULATE).getAmount() == 250 && scrubber.getGasAmount() == 250
+                    && flange.drain(filter, FluidAction.EXECUTE).getAmount() == 250 && scrubber.getGasAmount() == 0
+                    && flange.drain(filter, FluidAction.EXECUTE).isEmpty(), "Wellhead duplicated scrubber gas");
             h.succeed();
         });
     }
@@ -629,7 +637,7 @@ public class PacerCavityGameTests {
         h.runAfterDelay(40, () -> h.setBlock(VALVE, Blocks.AIR));
         h.runAfterDelay(80, () -> {
             h.assertTrue(!c.isFormed() && c.hotSalt() == 0 && c.coldSalt() == 4000
-                    && h.getBlockState(VALVE.above()).isAir(), "Missing valve did not vent through sump");
+                    && h.getBlockState(CENTER.below(3)).isAir(), "Missing valve did not vent through sump");
             h.succeed();
         });
     }
@@ -746,8 +754,7 @@ public class PacerCavityGameTests {
         for (int i = x; i < x + 256; i++) {
             if (level.hasChunk(i + 1, z)) continue;
             BlockPos console = new BlockPos((i << 4) + 15, p.getY(), (z << 4) + 5);
-            var bounds = new CavityValidator.Bounds(console.offset(-3, -3, 0), console.offset(3, 3, 6));
-            var scan = CavityValidator.scan(level, console, Direction.NORTH, bounds);
+            var scan = CavityValidator.scanBorehole(level, console.east());
             h.assertTrue(scan.issue().equals("unloaded") && !level.hasChunk(i + 1, z),
                     "A missing chunk was loaded or treated as a breach");
             h.succeed();
@@ -761,11 +768,15 @@ public class PacerCavityGameTests {
         var c = build(h, 3);
         h.runAfterDelay(4, () -> {
             load(h, 4000, 1);
-            IFluidHandler input = fluid(h, SPRAY, Direction.EAST);
             var reg = h.getLevel().registryAccess();
             var tag = c.saveWithFullMetadata(reg);
             tag.putInt("Hot", 4000);
             c.loadWithComponents(tag, reg);
+            h.assertTrue(fluid(h, VALVE, Direction.DOWN).drain(500, FluidAction.SIMULATE).isEmpty(),
+                    "Outlet opened before revalidation");
+        });
+        h.runAfterDelay(7, () -> {
+            IFluidHandler input = fluid(h, SPRAY, Direction.EAST);
             IFluidHandler output = fluid(h, VALVE, Direction.DOWN);
             h.assertTrue(output.drain(500, FluidAction.SIMULATE).getAmount() == 500, "Outlet setup");
             h.setBlock(CONSOLE, Blocks.AIR);

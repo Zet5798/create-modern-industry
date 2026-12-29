@@ -1,29 +1,28 @@
-# PACER on its own turbine power
+# Start a self-powered PACER plant
 
-[Brick schematic](schematics/pacer-brick.nbt) · [Paper schematic](schematics/pacer-paper.nbt) · [Operator guide](PACER.md) · [Run log](diagnostics/self-powered/results.txt)
+[Brick schematic](schematics/pacer-brick.nbt) · [Paper schematic](schematics/pacer-paper.nbt) · [Surface layout](PACER_V2.md) · [Create controls](PACER.md#build-the-create-controls)
 
-![Operating PACER plant with its mechanical drives, four Industrial Turbines and one Mega Steam Turbine](diagnostics/self-powered/plant-1900.png)
+![Surface dome on the right, turbine hall and condenser on the left](curseforge/media/01-pacer-surface.png)
 
-The plant can run its pumps, fans, scrubber and valve from its own turbines. Starting cold takes a **Create Hand Crank**. At rest the turbine bank has no steam, the feed pump has no rotation and the Fluid Valve cannot open. Once the first Industrial Turbine starts generating, remove the crank. The plant still consumes pulse charges. Manual mode still needs two separate signals per cycle.
+Each schematic contains **1,369 blocks in a 21 × 34 × 12 volume**. Both have a 7-block Rock Salt chamber, 16 casing rings, an arched containment dome, a six-vat condenser, four Industrial Turbines and one Mega Steam Turbine. The screenshot includes a viewing platform and an extra gantry around the hall. The files start with empty tanks and magazines, a Hand Crank and no Creative Motors. The only saved machine data is the Redstone Link pairing. Either plant can run in either mode.
 
 ## Build and start
 
-The two files contain the same 456-block layout with different Redstone Link frequencies. Both support either mode. Place the desired file in the instance's `schematics` folder for Create. Use a clear **20 × 15 × 10** space, with access on all sides. The front is north in the unrotated layout. The coordinates below count from **(0, 0, 0)** at the lower northwest corner, in east, up, south order.
-
-1. Check both Redstone Links. The link on the scrubber transmits, and the one on the Gearshift receives. Pair Rock Salt with Brick or Paper. Use a unique pair per nearby plant. Check the console for an assembled shell and keep the Drop Breech unpowered.
-2. Check the **encased elbow at (10, 1, 4)** under the water tank. Only its west and south faces connect. A bare pipe here left all 4,000 mB of cooled salt in the exchanger and stopped the next pulse in both test plants. Keep the two Packed Ice blocks under the fan paths for adequate cooling at 32 RPM.
-3. Start with **8 buckets of water in the exchanger, 4 in the reserve tank and 6 of Molten Salt in the chamber**. No boiler steam is needed. See [filling an empty build](#filling-an-empty-build).
-4. Insert standard charges into the roof hatch. The test used ten. Select Assisted with an empty hand from Standby, or use a Wrench to select Manual.
-5. Turn the [north-facing crank](diagnostics/self-powered/plant-302.png) at **(12, 6, 0)** in the direction that gives the valve **+32 RPM**. Keep turning through the first pulse and steam delivery. The starter consumes its entire 256 SU budget. Leave other loads off that line during startup.
-6. In Assisted, the console handles the cycle. In Manual, give a short signal **under the scrubber** at (3, 6, 2) when ready. Wait for Goggles to show **Sealed · Power Drop Breech to release**, then pulse the **roof hatch** from (3, 11, 6) once. A premature hatch signal can drop a live charge. The schematics leave the signal positions open. Use a second operator or remote controls while cranking.
-7. Once the first turbine supplies its own rotation, [remove the crank](diagnostics/self-powered/plant-345.png). Check for continued pump rotation. The small receivers fill before the Mega settles at full power. Keep the charge supply and Vent Gas outlet clear for longer runs.
+1. Place an NBT file in your instance's `schematics` folder. Load it at a Create Schematic Table. Allow room to work on every side. **Excavate the interior and shaft first.** The files omit air and cannot clear existing terrain for you. The floor is 19 blocks above the bottom of the selection. Leave the two Mechanical Drills clear of anything valuable.
+2. With the build unrotated, measure **east, up, south** from the lowest northwest corner (0, 0, 0). The Sump Drain is at (4, 0, 6), the Flange at (4, 22, 6) and the Console directly north. Inspect the chamber, dome seal and shaft with Goggles. If you remove a pane for access, replace it before filling or firing.
+3. Check both Redstone Links. The one at (4, 22, 3) on the Scrubber transmits. The one at (3, 21, 6) on the Gearshift receives. Pair Rock Salt with Brick or Paper. Use a distinct pair on every nearby plant. Keep the Breech unpowered.
+4. [Fill the plant](#filling-an-empty-build) in Standby. Only load charges after the dome seals. The test used **ten standard charges** in the Breech at (4, 23, 6). No stored steam is needed.
+5. For Assisted, use an empty hand on the Console from Standby. For Manual, use a Wrench to select blue. Turn the north-facing crank at (13, 25, 1) so the Fluid Valve reads **+32 RPM** when open. Keep turning through the first pulse and steam delivery. The starter needs the entire 256 SU budget.
+6. Assisted handles the sequence. In Manual, pulse (4, 21, 4) **below the Scrubber** when ready. Wait for **Sealed · Power Drop Breech to release** in Goggles. Then pulse (4, 24, 6) **above the Breech** once. Early power can release a live charge. The schematics leave both inputs open. Use remote controls or a second operator while cranking.
+7. Once the first Industrial Turbine drives the starter line, remove the crank. Check that the pumps keep turning. Allow time for the small turbines to fill before the Mega reaches full speed. Keep supplying charges and extracting Vent Gas. The turbines power the plant's machinery, while each pulse consumes a new charge.
 
 ### Filling an empty build
 
-Keep the chamber in Standby while filling. These directions use temporary hand drives on Create pumps.
+Keep the controls in Standby. These steps reproduce the pump and crank sequence used to commission the exported files.
 
-- **Water.** Put 8 buckets in the reserve tank. Temporarily replace the shaft at (10, 3, 4) with a north-facing Hand Crank on the pump cog. Turn until the water has reached the exchanger. Restore the shaft and put another 4 buckets in the tank.
-- **Molten Salt.** Save the orientation of the return elbow at (7, 9, 6). Temporarily replace it with a west-facing Mechanical Pump feeding the nozzle. Put a tank containing 6 buckets of Molten Salt directly east of the pump. Put a small cog above the pump with its axis east–west and a crank on its east face. Pump all the salt into the chamber. Remove the temporary equipment and restore the elbow with its north and west connections.
+1. **Water.** Temporarily replace the shaft at (11, 22, 5) with a north-facing Hand Crank. Fill the reserve tank below it at (11, 21, 5) with eight buckets of water. Turn the crank until the exchanger at (11, 21, 7) holds 8,000 mB. Restore the shaft and leave four more buckets of water in the reserve tank. Keep the encased pipe at (11, 20, 5) connected only west and south.
+2. **Molten Salt.** Put a temporary east-facing Mechanical Pump at (3, 22, 6), pointing into the Flange. Put a Fluid Tank immediately west at (2, 22, 6). Place a small cogwheel with an east–west axis above the pump and a west-facing Hand Crank above the tank, attached to the cog. Transfer six buckets of Molten Salt into the Flange.
+3. Remove the temporary salt equipment, leaving the permanent return line east of the Flange intact. Confirm **6,000 mB of salt and 12,000 mB of water** across the plant. Check the two Packed Ice blocks in the fan paths and the unobstructed shaft above the relief valve.
 
 ## Power budget per plant
 
@@ -42,34 +41,6 @@ The separate shafts have **74,368 SU of combined spare capacity** before the dri
 
 ## Verification
 
-28 December 2026 · Minecraft 1.21.1 · Modern Industry 1.0.2 · NeoForge 21.1.219 · Create 6.0.10 · Flywheel 1.0.6 · No shader loader or pack
+The [2.0.0 verification record](diagnostics/pacer-v2-release.txt) includes two extra Create 6.0.10 tests that loaded the actual files through Create, placed them without rotation, pumped in the fluids and started the drives by hand. Brick ran in Assisted and Paper in Manual. Both finished ten cycles with ten valve reversals, 2,500 mB of recovered gas, the original water and salt totals, and both factory drills under load. This checks template placement and startup. A survival Schematicannon materials run was outside this test.
 
-A temporary helper ran the [two plants together](diagnostics/self-powered/plant-2100.png) in the client at 20 ticks per second. It filled the cold inputs once and simulated the crank turns and Manual redstone signals. Create handled rotation, stress, valve reversal and pumping. No Creative Motors or external steam sources were present. The same [plant tests](../src/main/java/com/zet/modernindustry/gametest/PacerSelfPoweredGameTests.java) exercise both modes on the GameTest server.
-
-The crank started at tick 50. Manual took over at tick 319 and Assisted at tick 320. Each Gearshift briefly disconnects its valve output during reversal. The checks allow up to two consecutive stopped ticks during closing or reopening and keep checking both starter pumps. During each drop the valve must be reversing.
-
-The helper placed [stone in front of both drills](diagnostics/self-powered/plant-3505.png) at tick 3,500. Both blocks were gone on each plant by tick 3,550. [The same view after drilling](diagnostics/self-powered/plant-3610.png) shows the loaded output shafts.
-
-| In-game measurement | Assisted | Manual |
-|---|---:|---:|
-| Successful cycles and valve reversals | 10 | 10 |
-| Hand Crank removed, tick | 320 | 319 |
-| First tick at full capacity | 593 | 592 |
-| Full capacity over all monitored ticks | 6,727 / 7,970 | 6,728 / 7,970 |
-| Full capacity from tick 4,000 through 8,000 | 4,001 / 4,001 | 4,001 / 4,001 |
-| Final Vent Gas recovered | 2,500 mB | 2,500 mB |
-| Water and steam total | 12,000 mB | 12,000 mB |
-| Salt total | 6,000 mB | 6,000 mB |
-| Charges remaining | 0 | 0 |
-
-The Mega's first bursts of output were intermittent while the cold receivers filled. Both process loops stayed powered. From tick 600 the test checked the three service networks every tick. From tick 4,000 it also checked both drill networks. Each network had exactly one generating source, its assigned turbine. Neither plant lost fluid in the 7,970 checks from ticks 31 through 8,000.
-
-[All 35 in-game captures](diagnostics/self-powered/plant.jpg) · [Return pipework](diagnostics/self-powered/plant-3800.png) · [Measurements and checksums](diagnostics/self-powered/results.txt)
-
-### Reloading the schematics
-
-The files contain the blocks and the Link settings. They carry no fuel, fluids, active shaft speeds, saved controller positions or test helpers. The shell assembles after placement. Each file was read again through Create 6.0.10's schematic loader, then placed at its original orientation in a separate server test. The tests used Create's placement settings and Minecraft's structure placement, without testing Schematicannon material delivery or rotated copies.
-
-The reload tests started from empty machinery. Temporary Hand Cranks ran the water and salt pumps described above. After filling from the tanks, the test restored the shaft and elbow, loaded ten charges and ran the same checks. Both the Brick layout in Assisted mode and the Paper layout in Manual mode completed all ten cycles and held full output for the last 4,001 ticks.
-
-The 138 permanent GameTests passed with both Create 6.0.4-73 and 6.0.10. The two additional schematic replays brought the 6.0.10 run to 140 passing tests. Data generation and the build passed. The 1.0.2 JAR matches the copy used in the client. A development warning about a missing JetBrains annotation did not interrupt the run.
+The [plant tests](../src/main/java/com/zet/modernindustry/gametest/PacerSelfPoweredGameTests.java) exercise the underlying drive networks on both supported test stacks. The service and factory lines have different speeds. Combined capacity is a sum across the networks.

@@ -125,6 +125,8 @@ public class ModernIndustryJeiPlugin implements IModPlugin {
         registration.addRecipeCatalysts(VatCoolingCategory.TYPE,
                 ModBlocks.REACTION_VAT.get(), AllBlocks.ENCASED_FAN.get());
         registration.addRecipeCatalysts(PacerCategory.TYPE, PacerBlocks.PACER_CONSOLE.get(),
+                PacerBlocks.WELLHEAD_FLANGE.get(), PacerBlocks.BOREHOLE_CASING.get(),
+                PacerBlocks.PRESSURE_RELIEF_VALVE.get(), PacerBlocks.CAVITY_DISSOLVER.get(),
                 PacerBlocks.DROP_BREECH.get(), PacerBlocks.GAS_SCRUBBER.get(),
                 PacerBlocks.HEAT_EXCHANGER.get(), PacerBlocks.MEGA_TURBINE.get());
         registration.addRecipeCatalysts(GeneratorFuelsCategory.TYPE,

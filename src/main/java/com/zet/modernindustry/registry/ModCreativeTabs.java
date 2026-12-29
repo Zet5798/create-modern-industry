@@ -47,6 +47,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.INDUSTRIAL_COMPONENT.get());
                         PacerBlocks.allBlocks().forEach(output::accept);
                         output.accept(PacerManual.createStack());
+                        output.accept(ModItems.SALT_DOME_PROBE.get());
                         output.accept(ModItems.STANDARD_PULSE_CHARGE.get());
                         output.accept(ModItems.HIGH_YIELD_FUSION_CAPSULE.get());
                         output.accept(ModFluids.MOLTEN_SALT.getSource().getBucket());

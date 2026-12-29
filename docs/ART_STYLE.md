@@ -6,7 +6,15 @@ The nine machines use teal enamel for housings, brass on bearings and moving edg
 
 [Source artwork](../tools/foundry.cjs) defines the boxes, faces, palette and pixel patterns. After art edits run `node tools/foundry.cjs` with Node 22+ at the project root, then `./gradlew runData --offline --console=plain`. The first step creates 58 RGBA sheets and the model definitions in `FoundryModels.java`. The second generates the Minecraft resources. Normal builds use the checked-in definitions and require no Node installation. The original preview ZIP and interactive study under `docs/foundry/` are historical references.
 
-[Item artwork](../tools/items.cjs) writes the [inventory sheet](foundry/items.png) and 19 individual 16×16 RGBA sprites. Run `node tools/items.cjs` separately. Preserve the open rims on liquids, brass pressure caps on gases and the distinct front symbols at inventory scale. [Cylinder geometry](../tools/cylinder.cjs) is included in the machine artwork pass. Its local +Y axis points towards the outer vent. The Fuel Engine owns the moving piston and rotates it into that same frame.
+[Item artwork](../tools/items.cjs) writes the [inventory sheet](foundry/items.png) and 27 individual 16×16 RGBA sprites. Run `node tools/items.cjs` separately. Preserve the open rims on liquids, brass pressure caps on gases and the distinct front symbols at inventory scale. [Cylinder geometry](../tools/cylinder.cjs) is included in the machine artwork pass. Its local +Y axis points towards the outer vent. The Fuel Engine owns the moving piston and rotates it into that same frame.
+
+## PACER connected surfaces
+
+![Raw steel, assembled teal and the braced Mega Turbine frame in Minecraft](diagnostics/pacer-v2/foundry-lineup.png)
+
+Use brushed steel for unassembled walls. Teal enamel and a continuous brass rail signal a formed chamber. Keep fasteners at corners and reflections near the edges so adjoining viewports stay clear. On Mega Turbine casings the brass saddles mark block centers for counting the 16 casings and aligning fittings. Copper braces tie the rails together at the four elbows.
+
+Run `node tools/pacer-ctm.cjs` to rebuild only these sprites. The full PACER sprite pass calls it too. Each 16 × 16 base uses tile zero from its 128 × 128 sheet. The generator checks all 256 neighbor masks, including equivalent masks that must produce identical pixels across 47 reachable tiles. Inspect solid walls, 3 × 3 panes, inside corners and a hollow 5 × 5 rim in the client.
 
 ## Palette Anchors (sampled from Create casings)
 - **Andesite / Industrial Iron:** `#2b2b2e` (shadow) → `#4f4f4f` (mid) → `#989797` (highlight)

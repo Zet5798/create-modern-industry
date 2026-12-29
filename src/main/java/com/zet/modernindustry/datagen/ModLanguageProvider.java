@@ -36,6 +36,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.jei.pacer.yield", "%1$s mB salt · %2$s mB gas");
         add("modernindustry.jei.pacer.scrub", "Collect gas via the scrubber");
         PacerStories.add(this::add);
+        ModTooltips.add(this::add);
         add("modernindustry.tooltip.fuel_burner.drain_first", "Drain the fuel and oxygen before picking up this burner.");
         add("modernindustry.pacer.locked", "Stop the plant and drain stored fluids. Remove the console before assembled panels.");
         add("modernindustry.pacer.unlinked", "Check the cavity at the PACER console");
@@ -45,11 +46,11 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.pacer.liner", "Fit a liner or viewport at %s");
         add("modernindustry.pacer.console", "Face the console outward at %s");
         add("modernindustry.pacer.owner", "Only one console may own this chamber. Check %s");
-        add("modernindustry.pacer.breech", "Center a Drop Breech on the roof at %s");
+        add("modernindustry.pacer.breech", "Place the Drop Breech above the Wellhead at %s");
         add("modernindustry.pacer.sump", "Center a Sump Drain in the floor at %s");
-        add("modernindustry.pacer.valve", "Fit a Blast Valve directly beneath the sump at %s");
+        add("modernindustry.pacer.valve", "Fit a Blast Valve opposite the console at %s");
         add("modernindustry.pacer.orientation", "Aim the nozzle at %s inward from either of the top two wall rows");
-        add("modernindustry.pacer.nozzles", "Fit two inward nozzles just below the roof near %s");
+        add("modernindustry.pacer.nozzles", "Place inward Spray Nozzle at %s (1 salt, 2 liner)");
         add("modernindustry.pacer.misplaced", "Move the misplaced port at %s");
         add("modernindustry.pacer.armed", "Override armed for 10 s. A new signal above the breech can rupture the chamber!");
         add("modernindustry.pacer.permission", "Only operators can arm the override");
@@ -77,8 +78,24 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.pacer.cold", "Supply another %s mB of Molten Salt");
         add("modernindustry.pacer.pressure", "Scrub at least %s mB of Vent Gas");
         add("modernindustry.pacer.hot", "Make room for another %s mB of hot salt");
-        add("modernindustry.pacer.demand", "Use another %s mB of hot salt before the next pulse");
+        add("modernindustry.pacer.demand", "Pump %s mB hot salt from under Blast Valve to Heat Exchanger");
         add("modernindustry.pacer.size", "%s × %s × %s · %s");
+        add("modernindustry.pacer.legacy_requires_borehole", "Fit a Wellhead behind the console at %s and case a borehole");
+        add("modernindustry.pacer.borehole_broken", "Repair the borehole at %s");
+        add("modernindustry.pacer.borehole_depth", "Check the casing depth at %s");
+        add("modernindustry.pacer.cavity_wall", "Use a continuous Rock Salt or lined wall at %s");
+        add("modernindustry.pacer.cavity_obstruction", "Clear the cavity at %s");
+        add("modernindustry.pacer.dome_leak", "Seal the dome at %s");
+        add("modernindustry.pacer.dome_too_large", "Dome exceeded %s air blocks (%s×%s×%s) — seal openings or shrink (~%s³ max)");
+        add("modernindustry.pacer.dome_scrubber", "Face a Gas Scrubber into the console at %s");
+        add("modernindustry.pacer.dome_exchanger", "Fit a Primary Heat Exchanger inside the dome near %s");
+        add("modernindustry.pacer.recovery", "Take %s charges by hand · Drain below · %s cold / %s hot / %s gas");
+        add("modernindustry.pacer.riser_unknown", "Borehole offline");
+        add("modernindustry.pacer.riser", "%s rings · %s× efficiency");
+        add("modernindustry.pacer.dome_sealed", "Dome sealed · %s/%s mB · %s/%s air");
+        add("modernindustry.pacer.dome_open", "Dome leaking · %s / %s mB");
+        add("modernindustry.pacer.dome_unknown", "Dome unverified · %s / %s mB");
+        add("modernindustry.pacer.natural", "Natural Rock Salt");
         add("modernindustry.pacer.none", "No backing bonus");
         add("modernindustry.pacer.concrete", "Concrete backing");
         add("modernindustry.pacer.rock_salt", "Rock Salt backing");
@@ -99,6 +116,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.pacer.hx.salt", "Hot salt %s mB  /  Cooled salt %s mB");
         add("modernindustry.pacer.hx.water", "Water %s mB  /  Steam %s mB");
         add("modernindustry.pacer.hx.rate", "Steam output %s mB/s");
+        add("modernindustry.pacer.hx.ports", "Back: hot salt · Side: water · Bottom: cold · Top/front: steam");
         add("modernindustry.pacer.hx.blocked", "Clear both steam and cooled salt outlets");
         add("modernindustry.pacer.scrubber.gas", "Vent Gas %s / %s mB · Recovered %s mB/s");
         add("modernindustry.pacer.scrubber.mount", "Mount the inlet against the front of a PACER console");
@@ -119,27 +137,58 @@ public class ModLanguageProvider extends LanguageProvider {
         add("block.modernindustry.mega_turbine", "Mega Steam Turbine");
         add("block.modernindustry.mega_turbine_casing", "Mega Turbine Casing");
         add("block.modernindustry.mega_turbine_shaft", "Mega Turbine Shaft");
+        add("block.modernindustry.borehole_casing", "Borehole Casing");
+        add("block.modernindustry.wellhead_flange", "Wellhead Flange");
+        add("block.modernindustry.cavity_dissolver", "Cavity Dissolver");
+        add("block.modernindustry.pressure_relief_valve", "Pressure Relief Valve");
+        add("item.modernindustry.salt_dome_probe", "Salt Dome Probe");
+        add("item.modernindustry.salt_dome_probe.found", "Rock Salt detected: %sm %s (Y=%s)");
+        add("item.modernindustry.salt_dome_probe.none", "No Rock Salt Dome in loaded chunks (~96m) — keep exploring or pack 4 Salt");
+        add("modernindustry.pacer.wellhead.unlinked", "Wellhead Flange · Place PACER Console beside it");
+        add("modernindustry.pacer.dissolver.radius", "Target cavern size: %s × %s × %s");
+        add("modernindustry.pacer.dissolver.size", "Solution Mining · %s × %s × %s");
+        add("modernindustry.pacer.dissolver.progress", "Dissolved %s / %s · Water %s mB");
+        add("modernindustry.pacer.dissolver.status.idle", "Ready below Borehole Casing");
+        add("modernindustry.pacer.dissolver.status.stopped", "Needs rotational power");
+        add("modernindustry.pacer.dissolver.status.water", "Supply Water to dissolve Rock Salt");
+        add("modernindustry.pacer.dissolver.status.full", "Extract Salt from output");
+        add("modernindustry.pacer.dissolver.status.borehole", "Place directly above a Borehole Casing column");
+        add("modernindustry.pacer.dissolver.status.unloaded", "Target chunk unloaded");
+        add("modernindustry.pacer.dissolver.status.mining", "Dissolving Rock Salt cavern...");
+        add("modernindustry.pacer.dissolver.status.done", "Cavern dissolved · Fit Wellhead Flange");
+        add("modernindustry.pacer.dissolver.status.blocked", "Non-salt obstruction at %s");
+        add("modernindustry.pacer.relief.sealed", "Relief Valve · Sealed Containment Dome");
+        add("modernindustry.pacer.relief.open", "Relief Valve · Dome unsealed!");
+        add("modernindustry.pacer.relief.pressure", "Dome pressure: %s mB");
         add("item.modernindustry.standard_pulse_charge", "Standard Pulse Charge");
         add("item.modernindustry.incomplete_pulse_charge", "Incomplete Pulse Charge");
         add("item.modernindustry.high_yield_fusion_capsule", "High-Yield Fusion Capsule");
         add("item.modernindustry.incomplete_fusion_capsule", "Incomplete Fusion Capsule");
         add("item.modernindustry.pacer_manual", "PACER Operator's Manual");
         add("book.modernindustry.pacer_manual.page_1",
-                "§lPACER Manual\nManual Mode Guide§r\n\nTwo-pulse control using Create valves, a Gearshift, Redstone Links and the Drop Breech.\n\nPlace on a Lectern near your console, or open Ponder on the Console or Scrubber.");
+                "§lPACER v2§r\n\nStart at the surface. Probe for Rock Salt in loaded chunks. Check the depth and the edges of the deposit before drilling. Four Salt also make a block of Rock Salt.");
         add("book.modernindustry.pacer_manual.page_2",
-                "§l1. Required Parts§r\n• Vertical Fluid Valve below Blast Valve\n• Gearshift + drive (+ open, - close)\n• Redstone Link pair\n• Pulse 1 button below Gas Scrubber\n• Pulse 2 redstone input on Drop Breech");
+                "§lBorehole§r\n\nStack 8 to 96 Borehole Casings straight down. The final ring sits in the cavity ceiling. Use a Create wrench on a casing to add a window.");
         add("book.modernindustry.pacer_manual.page_3",
-                "§l2. Modes & Setup§r\nWrench the Console front or Scrubber outer face before mounting Links:\n• Amber: Standby\n• Green: Assisted\n• Blue: Manual\n\nA Deployer wrench cannot select Manual.");
+                "§lSolution mining§r\n\nFit a Cavity Dissolver above the shaft. Set its size with an empty hand. Supply rotation and water. Each block costs 250 mB and yields four Salt. Clear the output.");
         add("book.modernindustry.pacer_manual.page_4",
-                "§l3. Start Checks§r\nWait for Goggles:\nReady · Pulse below the scrubber to spray\n\nNeeds: sealed shell, loaded charge, cold salt >= batch, hot salt <= 1/4 batch, gas space (250 or 500 mB), and open valve.");
+                "§lCavity§r\n\nUse Rock Salt or a lined box. Keep the shell to one material. Outside sizes run from 7 to 15 blocks per side. Place a Sump Drain in the floor under the shaft.");
         add("book.modernindustry.pacer_manual.page_5",
-                "§l4. Two-Pulse Cycle§r\n§lPulse 1 (Scrubber):§r sprays (20 t), sends redstone 15 to close valve.\n\nWait for full seal (320+ RPM-ticks) and:\nSealed · Power Drop Breech to release\n\n§lPulse 2 (Drop Breech):§r fires.");
+                "§lSpray nozzles§r\n\nAim inward in the top two wall rows below the roof. Use one or more for salt, two or more for liners. Drain and remove the Dissolver. Fit a Wellhead Flange in its place.");
         add("book.modernindustry.pacer_manual.page_6",
-                "§l5. Hold & Reopen§r\nAfter the hold (default 45 t), redstone clears to 0 and the Gearshift reopens the valve (Reopening, 20 t).\n\nHot outlet stays shut until open. Default cooldown: 200 t from cycle start.");
+                "§lSurface row§r\n\nFrom north to south, place the Scrubber, Console, Flange and Blast Valve in a row. Face the Console north and Scrubber south. Put the Drop Breech on the Flange.");
         add("book.modernindustry.pacer_manual.page_7",
-                "§l6. Danger & Signals§r\nRising edges only; reloaded inputs are ignored.\n\n§cWARNING:§r Powering Drop Breech early, unsealed, unlinked, or without salt drops a LIVE charge that destroys nearby blocks and walls!");
+                "§lContainment§r\n\nSeal the surface room around a Heat Exchanger and controls. Fit a Relief Valve inside. Drive the Scrubber and drain gas from its top. Goggles locate leaks.");
         add("book.modernindustry.pacer_manual.page_8",
-                "§l7. Quick Fixes§r\n• Reverse Fluid Valve: link receiver mode & frequency.\n• Drive forward: check Gearshift / power.\n• Scrub Vent Gas: spin Scrubber, clear top pipe.\n• Empty hand stops safely before Pulse 2.");
+                "§lSalt loop§r\n\nPump hot salt from below the Blast Valve to the exchanger rear. Return cooled salt from the bottom to the Flange. A small natural cavity uses 5,000 mB per pulse.");
+        add("book.modernindustry.pacer_manual.page_9",
+                "§lSteam loop§r\n\nFeed water to a side. Pipe steam from the top or front to turbines. Cool spent steam in a fan-driven Reaction Vat. Return the water. Start pumps with a crank.");
+        add("book.modernindustry.pacer_manual.page_10",
+                "§lOperating modes§r\n\nLoad the Breech from above. Wrench the Scrubber to select Standby, Assisted or Manual. Assisted pulses when ready. Check salt, water and gas space first.");
+        add("book.modernindustry.pacer_manual.page_11",
+                "§lManual setup§r\n\nPut a vertical Fluid Valve under the Blast Valve. Drive it via a Gearshift. Pair a Link on the Scrubber with a receiver on the Gearshift. Start open.");
+        add("book.modernindustry.pacer_manual.page_12",
+                "§lTwo pulses§r\n\nPulse below the Scrubber to spray. Wait for Sealed in Goggles. Pulse the Drop Breech once to release. Early power drops a live charge! Use an empty hand to cancel before release.");
         add("fluid_type.modernindustry.molten_salt", "Molten Salt");
         add("fluid_type.modernindustry.superheated_molten_salt", "Superheated Molten Salt");
         add("fluid_type.modernindustry.vent_gas", "Vent Gas");
@@ -247,6 +296,13 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.tooltip.vat.output_fluid", "Cooled Output: %s (%s / %s mB)");
         add("modernindustry.tooltip.vat.volatile", "Volatile Electrolyte: %s / %s mB");
         add("modernindustry.tooltip.vat.synthetic", "Synthetic Fuel: %s / %s mB");
+        add("modernindustry.tooltip.vat.mode.condensing", "Condensing Steam → Water · Closed-loop Reservoir");
+        add("modernindustry.tooltip.vat.mode.synthetic", "Cooling Electrolyte → Synthetic Fuel");
+        add("modernindustry.tooltip.vat.mode.cooling", "Cooling process fluid");
+        add("modernindustry.tooltip.vat.mode.idle", "Idle");
+        add("modernindustry.tooltip.vat.rate", "Pool output · %s mB/s");
+        add("modernindustry.tooltip.vat.pool", "%s×%s pool · %s");
+        add("modernindustry.tooltip.vat.tanks", "In %s mB · Out %s mB");
         add("modernindustry.tooltip.vat.heat", "Heat:");
         add("modernindustry.tooltip.vat.cooling", "Cooling:");
         add("modernindustry.tooltip.vat.turbines", "Turbines: %s (%s SU total)");
@@ -261,10 +317,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.tooltip.power.heat.passive", "Passive (1.5x)");
         add("modernindustry.tooltip.power.heat.kindled", "Kindled (2x)");
         add("modernindustry.tooltip.power.heat.seething", "Seething (3.5x)");
-        add("modernindustry.tooltip.power.cooling.none", "None (1x)");
-        add("modernindustry.tooltip.power.cooling.air", "Air Fan (1.25x)");
-        add("modernindustry.tooltip.power.cooling.chilled", "Snow/Ice Fan (1.5x)");
-        add("modernindustry.tooltip.power.cooling.frost", "Packed/Blue Ice Fan (2x)");
+        add("modernindustry.tooltip.power.cooling.none", "None");
+        add("modernindustry.tooltip.power.cooling.air", "Air Fan (1×)");
+        add("modernindustry.tooltip.power.cooling.chilled", "Snow/Ice Fan (2×)");
+        add("modernindustry.tooltip.power.cooling.frost", "Packed/Blue Ice Fan (3×)");
         add("modernindustry.tooltip.turbine.status.no_steam", "Needs steam or a hot, water-fed boiler with spare capacity");
         add("modernindustry.tooltip.turbine.status.no_vat", "Mount on a Boiler Tank or pipe Steam");
         add("modernindustry.tooltip.turbine.status.no_fuel", "No Steam supplied");
@@ -368,13 +424,15 @@ public class ModLanguageProvider extends LanguageProvider {
 
         add("modernindustry.ponder.reaction_vat.header", "Open-Topped Reaction Vat Pool");
         add("modernindustry.ponder.reaction_vat.text_1",
-                "Reaction Vats connect horizontally into open pools of any size — 1x1, 2x2, 3x3 and more");
+                "Reaction Vats merge horizontally into open pools up to 64 blocks — 1x1, 2x2, 3x3 and larger.");
         add("modernindustry.ponder.reaction_vat.text_2",
-                "Pipe or bucket hot Volatile Electrolyte (from a heated Basin mixing Caustic, Hydrogen and Coal) into the pool");
+                "Pipe Volatile Electrolyte (from Caustic, Hydrogen and Coal) into the pool to make Synthetic Fuel.");
         add("modernindustry.ponder.reaction_vat.text_3",
-                "Blow an Encased Fan across the pool; adding Snow or Ice chills the air 2x-3x faster");
+                "Blow an Encased Fan across the pool: Air 1x, Snow/Ice 2x, or Packed/Blue Ice 3x faster.");
         add("modernindustry.ponder.reaction_vat.text_4",
-                "Condenses Volatile Electrolyte into Synthetic Fuel — or condenses Spent Steam into Water for the boiler");
+                "Mode 1: Volatile Electrolyte cools into Synthetic Fuel for Burners and Fuel Engines.");
+        add("modernindustry.ponder.reaction_vat.text_5",
+                "Mode 2: Spent Steam condenses back into Water. A Display Link reads real output (0 mB/s when blocked).");
 
         add("modernindustry.ponder.fuel_burner.header", "Making Steam with a Fuel Burner");
         add("modernindustry.ponder.fuel_burner.text_1",
@@ -396,7 +454,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.ponder.industrial_turbine.text_4",
                 "A fan-cooled vat turns Spent Steam into Water. Keep exhaust below three quarters full for 25 percent more SU.");
         add("modernindustry.ponder.industrial_turbine.text_5",
-                "Use Display Links and comparators to monitor the burner, turbine and cooling vat.");
+                "Return condensed Water to the boiler tank to close the loop. Use Display Links and comparators to monitor.");
 
         add("modernindustry.ponder.engine_cylinder.header", "Building a Radial Fuel Engine");
         add("modernindustry.ponder.engine_cylinder.text_1",

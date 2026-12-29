@@ -1,0 +1,47 @@
+PACER v2.0.0 | T7 core | 2026-12-28
+modernindustry-2.0.0.jar
+SHA-256 9707ca599bf04fe6aa2a31390e4e89ee91f0a3134391cf3bca3832d379bc72af
+Logo 512x512 | no GameTest classes, test structures or cache entries
+Minecraft 1.21.1 | Java 21 | headless, isolated test worlds, no shader loader
+
+project-runData
+[20:48:16] [main/INFO] [minecraft/HashCache]: Caching: total files: 262, old count: 262, new count: 263, removed stale: 0, written: 1
+BUILD SUCCESSFUL in 19s
+
+project-build
+BUILD SUCCESSFUL in 1s
+
+Create 6.0.4-73 | NeoForge 21.1.172 | development classes
+		Create 6.0.4 (create)
+[20:48:32] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.4 initializing! Commit hash: b703199f485e369341a6cd780b963d58d73a0b9c
+[20:48:40] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'steamCircuit:0' (2 tests)...
+[20:48:43] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (50 tests)...
+[20:48:48] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:1' (50 tests)...
+[20:49:07] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [5400/0/300/300] water=12000 [188/564] vat=12/4 Mega=3232/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[20:49:39] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10617 MANUAL_CREATE starterRemoved=325 sends=10/10 reversals=10 fullTicks=6618 IDLE charges=0 gas=0+2500 salt=6000 [1000/4680/320/0] water=12000 [1370/0] vat=8/0 Mega=2742/0 SU=65536+10240
+[20:49:39] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10624 ASSISTED starterRemoved=326 sends=0/0 reversals=10 fullTicks=6625 IDLE charges=0 gas=0+2500 salt=6000 [900/4696/304/100] water=12000 [1419/0] vat=8/0 Mega=2688/0 SU=65536+10240
+[20:49:40] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:2' (36 tests)...
+[20:49:41] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configToggle:0' (6 tests)...
+[20:49:41] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configPause:0' (1 tests)...
+[20:49:41] [Server thread/INFO] [minecraft/GameTestServer]: All 145 required tests passed :)
+BUILD SUCCESSFUL in 1m 23s
+
+Create 6.0.10 | NeoForge 21.1.219 | packaged mod
+		Create 6.0.10 (create)
+[20:50:16] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[20:50:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'steamCircuit:0' (2 tests)...
+[20:50:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (50 tests)...
+[20:50:32] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:1' (50 tests)...
+[20:50:51] [Server thread/INFO] [Create: Modern Industry/]: PACER steady state full load 301/301 IDLE charges=0 gas=0+1000 salt=6000 [5400/0/300/300] water=12000 [188/564] vat=12/4 Mega=3232/0 SU=65536+10240 reversals=4 auxiliaries=2560 SU
+[20:51:24] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10617 MANUAL_CREATE starterRemoved=325 sends=10/10 reversals=10 fullTicks=6618 IDLE charges=0 gas=0+2500 salt=6000 [1000/4680/320/0] water=12000 [1370/0] vat=8/0 Mega=2742/0 SU=65536+10240
+[20:51:24] [Server thread/INFO] [Create: Modern Industry/]: PACER self-powered tick=10624 ASSISTED starterRemoved=326 sends=0/0 reversals=10 fullTicks=6625 IDLE charges=0 gas=0+2500 salt=6000 [900/4696/304/100] water=12000 [1419/0] vat=8/0 Mega=2688/0 SU=65536+10240
+[20:51:25] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:2' (36 tests)...
+[20:51:26] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configToggle:0' (6 tests)...
+[20:51:26] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'configPause:0' (1 tests)...
+[20:51:26] [Server thread/INFO] [minecraft/GameTestServer]: All 145 required tests passed :)
+BUILD SUCCESSFUL in 1m 45s
+
+Dedicated server smoke test | NeoForge 21.1.172 | 50 s limit
+[20:51:48] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.502s)! For help, type "help"
+
+Imports: 92 Missing in Create 6.0.10: []

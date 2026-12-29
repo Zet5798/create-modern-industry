@@ -1,0 +1,218 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            0.0,
+            5.0,
+            3.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            6.0,
+            0.0,
+            9.0,
+            5.0
+          ]
+        },
+        "north": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            3.0,
+            0.0,
+            6.0,
+            5.0
+          ]
+        },
+        "south": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            3.0,
+            0.0,
+            6.0,
+            5.0
+          ]
+        },
+        "up": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            0.0,
+            5.0,
+            3.0,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            6.0,
+            0.0,
+            9.0,
+            5.0
+          ]
+        }
+      },
+      "from": [
+        6.75,
+        9.5,
+        6.75
+      ],
+      "to": [
+        9.25,
+        14,
+        9.25
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#pacer_v2_14",
+          "uv": [
+            10.0,
+            10.0,
+            15.0,
+            15.0
+          ]
+        },
+        "east": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            11.0,
+            2.0,
+            16.0,
+            4.0
+          ]
+        },
+        "north": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            11.0,
+            0.0,
+            16.0,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            11.0,
+            0.0,
+            16.0,
+            2.0
+          ]
+        },
+        "up": {
+          "texture": "#pacer_v2_14",
+          "uv": [
+            10.0,
+            10.0,
+            15.0,
+            15.0
+          ]
+        },
+        "west": {
+          "texture": "#pacer_v2_17",
+          "uv": [
+            11.0,
+            2.0,
+            16.0,
+            4.0
+          ]
+        }
+      },
+      "from": [
+        5.5,
+        13.5,
+        5.5
+      ],
+      "to": [
+        10.5,
+        15,
+        10.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#pacer_v2_11",
+          "uv": [
+            9.0,
+            6.0,
+            15.0,
+            12.0
+          ]
+        },
+        "east": {
+          "texture": "#pacer_v2_10",
+          "uv": [
+            7.0,
+            13.0,
+            13.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#pacer_v2_10",
+          "uv": [
+            7.0,
+            13.0,
+            13.0,
+            14.0
+          ]
+        },
+        "south": {
+          "texture": "#pacer_v2_10",
+          "uv": [
+            7.0,
+            13.0,
+            13.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#pacer_v2_12",
+          "uv": [
+            0.0,
+            6.0,
+            6.0,
+            12.0
+          ]
+        },
+        "west": {
+          "texture": "#pacer_v2_10",
+          "uv": [
+            7.0,
+            13.0,
+            13.0,
+            14.0
+          ]
+        }
+      },
+      "from": [
+        5,
+        15,
+        5
+      ],
+      "to": [
+        11,
+        15.9,
+        11
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "pacer_v2_10": "modernindustry:block/foundry/pacer_v2_10",
+    "pacer_v2_11": "modernindustry:block/foundry/pacer_v2_11",
+    "pacer_v2_12": "modernindustry:block/foundry/pacer_v2_12",
+    "pacer_v2_14": "modernindustry:block/foundry/pacer_v2_14",
+    "pacer_v2_17": "modernindustry:block/foundry/pacer_v2_17",
+    "particle": "modernindustry:block/machine_iron"
+  }
+}

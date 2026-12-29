@@ -1,0 +1,20 @@
+{
+  "values": [
+    "create:fluid_pipe",
+    "create:encased_fluid_pipe",
+    "create:glass_fluid_pipe",
+    "create:mechanical_pump",
+    "create:fluid_valve",
+    "create:shaft",
+    "create:andesite_encased_shaft",
+    "create:brass_encased_shaft",
+    "create:cogwheel",
+    "create:large_cogwheel",
+    "modernindustry:blast_valve",
+    "modernindustry:pressure_relief_valve",
+    "modernindustry:gas_scrubber",
+    "modernindustry:heat_exchanger",
+    "minecraft:iron_door",
+    "#minecraft:wooden_doors"
+  ]
+}

@@ -224,3 +224,35 @@ Inspected the local Create 6.0.4-73 and 6.0.10 jars with `javap` for the [integr
 - Create 6.0.4-73 and 6.0.10 expose `HandCrankBlockEntity.turn(boolean)`. A north-facing Hand Crank with `turn(false)` drives its attached shaft at −32 RPM for 10 ticks per turn. Its default capacity is 256 SU. A Gearbox uses `BlockStateProperties.AXIS` for the axis without shaft connections.
 - `KineticNetwork.sources` and `members` are keyed by kinetic block entity. Check membership and effective speed as well as `calculateCapacity()` and `calculateStress()`. The 6.0.10 Gearshift can briefly disconnect its output during a reversal. In the linked test only the valve paused, with both pumps still turning and the network still drawing 256 SU.
 - A standard pipe directly below a Create Fluid Tank can acquire a connection to it. An Encased Fluid Pipe with explicit west and south outlets kept the cold salt line separate from the water tank.
+
+## PACER v2 surface controls · 28 December 2026
+
+- Verified with Java 21 `javap` on Create 6.0.4-73. `HorizontalAxisKineticBlock` provides the horizontal shaft axis. `KineticBlock.onRemove` calls `IBE.onRemove`, which skips same-block state changes and calls `SmartBlockEntity.destroy()` before removing a replaced block entity. This is the point at which the Dissolver drops its buffered salt.
+- NeoForge 21.1.172 exposes `FluidUtil.interactWithFluidHandler(Player, InteractionHand, IFluidHandler)`. The legacy console offers a drain-only handler and rejects stale calls after removal or reassembly. The mapped 1.21.1 particle API includes `DustParticleOptions.REDSTONE` for server-sent fault markers.
+- A fully plumbed exchanger has no exposed air face. Look for an exchanger between opposite penetrations identified from the same room. The powered plant covers this with the water pump on the sixth face.
+
+## PACER full-depth rendering and instruments · 28 December 2026
+
+Verified against the pinned Minecraft 1.21.1 and Create 6.0.4-73 classes with Java 21.
+
+- `BlockEntityRenderer.shouldRenderOffScreen(T)` controls eligibility outside the block's own section. `shouldRender(T, Vec3)` also applies a distance test, normally 64 blocks from the block center. For the falling charge, use `AABB.distanceToSqr(Vec3)` against the expanded shaft box. The breech stays eligible across section rebuilds. Its distance box shrinks back to one block between drops.
+- `KineticBlockEntityRenderer.getAngleForBe(be, pos, axis)` returns radians. Pass those to the axle transform and convert to degrees for the drill's vertical rotation. `DustColorTransitionOptions(Vector3f, Vector3f, float)` and `Level.addParticle` support colored client effects without a common-side renderer dependency.
+- `DisplaySource.getAll(LevelAccessor, BlockPos)` resolves the registered sources. A `DisplayLinkContext(Level, DisplayLinkBlockEntity)` reads the block opposite the link's facing. The tests use `DisplayTargetStats(int, int, DisplayTarget)` to check the returned rows, including on a satellite vat.
+- `ServerChunkCache.getChunkNow` supplies loaded chunks only. Use `getSectionIndexFromSectionY` before `ChunkAccess.getSection`, then `LevelChunkSection.maybeHas` to skip absent palettes. `getBlockState` takes section-local coordinates. `Vec3i.distToLowCornerSqr` lets the probe reject distant sections before scanning individual blocks.
+- `PlacedFeature.placement()` exposes the configured modifiers. Passing a seeded random source and `PlacementContext` to `HeightRangePlacement.getPositions` tests the registered height provider. Use `BlockEntity.loadStatic` and `Level.setBlockEntity` to test a saved kinetic machine as a fresh instance with normal initialization.
+
+## PACER 2.0.0 release checks · 28 December 2026
+
+Java 21 inspection of Ponder 1.0.52, Minecraft 1.21.1 and Create 6.0.4-73, with client playback and template placement on Create 6.0.10.
+
+- Ponder's `WorldInstructions.setBlock(BlockPos, BlockState, boolean)` changes an already visible block. Use a template with the full structure bounds, then reveal or hide sections. The mining scene opens the front of the deposit and clears the rounded cut one layer at a time.
+- `TextElementBuilder.pointAt(Vec3)` keeps the leader line when `placeNearTarget()` is omitted. On a dense build the normal margin placement leaves more room for the piping. Review the rendered keyframes as well as the completion flag.
+- Minecraft's `Font.split(FormattedText, int)` measures localized lines using the active client font. Check the resolved manual components at a 114-pixel line width alongside the server-side page, formatting and lectern checks.
+- For a server-side schematic test, put the compressed NBT under `schematics/uploaded/<owner>/`. Pass the basename and owner to `SchematicItem.create`, use `loadSchematic` and `getSettings`, then call `StructureTemplate.placeInWorld` with that placement. Empty-world placement checks Link frequencies and startup. It does not simulate material delivery from a Schematicannon.
+
+### Connected materials and tooltip sequences · 2026-12-29
+
+- On the pinned Create build, `SimpleCTBehaviour(CTSpriteShiftEntry)` covers a single sprite. `CTSpriteShifter.getCT` already caches shifts. For dual-state blocks call the base `connectsTo` first to retain the same-block and obstruction checks, then compare `ASSEMBLED`.
+- `AllCTTypes.OMNIDIRECTIONAL.getTextureIndex(CTContext)` uses all eight neighbors. The client comparison on Create 6.0.10 matched the generated index for all 256 masks.
+- `ItemDescription.fillBuilder` scans `conditionN/behaviourN` and `controlN/actionN` independently from 1. A gap ends that series. The string overload of `ItemDescription.create` takes the full prefix including `.tooltip`.
+- For tall Ponder cutaways, scale the view from the client window's `getGuiScaledHeight()`. The effective height can be 240 even with a larger framebuffer. Leave room for the bottom controls.

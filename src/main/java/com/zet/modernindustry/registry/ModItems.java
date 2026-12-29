@@ -56,6 +56,11 @@ public final class ModItems {
     public static final ItemEntry<SequencedAssemblyItem> INCOMPLETE_FUSION_CAPSULE =
             ModernIndustry.REGISTRATE.item("incomplete_fusion_capsule", SequencedAssemblyItem::new).register();
 
+    /** Prospects already-loaded chunks for subterranean Rock Salt domes without forcing chunk gen. */
+    public static final ItemEntry<com.zet.modernindustry.power.pacer.SaltDomeProbeItem> SALT_DOME_PROBE =
+            ModernIndustry.REGISTRATE.item("salt_dome_probe", com.zet.modernindustry.power.pacer.SaltDomeProbeItem::new)
+                    .register();
+
     private ModItems() {
     }
 

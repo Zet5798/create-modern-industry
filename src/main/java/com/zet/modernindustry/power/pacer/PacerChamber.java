@@ -39,6 +39,8 @@ public final class PacerChamber {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.PACER_CONSOLE.get(),
+                (be, side) -> side == Direction.DOWN ? be.recovery() : null);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PacerBlockEntities.PACER_PORT.get(),
                 (be, side) -> be.breech() && side == Direction.UP ? be : null);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.PACER_PORT.get(),
@@ -50,10 +52,9 @@ public final class PacerChamber {
                 ModConfig.SOUND_VOLUME.get().floatValue(), 0.6F);
     }
 
-    static void spray(ServerLevel level, List<BlockPos> nozzles, Bounds bounds, int remaining,
+    static void spray(ServerLevel level, List<BlockPos> nozzles, BlockPos start, Bounds bounds, int remaining,
             float progress, boolean dry) {
         if (progress >= 0) {
-            BlockPos start = bounds.breech();
             double y = start.getY() + 0.5 - progress * progress * (start.getY() - bounds.center().getY());
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, start.getX() + 0.5, y, start.getZ() + 0.5,
                     2, 0.08, 0.15, 0.08, 0.03);
@@ -62,7 +63,7 @@ public final class PacerChamber {
         // Limit packet rate even on a full ring of nozzles.
         for (int i = 0; i < Math.min(nozzles.size(), 8); i++) {
             BlockPos p = nozzles.get((i + remaining * 4) % nozzles.size());
-            Vec3 jet = Vec3.atCenterOf(p.relative(bounds.outside(p).getOpposite()));
+            Vec3 jet = Vec3.atCenterOf(p.relative(level.getBlockState(p).getValue(PacerNozzleBlock.FACING)));
             level.sendParticles(ParticleTypes.FALLING_LAVA, jet.x, jet.y, jet.z, 7, .28, .12, .28, .04);
         }
     }
@@ -75,6 +76,29 @@ public final class PacerChamber {
         level.sendParticles(ParticleTypes.WHITE_SMOKE, center.x, center.y, center.z, 35, .3, .3, .3, .18);
         PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 48,
                 new PacerShockwavePayload(pos));
+    }
+
+    // A pressure burst is deliberately limited to the vent and nearby dome glazing.
+    // Use the ordinary TNT interaction so server protection events can cancel it.
+    static void reliefBurst(ServerLevel level, BlockPos valve, java.util.Set<BlockPos> wall) {
+        if (!ModConfig.pacerDestructiveFailures()) {
+            pulse(level, valve);
+            return;
+        }
+        level.explode(null, null, new ExplosionDamageCalculator() {
+            @Override
+            public Optional<Float> getBlockExplosionResistance(Explosion e, BlockGetter w, BlockPos p,
+                    BlockState state, FluidState fluid) {
+                return Optional.of(state.isAir() || shouldBlockExplode(e, w, p, state, 0) ? 0F : 1200F);
+            }
+
+            @Override
+            public boolean shouldBlockExplode(Explosion e, BlockGetter w, BlockPos p, BlockState s, float strength) {
+                return p.equals(valve) || wall.contains(p) && (s.is(net.minecraft.world.level.block.Blocks.GLASS)
+                        || s.is(net.minecraft.world.level.block.Blocks.TINTED_GLASS)
+                        || s.is(PacerBlocks.ARMORED_VIEWPORT.get()));
+            }
+        }, Vec3.atCenterOf(valve), 2.5F, false, Level.ExplosionInteraction.TNT);
     }
 
     static void rupture(ServerLevel level, Bounds bounds, String cause) {
@@ -92,10 +116,9 @@ public final class PacerChamber {
         Vec3 origin = Vec3.atCenterOf(valve ? target.above() : target.north());
         level.explode(null, null, new ExplosionDamageCalculator() {
             private boolean vulnerable(BlockPos p, BlockState s) {
-                if (valve) return p.equals(target) && s.is(PacerBlocks.SUMP_DRAIN.get())
-                        || p.equals(bounds.valve()) && s.is(PacerBlocks.BLAST_VALVE.get());
+                if (valve) return p.equals(target) && s.is(PacerBlocks.SUMP_DRAIN.get());
                 return p.getZ() == target.getZ() && p.distSqr(target) <= 2
-                        && s.getBlock() instanceof PacerPartBlock;
+                        && (s.getBlock() instanceof PacerPartBlock || s.is(PacerBlocks.ROCK_SALT.get()));
             }
 
             @Override

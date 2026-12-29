@@ -117,6 +117,44 @@ public class ModRecipeProvider extends RecipeProvider {
                 .requires(ModItems.SALT.get())
                 .unlockedBy("has_pacer_console", has(PacerBlocks.PACER_CONSOLE.get()))
                 .save(out, ModernIndustry.asResource("pacer_manual"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.SALT_DOME_PROBE.get(), 1)
+                .pattern(" S ").pattern("PCP").pattern(" S ")
+                .define('S', ModItems.SALT.get())
+                .define('P', AllItems.COPPER_SHEET.get())
+                .define('C', Items.COMPASS)
+                .unlockedBy("has_salt", has(ModItems.SALT.get()))
+                .save(out, ModernIndustry.asResource("salt_dome_probe"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PacerBlocks.BOREHOLE_CASING.get(), 8)
+                .pattern("PCP").pattern("P P").pattern("PCP")
+                .define('P', plate)
+                .define('C', pipe)
+                .unlockedBy("has_plate", has(plate))
+                .save(out, ModernIndustry.asResource("borehole_casing"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PacerBlocks.WELLHEAD_FLANGE.get(), 1)
+                .pattern("BGB").pattern("CXC").pattern("BGB")
+                .define('B', AllItems.BRASS_SHEET.get())
+                .define('G', ModItems.GEAR_BLANK.get())
+                .define('C', pipe)
+                .define('X', PacerBlocks.BOREHOLE_CASING.get())
+                .unlockedBy("has_borehole", has(PacerBlocks.BOREHOLE_CASING.get()))
+                .save(out, ModernIndustry.asResource("wellhead_flange"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PacerBlocks.CAVITY_DISSOLVER.get(), 1)
+                .pattern("PBP").pattern("DXD").pattern(" C ")
+                .define('P', plate)
+                .define('B', AllBlocks.BRASS_CASING.get())
+                .define('D', AllBlocks.MECHANICAL_DRILL.get())
+                .define('X', component)
+                .define('C', pipe)
+                .unlockedBy("has_borehole", has(PacerBlocks.BOREHOLE_CASING.get()))
+                .save(out, ModernIndustry.asResource("cavity_dissolver"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PacerBlocks.PRESSURE_RELIEF_VALVE.get(), 1)
+                .pattern(" B ").pattern("PXP").pattern(" C ")
+                .define('B', AllItems.BRASS_SHEET.get())
+                .define('P', AllItems.COPPER_SHEET.get())
+                .define('X', AllBlocks.FLUID_VALVE.get())
+                .define('C', pipe)
+                .unlockedBy("has_wellhead", has(PacerBlocks.WELLHEAD_FLANGE.get()))
+                .save(out, ModernIndustry.asResource("pressure_relief_valve"));
     }
 
     private void buildMachineRecipes(RecipeOutput out) {

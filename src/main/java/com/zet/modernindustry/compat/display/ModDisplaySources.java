@@ -1,10 +1,5 @@
 package com.zet.modernindustry.compat.display;
 
-import com.zet.modernindustry.power.pacer.GasScrubberBlockEntity;
-import com.zet.modernindustry.power.pacer.HeatExchangerBlockEntity;
-import com.zet.modernindustry.power.pacer.MegaTurbineBlockEntity;
-import com.zet.modernindustry.power.pacer.PacerConsoleBlockEntity;
-import com.zet.modernindustry.registry.PacerBlocks;
 import java.util.List;
 
 import com.simibubi.create.api.behaviour.display.DisplaySource;
@@ -17,7 +12,14 @@ import com.zet.modernindustry.power.FuelBurnerBlockEntity;
 import com.zet.modernindustry.power.FuelEngineBlockEntity;
 import com.zet.modernindustry.power.IndustrialTurbineBlockEntity;
 import com.zet.modernindustry.power.ReactionVatBlockEntity;
+import com.zet.modernindustry.power.pacer.GasScrubberBlockEntity;
+import com.zet.modernindustry.power.pacer.HeatExchangerBlockEntity;
+import com.zet.modernindustry.power.pacer.MegaTurbineBlockEntity;
+import com.zet.modernindustry.power.pacer.PacerConsoleBlockEntity;
+import com.zet.modernindustry.power.pacer.PressureReliefValveBlockEntity;
+import com.zet.modernindustry.power.pacer.WellheadFlangeBlockEntity;
 import com.zet.modernindustry.registry.ModBlocks;
+import com.zet.modernindustry.registry.PacerBlocks;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -53,6 +55,8 @@ public final class ModDisplaySources {
 
     public static void bindBlocks() {
         DisplaySource.BY_BLOCK.add(PacerBlocks.PACER_CONSOLE.get(), PACER.get());
+        DisplaySource.BY_BLOCK.add(PacerBlocks.WELLHEAD_FLANGE.get(), PACER.get());
+        DisplaySource.BY_BLOCK.add(PacerBlocks.PRESSURE_RELIEF_VALVE.get(), PACER.get());
         DisplaySource.BY_BLOCK.add(PacerBlocks.HEAT_EXCHANGER.get(), PACER.get());
         DisplaySource.BY_BLOCK.add(PacerBlocks.MEGA_TURBINE.get(), PACER.get());
         DisplaySource.BY_BLOCK.add(PacerBlocks.GAS_SCRUBBER.get(), PACER.get());
@@ -73,12 +77,11 @@ public final class ModDisplaySources {
             if (!(context.getSourceBlockEntity() instanceof ReactionVatBlockEntity vat))
                 return EMPTY;
             ReactionVatBlockEntity c = vat.getControllerBE();
-            return List.of(
-                    Component.literal(String.format("Vat %dx%d | Cool: %s",
-                            c.getPoolWidth(), c.getPoolDepth(), c.getCoolingTier().name())),
-                    Component.literal(String.format("In: %d mB | Out: %d mB",
-                            c.getInputAmount(), c.getOutputAmount())),
-                    Component.literal(String.format("Rate: %.1f mB/s", c.getCoolingRateMbPerSec())));
+            if (!c.isController()) return EMPTY;
+            return List.of(c.modeLabel(), c.rateLabel(),
+                    Component.translatable("modernindustry.tooltip.vat.pool", c.getPoolWidth(), c.getPoolDepth(),
+                            Component.translatable(c.getCoolingKey())),
+                    Component.translatable("modernindustry.tooltip.vat.tanks", c.getInputAmount(), c.getOutputAmount()));
         }
     }
 
@@ -86,7 +89,14 @@ public final class ModDisplaySources {
         @Override
         public List<MutableComponent> provideText(DisplayLinkContext context, DisplayTargetStats stats) {
             return switch (context.getSourceBlockEntity()) {
+                case WellheadFlangeBlockEntity head -> {
+                    var c = head.displayConsole();
+                    yield c == null ? List.of(Component.translatable("modernindustry.pacer.wellhead.unlinked"))
+                            : List.of(c.domeLabel(), c.riserLabel(), c.status().copy(), c.modeLabel().copy());
+                }
+                case PressureReliefValveBlockEntity valve -> List.of(valve.sealLabel(), valve.pressureLabel());
                 case PacerConsoleBlockEntity c -> List.of(c.modeLabel().copy(), c.status().copy(),
+                        c.domeLabel(), c.riserLabel(),
                         Component.literal("Cold " + c.coldSalt() + " / hot " + c.hotSalt() + " mB"),
                         Component.literal("Gas " + c.gas() + " mB · " + c.chargeCount() + " charges"), c.driveLabel().copy());
                 case HeatExchangerBlockEntity e -> List.of(Component.literal(e.getSteamRate() + " mB/s steam"),
@@ -96,7 +106,7 @@ public final class ModDisplaySources {
                     var gas = Component.literal("Vent Gas " + s.getGasAmount() + " mB");
                     var rate = Component.literal(s.getRecoveryRate() + " mB/s");
                     yield c == null ? List.of(gas, rate) : List.of(gas, rate, c.modeLabel().copy(),
-                            c.status().copy(), c.driveLabel().copy());
+                            c.status().copy(), c.domeLabel(), c.riserLabel(), c.driveLabel().copy());
                 }
                 case MegaTurbineBlockEntity m -> List.of(Component.literal((int) m.getAllocatedSu() + " SU"),
                         Component.literal("Steam " + m.getSteamAmount() + " / spent " + m.getExhaustAmount() + " mB"));

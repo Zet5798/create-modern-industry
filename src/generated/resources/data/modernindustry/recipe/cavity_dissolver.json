@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "C": {
+      "item": "create:fluid_pipe"
+    },
+    "D": {
+      "item": "create:mechanical_drill"
+    },
+    "P": {
+      "tag": "c:plates/iron"
+    },
+    "X": {
+      "item": "modernindustry:industrial_component"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "DXD",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:cavity_dissolver"
+  }
+}

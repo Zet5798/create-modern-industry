@@ -1,4 +1,4 @@
-// Rebuild the four complete 1.21.1 StructureTemplates used by PACER Ponder.
+// Rebuild the eight complete 1.21.1 StructureTemplates used by PACER Ponder.
 // Every occupied point belongs to the source structure, including high ports,
 // so Ponder's bounds, camera pivot and layer selections match the instructions.
 const fs = require('node:fs');
@@ -17,9 +17,6 @@ const tag = (name, type, data) => join(number(type,1),string(name),data);
 const record = (...entries) => join(...entries,number(0,1));
 const list = (name, type, entries) => tag(name,9,join(number(type,1),number(entries.length),...entries));
 const vec = (name, xyz) => list(name,3,xyz.map(n=>number(n)));
-const intArray = (name, xyz) => tag(name,11,join(number(xyz.length),...xyz.map(n=>number(n))));
-const point = (type,mode,offset) => record(tag('Type',8,string('create:'+type)),
-    tag('Mode',8,string(mode)),intArray('Pos',offset));
 const frequency = (key,id) => tag(key,10,record(tag('id',8,string(id)),tag('count',3,number(1))));
 
 const only = process.argv.slice(2);
@@ -48,39 +45,109 @@ function template(name,width,height,layout,depth=width) {
     console.log(name,blocks.length,'blocks,',palette.length,'states');
 }
 
-template('pacer_cavity',9,11,place=>{
-    let shell=0, backing=0;
-    for(let x=1;x<8;x++)for(let z=1;z<8;z++)for(let y=2;y<=8;y++){
-        const edge=x===1||x===7||z===1||z===7;
-        if(!edge && y!==2 && y!==8)continue;
-        shell++;
-        if(x===4&&z===4)place(x,y,z,y===2?'sump_drain':'drop_breech');
-        else if(x===2&&y===4&&z===1)place(x,y,z,'pacer_console',{facing:'north'});
-        else if(x===7&&y===7&&z===4)place(x,y,z,'spray_nozzle',{facing:'west'});
-        else if(x===4&&y===7&&z===7)place(x,y,z,'spray_nozzle',{facing:'north'});
-        else{
-            const window=y>=4&&y<=6&&((x===1&&z>=3&&z<=5)||(z===1&&x>=3&&x<=5));
-            place(x,y,z,window?'armored_viewport':'cavity_liner',{assembled:false});
-            const loader=y===8 && x===2 && [2,4,5].includes(z);
-            if(!loader && (!edge || y>=3&&y<=7&&(x===7&&z>1&&z<7||z===7&&x>1&&x<7))) {
-                place(x+(x===7), y+(y===8)-(y===2),z+(z===7),'rock_salt');
-                backing++;
+// Solution mining starts with solid salt. The animation opens the front and
+// dissolves the same radius-three sphere as CavityValidator.minedCell.
+function saltDeposit(place) {
+    for(let x=1;x<=7;x++)for(let y=1;y<=7;y++)for(let z=1;z<=7;z++)
+        if(x!==4||y!==7||z!==4)place(x,y,z,'rock_salt');
+    for(let y=7;y<=14;y++)place(4,y,4,'borehole_casing',{windowed:true});
+    place(4,15,4,'cavity_dissolver',{axis:'x'});
+}
+
+template('pacer_cavity',9,16,place=>{
+    saltDeposit(place);
+    place(5,15,4,'create:shaft',{axis:'x'});
+    place(6,15,4,'create:cogwheel',{axis:'x'});
+});
+
+function surfaceRow(place,x,y,z) {
+    for(let h=1;h<y;h++)place(x,h,z,'borehole_casing',{windowed:true});
+    place(x,y,z,'wellhead_flange');
+    place(x,y+1,z,'drop_breech');
+    place(x,y,z+1,'blast_valve');
+    place(x,y,z-1,'pacer_console',{facing:'north'});
+    place(x,y,z-2,'gas_scrubber',{facing:'south'});
+    place(x-1,y,z-2,'create:shaft',{axis:'x'});
+}
+
+template('pacer_dome',11,10,place=>{
+    for(let x=0;x<=10;x++)for(let z=0;z<=10;z++){
+        const roof=9-Math.max(0,Math.abs(x-5)-2);
+        for(let y=1;y<=roof;y++) {
+            if(x===5&&z===5&&y===1)continue;
+            const side=x===0||x===10;
+            const end=z===0||z===10;
+            if(y===1)place(x,y,z,'minecraft:stone_bricks');
+            else if(y===roof||side||end) {
+                // Keep pass-through openings clear for the side steam pipe, scrubber shaft, and closed door.
+                if(x===10&&z===6&&y===3)continue;
+                if(x===0&&z===3&&y===3)continue;
+                if(x===10&&z===4&&(y===2||y===3))continue;
+                const frame=end&&(y===roof||side)||side&&y===roof;
+                place(x,y,z,frame?'create:industrial_iron_block':'create:framed_glass');
             }
         }
     }
-    assert(shell===218 && backing===93);
-    place(4,1,4,'blast_valve');
-    // Same geometry as the working charge loader. Positions in arm NBT are relative.
-    place(4,9,4,'create:chute',{facing:'down',shape:'normal'});
-    place(2,9,2,'create:depot');
-    place(2,9,4,'create:mechanical_arm',{ceiling:false},[
-        tag('Phase',8,string('SEARCH_INPUTS')),
-        list('InteractionPoints',10,[point('depot','TAKE',[0,0,-2]),point('chute','DEPOSIT',[2,0,0])])
-    ]);
-    place(2,9,5,'create:cogwheel',{axis:'y'});
-    place(2,10,5,'create:creative_motor',{facing:'down'});
+    surfaceRow(place,5,3,5);
+    place(5,5,5,'create:chute',{facing:'down',shape:'normal'});
+    place(3,2,5,'pressure_relief_valve',{facing:'north',venting:false});
+    place(5,2,6,'create:fluid_pipe',{up:true,east:true});
+    place(6,2,6,'create:mechanical_pump',{facing:'east'});
+    place(7,2,6,'create:fluid_pipe',{west:true,up:true});
+    place(7,3,6,'create:fluid_pipe',{down:true,east:true});
+    place(8,3,6,'heat_exchanger',{facing:'east'});
+    // Sealed penetrations: steam pipe, scrubber drive shaft, and closed Iron Door.
+    place(9,3,6,'create:fluid_pipe',{west:true,east:true});
+    place(10,3,6,'create:fluid_pipe',{west:true,east:true});
+    for(let x=0;x<=3;x++)place(x,3,3,'create:shaft',{axis:'x'});
+    place(10,2,4,'minecraft:iron_door',{facing:'west',half:'lower',hinge:'left',open:false,powered:false});
+    place(10,3,4,'minecraft:iron_door',{facing:'west',half:'upper',hinge:'left',open:false,powered:false});
+    place(4,3,5,'create:display_link',{facing:'west'});
 });
 
+// Dedicated mini-scene templates for core PACER v2 components (registered first on each block).
+template('cavity_dissolver',9,17,place=>{
+    saltDeposit(place);
+    place(3,15,4,'create:shaft',{axis:'x'});
+    place(2,15,4,'create:cogwheel',{axis:'x'});
+    place(4,16,4,'create:fluid_pipe',{down:true,east:true});
+    place(5,16,4,'create:mechanical_pump',{facing:'west'});
+    place(6,16,4,'create:fluid_tank');
+    place(4,15,3,'create:andesite_funnel',{facing:'north',extracting:true,powered:false});
+    place(4,14,3,'minecraft:hopper',{facing:'down',enabled:true});
+    place(4,13,3,'minecraft:barrel',{facing:'north',open:false});
+});
+
+template('drop_breech',5,7,place=>{
+    for(let x=0;x<5;x++)for(let z=0;z<5;z++)place(x,1,z,'minecraft:stone');
+    // Reveal the linked assembly only after the standalone warning.
+    for(let y=2;y<=3;y++)place(2,y,2,'borehole_casing',{windowed:true});
+    place(2,4,2,'wellhead_flange');
+    place(2,4,1,'pacer_console',{facing:'north'});
+    place(2,4,3,'blast_valve');
+    place(2,5,2,'drop_breech');
+    place(2,6,2,'create:chute',{facing:'down',shape:'normal'});
+    place(1,5,2,'minecraft:stone_button',{face:'wall',facing:'west'});
+});
+
+template('pressure_relief_valve',7,7,place=>{
+    for(let x=0;x<=4;x++)for(let z=0;z<=4;z++)place(x,1,z,'minecraft:stone_bricks');
+    for(let x=0;x<=4;x++)for(let z=0;z<=4;z++)for(let y=2;y<=5;y++){
+        const back=z===4, side=x===0||x===4, roof=y===5;
+        if(!back&&!side&&!roof)continue;
+        if(x===0&&z===2&&y===2)continue;
+        const frame=(back&&(side||roof))||(side&&roof);
+        place(x,y,z,frame?'create:industrial_iron_block':'create:framed_glass');
+    }
+    place(2,2,2,'pressure_relief_valve',{facing:'north',venting:false});
+    place(1,2,3,'pacer_console',{facing:'north'});
+    place(1,2,2,'gas_scrubber',{facing:'south'});
+    place(0,2,2,'create:shaft',{axis:'x'});
+    for(let y=2;y<=4;y++)place(5,y,2,'mega_turbine_casing');
+});
+
+// Two parallel turbines exhaust into a continuous three-block condenser.
+// The west side returns water up to the exchanger's side port.
 template('pacer_power',9,6,place=>{
     const pump=(x,y,z,facing)=>place(x,y,z,'create:mechanical_pump',{facing});
     place(4,3,4,'heat_exchanger',{facing:'north'});
@@ -92,34 +159,26 @@ template('pacer_power',9,6,place=>{
     place(4,1,4,'create:fluid_tank');
     pump(4,3,3,'north');
     place(4,3,2,'create:fluid_pipe',{south:true,west:true,east:true});
-    for(let x of [3,5]){
+    for(const x of [3,5]){
         place(x,3,2,'industrial_turbine',{facing:'north'});
         pump(x,2,2,'down');
-        place(x,1,2,'reaction_vat');
         place(x,1,3,'create:encased_fan',{facing:'north'});
     }
+    for(let x=3;x<=5;x++)place(x,1,2,'reaction_vat',{north:true,south:true,east:x===5,west:x===3});
+    place(2,1,2,'create:fluid_pipe',{east:true,south:true});
+    place(2,1,3,'create:fluid_pipe',{north:true,south:true});
+    place(2,1,4,'create:fluid_pipe',{north:true,up:true});
+    pump(2,2,4,'up');
+    place(6,1,2,'create:display_link',{facing:'east'});
     place(1,2,6,'pacer_console',{facing:'north'});
     place(1,2,5,'gas_scrubber',{facing:'south'});
-    place(2,2,5,'create:creative_motor',{facing:'west'});
+    place(2,2,5,'create:shaft',{axis:'x'});
     pump(1,3,5,'up');
     place(1,4,5,'create:fluid_tank');
-    place(1,5,5,'create:fluid_tank');
-    place(0,2,5,'create:display_link',{facing:'west'});
-    place(1,1,5,'minecraft:stone_button',{face:'ceiling',facing:'north'});
-    // A second cutaway shows the bottom of the chamber with the optional drive.
-    place(6,4,5,'sump_drain');
-    place(6,3,5,'blast_valve');
-    place(6,2,5,'create:fluid_valve',{facing:'north',axis_along_first:true,enabled:true});
-    pump(6,1,5,'down');
-    place(5,2,5,'create:gearshift',{axis:'x'});
-    place(4,2,5,'create:creative_motor',{facing:'east'});
-    for (const [x, receiver] of [[1,false],[5,true]]) {
-        place(x,2,4,'create:redstone_link',{facing:'north',receiver,powered:false},[
-            tag('Transmitter',1,number(receiver?0:1,1)),
-            frequency('FrequencyFirst','modernindustry:rock_salt'),
-            frequency('FrequencyLast','minecraft:copper_ingot')
-        ]);
-    }
+    place(5,3,5,'create:cogwheel',{axis:'z'});
+    place(6,3,5,'create:cogwheel',{axis:'z'});
+    for(let z=2;z<=4;z++)place(6,3,z,'create:shaft',{axis:'z'});
+    place(6,3,1,'create:hand_crank',{facing:'north'});
 });
 
 template('pacer_mega',9,9,place=>{
@@ -133,25 +192,19 @@ template('pacer_mega',9,9,place=>{
     place(3,1,2,'create:stockpile_switch',{target:'wall',facing:'east',level:5});
 },5);
 
-template('pacer_manual',7,6,place=>{
-    const pump=(x,y,z,facing)=>place(x,y,z,'create:mechanical_pump',{facing});
-    place(1,3,0,'drop_breech');
-    place(1,4,0,'minecraft:stone_button',{face:'floor',facing:'north'});
-    place(1,2,4,'pacer_console',{facing:'north'});
-    place(1,2,3,'gas_scrubber',{facing:'south'});
-    place(0,2,3,'create:creative_motor',{facing:'east'});
-    place(1,1,3,'minecraft:stone_button',{face:'ceiling',facing:'north'});
-    place(5,4,3,'sump_drain');
-    place(5,3,3,'blast_valve');
-    place(5,2,3,'create:fluid_valve',{facing:'north',axis_along_first:true,enabled:true});
-    pump(5,1,3,'down');
-    place(4,2,3,'create:gearshift',{axis:'x'});
-    place(3,2,3,'create:creative_motor',{facing:'east'});
-    for (const [x, receiver] of [[1,false],[4,true]]) {
-        place(x,2,2,'create:redstone_link',{facing:'north',receiver,powered:false},[
+template('pacer_manual',9,6,place=>{
+    surfaceRow(place,4,3,4);
+    place(4,5,4,'minecraft:stone_button',{face:'floor',facing:'north'});
+    place(4,2,2,'minecraft:stone_button',{face:'ceiling',facing:'north'});
+    place(4,2,5,'create:fluid_valve',{facing:'north',axis_along_first:true,enabled:true});
+    place(4,1,5,'create:mechanical_pump',{facing:'down'});
+    place(3,2,5,'create:gearshift',{axis:'x'});
+    place(2,2,5,'create:shaft',{axis:'x'});
+    for (const [x,y,z,receiver] of [[4,3,1,false],[3,2,4,true]]) {
+        place(x,y,z,'create:redstone_link',{facing:'north',receiver,powered:false},[
             tag('Transmitter',1,number(receiver?0:1,1)),
             frequency('FrequencyFirst','modernindustry:rock_salt'),
-            frequency('FrequencyLast','minecraft:copper_ingot')
+            frequency('FrequencyLast','minecraft:brick')
         ]);
     }
 });

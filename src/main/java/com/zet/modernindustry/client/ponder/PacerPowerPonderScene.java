@@ -1,14 +1,10 @@
 package com.zet.modernindustry.client.ponder;
 
-import com.simibubi.create.content.fluids.pipes.valve.FluidValveBlock;
-import com.simibubi.create.content.fluids.pipes.valve.FluidValveBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.zet.modernindustry.datagen.PacerStories;
 import com.zet.modernindustry.power.IndustrialTurbineBlockEntity;
 import com.zet.modernindustry.power.ReactionVatBlockEntity;
-import com.zet.modernindustry.power.pacer.PacerPortBlockEntity;
 import com.zet.modernindustry.registry.ModFluids;
-import com.zet.modernindustry.registry.ModItems;
 
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
@@ -44,18 +40,22 @@ public final class PacerPowerPonderScene {
         lesson.reveal(select.fromTo(cold, cold.above()), Direction.UP);
         scene.world().setKineticSpeed(select.position(hot.north()).add(select.position(cold.above())), 32);
         lesson.item(hot, ModFluids.SUPERHEATED_MOLTEN_SALT.getSource().getBucket());
+        lesson.outline(select.fromTo(hot.north(), hot), PonderPalette.RED, "hot_salt", 95);
+        lesson.outline(select.fromTo(cold, cold.above()), PonderPalette.BLUE, "cold_salt", 95);
         lesson.caption(1, hot.north(), PonderPalette.INPUT, 105);
         scene.idle(115);
         lesson.reveal(select.fromTo(water, water.east()), Direction.EAST);
         tank(lesson, water, Fluids.WATER);
         scene.world().setKineticSpeed(select.position(water.east()), 32);
         lesson.item(water, Items.WATER_BUCKET);
+        lesson.outline(select.fromTo(water, water.east()), PonderPalette.BLUE, "water_in", 90);
         lesson.caption(2, exchanger.west(), PonderPalette.BLUE, 94);
         scene.idle(103);
         tank(lesson, cold, ModFluids.MOLTEN_SALT.getSource());
         lesson.reveal(select.fromTo(header, header.south()), Direction.SOUTH);
         scene.world().setKineticSpeed(select.position(header.south()), 32);
         lesson.item(header, ModFluids.STEAM_BUCKET.get());
+        lesson.outline(select.fromTo(header, header.south()), PonderPalette.OUTPUT, "steam_out", 95);
         lesson.caption(3, exchanger, PonderPalette.OUTPUT, 106);
         scene.idle(115);
         lesson.reveal(bank, Direction.DOWN);
@@ -66,76 +66,70 @@ public final class PacerPowerPonderScene {
         lesson.caption(4, header, PonderPalette.WHITE, 92);
         scene.idle(102);
 
-        Fluid spent = ModFluids.SPENT_STEAM.getSource();
-        for (var turbine : new BlockPos[] {header.east(), header.west()}) {
-            var vat = turbine.below(2);
-            lesson.reveal(select.fromTo(vat, turbine.below()).add(select.position(vat.south())), Direction.UP);
-            scene.world().setKineticSpeed(select.position(turbine.below()), 32);
+        var middle = header.below(2);
+        var pool = select.fromTo(middle.west(), middle.east());
+        lesson.reveal(pool, Direction.UP);
+        for (var vat : new BlockPos[] {middle.west(), middle.east()}) {
+            lesson.reveal(vat.above());
+            lesson.reveal(vat.south());
+            scene.world().setKineticSpeed(select.position(vat.above()), 32);
             scene.world().setKineticSpeed(select.position(vat.south()), -64);
-            scene.world().modifyBlockEntity(vat, ReactionVatBlockEntity.class,
-                    be -> be.getFluidHandler().fill(new FluidStack(spent, 1500), FluidAction.EXECUTE));
             scene.effects().emitParticles(util.vector().topOf(vat),
                     scene.effects().simpleParticleEmitter(ParticleTypes.CLOUD, new Vec3(0, .025, -.03)), .24f, 60);
         }
-        lesson.item(header.west().below(), ModFluids.SPENT_STEAM_BUCKET.get());
-        lesson.caption(5, header.west().below(2), PonderPalette.BLUE, 115);
-        scene.idle(56);
+        // The virtual Ponder world doesn't run the server's vat pooling tick.
+        for (int x = -1; x <= 1; x++)
+            scene.world().modifyBlockEntity(middle.east(x), ReactionVatBlockEntity.class, be ->
+                    be.getFluidHandler().fill(new FluidStack((Fluid) ModFluids.SPENT_STEAM.getSource(), 1500), FluidAction.EXECUTE));
+        lesson.item(middle.west().above(), ModFluids.SPENT_STEAM_BUCKET.get());
+        lesson.caption(5, middle, PonderPalette.BLUE, 106);
+        scene.idle(116);
+        for (int x = -1; x <= 1; x++)
+            scene.world().modifyBlockEntity(middle.east(x), ReactionVatBlockEntity.class, be -> {
+                be.getFluidHandler().drain(1500, FluidAction.EXECUTE);
+                be.getFluidHandler().fill(new FluidStack(Fluids.WATER, 1500), FluidAction.EXECUTE);
+            });
+        lesson.reveal(select.fromTo(middle.west(2), water.below(2)), Direction.UP);
+        lesson.reveal(water.below());
+        scene.world().setKineticSpeed(select.position(water.below()), 32);
+        lesson.reveal(middle.east(2));
         lesson.item(water, Items.WATER_BUCKET);
-        scene.idle(70);
+        lesson.outline(select.fromTo(middle.west(2), water.below()), PonderPalette.GREEN, "return_water", 100);
+        lesson.caption(6, water.below(), PonderPalette.GREEN, 112);
+        scene.idle(122);
 
-        // Separate the gas branch so the front of the console stays visible.
-        scene.world().hideSection(select.fromTo(2, 1, 2, 5, 3, 6)
-                .substract(select.fromTo(2, 2, 5, 5, 2, 5)).substract(select.position(5, 2, 4)), Direction.DOWN);
+        var starter = util.grid().at(6, 3, 1);
+        var gearing = hot.north().east();
+        var crank = select.fromTo(starter, gearing.east());
+        var loop = select.fromTo(2, 1, 2, 6, 3, 6).substract(select.position(scrubber.east()))
+                .substract(crank).substract(select.position(gearing));
+        scene.world().hideSection(loop, Direction.DOWN);
         scene.idle(16);
         lesson.reveal(scrubber.south());
         lesson.reveal(select.fromTo(scrubber, scrubber.east()), Direction.DOWN);
         scene.world().setKineticSpeed(select.fromTo(scrubber, scrubber.east()), 32);
         scene.effects().rotationSpeedIndicator(scrubber.east());
-        lesson.caption(6, scrubber, PonderPalette.INPUT, 112);
-        scene.idle(122);
-        lesson.reveal(select.fromTo(scrubber.above(), scrubber.above(3)), Direction.DOWN);
+        lesson.caption(7, scrubber, PonderPalette.INPUT, 105);
+        scene.idle(115);
+        lesson.reveal(select.fromTo(scrubber.above(), scrubber.above(2)), Direction.DOWN);
         scene.world().setKineticSpeed(select.position(scrubber.above()), 32);
         tank(lesson, scrubber.above(2), ModFluids.VENT_GAS.getSource());
         lesson.item(scrubber.above(), ModFluids.VENT_GAS_BUCKET.get());
-        lesson.caption(7, scrubber.above(2), PonderPalette.OUTPUT, 100);
-        scene.idle(50);
-        lesson.item(scrubber.above(3), ModItems.HIGH_YIELD_FUSION_CAPSULE.get());
-        scene.idle(60);
-        lesson.reveal(scrubber.west());
-        lesson.caption(8, scrubber.west(), PonderPalette.WHITE, 106);
-        scene.idle(116);
-
-        controls(lesson, util, scrubber);
+        lesson.outline(select.fromTo(scrubber, scrubber.above(2)), PonderPalette.INPUT, "gas_line", 95);
+        lesson.caption(8, scrubber.above(2), PonderPalette.OUTPUT, 100);
+        scene.idle(110);
+        lesson.reveal(loop, Direction.UP);
+        lesson.reveal(gearing);
+        scene.world().setKineticSpeed(select.position(gearing), -32);
+        lesson.reveal(crank, Direction.SOUTH);
+        scene.world().setKineticSpeed(crank, 32);
+        scene.effects().rotationDirectionIndicator(hot.north());
+        lesson.caption(9, starter, PonderPalette.WHITE, 112);
+        scene.idle(70);
+        scene.world().hideSection(select.position(starter), Direction.NORTH);
+        scene.effects().rotationSpeedIndicator(header.east());
+        scene.idle(52);
         scene.markAsFinished();
-    }
-
-    private static void controls(PacerScene lesson, SceneBuildingUtil util, BlockPos scrubber) {
-        var scene = lesson.scene;
-        var select = util.select();
-        var valve = util.grid().at(6, 2, 5);
-        var drive = valve.west();
-        lesson.reveal(select.fromTo(valve.below(), valve.above(2)), Direction.DOWN);
-        lesson.reveal(select.fromTo(drive.west(), drive), Direction.EAST);
-        scene.world().setKineticSpeed(select.fromTo(drive.west(), drive).add(select.position(valve.below())), 32);
-        scene.world().modifyBlockEntity(valve.above(), PacerPortBlockEntity.class, be -> be.previewValve(false));
-        driveValve(lesson, util, valve, true);
-        scene.effects().rotationDirectionIndicator(valve);
-        lesson.caption(9, valve, PonderPalette.OUTPUT, 120);
-        scene.idle(130);
-    }
-
-    // Ponder changes speed through client NBT. Animate the pointer and switch the model at the endpoint.
-    private static void driveValve(PacerScene lesson, SceneBuildingUtil util, BlockPos valve, boolean open) {
-        var scene = lesson.scene;
-        scene.world().modifyBlockEntityNBT(util.select().position(valve), FluidValveBlockEntity.class, tag -> {
-            tag.putFloat("Speed", open ? 32 : -32);
-            var pointer = tag.getCompound("Pointer");
-            pointer.putFloat("Target", open ? 1 : 0);
-            pointer.putFloat("Speed", .1f);
-            tag.put("Pointer", pointer);
-        });
-        scene.idle(10);
-        scene.world().modifyBlock(valve, state -> state.setValue(FluidValveBlock.ENABLED, open), false);
     }
 
     private static void tank(PacerScene lesson, BlockPos pos, Fluid fluid) {

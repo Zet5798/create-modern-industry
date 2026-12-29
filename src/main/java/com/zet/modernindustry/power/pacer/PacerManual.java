@@ -14,7 +14,7 @@ import net.minecraft.world.item.component.WrittenBookContent;
 public final class PacerManual {
     public static final String TITLE = "PACER Manual";
     public static final String AUTHOR = "Modern Industry";
-    public static final int PAGE_COUNT = 8;
+    public static final int PAGE_COUNT = 12;
 
     private PacerManual() {}
 

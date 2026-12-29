@@ -1,12 +1,12 @@
 # Create: Modern Industry roadmap
 
-**Foundry 2027 · 26 December 2026**
+**2.0.0 · Foundry 2027 · 28 December 2026**
 
 ## Integrated in the current build
 
-- **[Create controls](docs/CREATE_INTEGRATION_PLAN.md).** Load the breech through a Chute. Use a Gearshift, two Redstone Links and a Fluid Valve for manual timing. [See the plant, nine machines and 13 Ponder lessons](docs/CREATE_INTEGRATION_TEST.md).
+- **[Project PACER 2.0.0](docs/PACER_V2.md).** Locate natural Rock Salt Domes (`Y 0–40`, radius `12–15`) with the Salt Dome Probe, excavate a rounded or lined cavity with the Cavity Dissolver, link a `8–96` ring windowed Borehole Casing column to a surface Wellhead Flange, seal an arched Containment Dome with a Pressure Relief Valve, and power a **`5×5×1` Mega Steam Turbine** (`65,536 SU @ 64 RPM`) plus connected Reaction Vat condensers (up to `64` vats). Includes [Brick and Paper cold-start schematics](docs/PACER_SELF_POWERED.md), **18 Ponder lessons**, Create-style **`Hold [Shift]` + `KineticStats` tooltips**, and a **12-page Operator's Manual**.
 
-- **[Project PACER](docs/PACER.md).** Seal a variable-size chamber, recover gas for higher-yield charges and build a 3×3×5 turbine. The [commissioning report](docs/PACER_TEST.md) covers two installations under shaders and a four-pulse endurance test.
+- **[Create controls](docs/CREATE_INTEGRATION_PLAN.md).** Load the Drop Breech through a Chute. Use a Gearshift, two Redstone Links and a Fluid Valve for Manual timing. Unlinked or early Breech pulses drop live destructive charges. [Build guide](docs/PACER.md) · [Historical 13-lesson integration test](docs/CREATE_INTEGRATION_TEST.md).
 
 - **[Radial engine and assembly workshop](docs/WORKSHOP.md).** Pair Engine Cylinders around the output axis and drive Encased Fans into the vents. A dedicated Ponder scene shows the build. The Precision Assembler now lifts each ingredient from the Basin and joins it on a moving jig.
 - **Depot pressing.** Collect a finished ingot before the next operation. Ordinary iron and copper have single-sheet Water recipes. Goggles explain a blocked workspace and missing or insufficient fluid.
@@ -24,13 +24,13 @@ The [workshop retest](docs/FACTORY_TEST.md#assembly-workshop-retest) averaged 63
 
 The [225-machine run](docs/FACTORY_TEST.md) covers 32 of each overhead processor, 16 steam circuits and a 25-block vat. The Fuel Burner has its own Ponder lesson. The steam tests stop and restart cooling, account for the original water and verify uninterrupted rotation after startup with a one-bucket charge. The test drives are separate, so the recorded stress budget is an estimate of headroom on a shared shaft.
 
-## Proposed follow-up work
+## Proposed follow-up work (post-2.0.0)
 
 | Order | Player outcome | Acceptance check |
 |---|---|---|
-| 1 · Test shared power | A player can recreate the tutorial plant and diagnose stalls. | Connect a turbine, its pumps, mixer and cooling fan through a common transmission. Test cold start, a load change and restart under stress. |
-| 2 · Keep factories smooth | Dozens of new machines can run together. | Extend the fixed camera benchmark to a moving camera at longer render distances. Compare all facings and inventory models with more shader packs. |
-| 3 · Align automation and guides | Basin filters, belt jobs, tooltips, JEI and Ponder agree. | Resolve competing recipes deterministically. Check recipe heat and output restrictions. Check motion and caption timing at different GUI scales. |
+| 1 · Test shared power | A player can recreate the tutorial plant and diagnose stalls. | **Done for PACER** (`PacerSelfPoweredGameTests` + `pacer-brick`/`pacer-paper` unrotated replays in [pacer-v2-release.txt](docs/diagnostics/pacer-v2-release.txt)). Remaining: non-PACER Industrial Turbine starter tutorial shared-transmission test, plus survival `Schematicannon` and rotated/mirrored schematic placements. |
+| 2 · Keep factories smooth | Dozens of new machines can run together. | Extend the fixed camera benchmark to a moving camera at longer render distances. Compare all facings and inventory models with more shader packs (Complementary, Photon, BSL). |
+| 3 · Align automation and guides | Basin filters, belt jobs, tooltips, JEI and Ponder agree. | **Done for PACER + tooltips in 2.0.0** (18 Ponder lessons, `Hold [Shift]` + `KineticStats` across 27 blocks + 7 items, 12-page manual, JEI catalysts). Remaining: fresh GUI-scale/caption sweep across the 8 other machine Ponder scenes. |
 | 4 · Reward full automation | A finished Industry Core line makes factory expansion easier. | Trial an optional bulk machine craft using industrial casings. Preserve starter recipes. Reconcile release notes and QA before tagging. |
 
 Keep existing IDs and saves compatible, retain the pinned dependencies and stay with NeoForge and Create kinetics. No FE, new ores or oil content.

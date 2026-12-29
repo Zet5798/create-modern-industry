@@ -2,6 +2,37 @@
 
 All notable changes to Create: Modern Industry.
 
+## [2.0.0] - 2026-12-28
+
+### Upgrade notice
+
+- Back up existing worlds. Freestanding 1.x PACER chambers enter Standby. [Recover their charges and fluids](docs/PACER_V2.md#recover-a-102-plant) before rebuilding. Replace the old schematics and craft a fresh manual.
+
+### Added
+
+- Salt Dome Probe, water-fed Cavity Dissolver, windowed Borehole Casings, Wellhead Flange and Pressure Relief Valve.
+- Rock Salt cavities, a sealed surface plant with a stepped or flat roof, and a depth bonus for 8–96 casing rings.
+- Moving drill, visible charge descent, relief plume, leak marker and condenser mist. Goggles and Display Links report pressure, depth, seal and measured vat output.
+- Native Create **Hold `[Shift]` for Summary** + `KineticStats` hover tooltips across all 27 blocks and 7 key items (including the crafted `PACER Operator's Manual`).
+- Three dedicated PACER component Ponder mini-scenes (`cavity_dissolver`, `drop_breech`, `pressure_relief_valve`) plus the dome overview, for **18 lessons overall**. Upgraded all five PACER overviews, `reaction_vat` (dual Fuel + Spent Steam modes), and `industrial_turbine` (closed return pipe). The [Brick and Paper schematics](docs/PACER_SELF_POWERED.md) include a hand starter, independent Link pairs and a six-vat condenser.
+
+### Changed
+
+- Surface controls replace the freestanding chamber. The Breech sits on the Flange, cooled salt returns to a horizontal Flange face and hot salt exits below the surface Blast Valve.
+- Cavity Liners and Armored Viewports share a brushed steel finish before assembly and a continuous teal and brass border after assembly. The Mega Turbine has a connected copper frame with braced corners and visible casing centers.
+- The Scrubber recovers primary gas before dome gas. Parallel heat exchangers share pulse heat. Additional steam consumes the corresponding water.
+- Connected Reaction Vats now support up to 64 members. Updated all four existing PACER lessons and expanded the lectern-compatible Operator’s Manual from eight to twelve pages.
+
+### Fixed
+
+- Restored the Borehole Casing wrench hint and Cavity Dissolver empty-hand controls under Ctrl.
+- The Dissolver lesson now shows eight casings and a Funnel for Salt. The cavity cutaway follows the mining geometry, the linked Breech has supports, and the Reaction Vat shows condensed water. Tall PACER lessons scale down on small screens.
+
+- A blocked mining target stops the Dissolver. Removed rigs reject old fluid and item handles. The probe can find salt between its previous sample points.
+- The dome scan recognizes piped-in exchangers. Relief damage can reach glazing behind a flush valve. Wellhead diagnostics remain readable when a leak closes the ports.
+- Vat instruments report actual recent cooling, including zero when blocked. Corrected the displayed cooling multipliers.
+- Added regression coverage for recovery, missing casings, dome leaks, deep drops, mining interruptions, fluid conservation and manual-page and Ponder resources.
+
 ## [1.0.2] - 2026-12-28
 
 ### Fixed

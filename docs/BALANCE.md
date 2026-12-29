@@ -1,6 +1,6 @@
 # Balance: Recipes, Stress, Yields & Power (v0.2.0 Direction)
 
-Reviewed 2026-12-26 on build `0.1.0` with Minecraft 1.21.1, NeoForge 21.1.172 and Create 6.0.4-73. The [original review](INDUSTRY_REVIEW.md#five-reproducible-failures) documents the previous behavior.
+Machine review from 2026-12-26 on Minecraft 1.21.1, NeoForge 21.1.172 and Create 6.0.4-73. PACER rates updated for 2.0.0. See the [original workshop review](INDUSTRY_REVIEW.md) and [release measurements](diagnostics/pacer-v2-release.txt).
 
 Timing reference: machines accumulate `|speed| / 16 × globalSpeedMultiplier × machineSpeedMultiplier` work units per tick (clamped 512). At **16 RPM**, `processing_time = 100` = `5 s`.
 
@@ -62,9 +62,9 @@ See [MODPACK_API.md](MODPACK_API.md) for the intended recipe format and the [rev
 
 ## PACER
 
-A bare 7³ chamber converts 4,000 mB per standard charge. Multiply by 1.15 for concrete or 1.35 for Rock Salt and by 2.5 for a capsule. The size multiplier interpolates from 1 to 2 with hollow volume, from 125 to 2,197 blocks. Round the final product once. A salt-backed minimum shell needs 13,500 mB for a capsule. The maximum default batch is 27,000 mB. The two 64,000 mB reservoirs are independent. High custom values that exceed storage block automatic firing.
+A 7³ lined chamber converts 4,000 mB per standard charge. For a lined chamber, covering at least three fifths of eligible faces with concrete gives 1.15× and Rock Salt gives 1.35×. A natural salt shell uses 1.25× instead, or 5,000 mB at minimum size. A capsule multiplies the batch by 2.5. The size multiplier interpolates from 1 to 2 using the interior bounding volume, from 125 to 2,197 blocks. Round the final product once.
 
-At 20 ticks/s one exchanger moves 100 mB/s of salt and 200 mB/s of water. Its four isolated buffers each hold 8,000 mB. Additional modules have their own ports and tanks. The Mega takes up to 160 mB/s, four smaller machines another 20 mB/s. A nominal 8,000 mB of steam equivalent lasts 44.4 seconds at that demand. Actual cadence depends on buffered heat, return flow and priming. The 200-tick default minimum interval does not force unneeded pulses.
+At 20 ticks/s a bank moves 100 mB/s of salt. It boils 200 mB/s of water at baseline, 212 mB/s at 16 rings and up to 330 mB/s at 96 rings with pulse heat. Every extra mB of steam costs one mB of water. Parallel banks share the allowance. The Mega takes up to 160 mB/s and four smaller machines another 20 mB/s.
 
 At full supply and low exhaust the Mega produces 65,536 SU at 64 RPM. At 75% exhaust it loses its 25% bonus, falling to 80% of the cap. A full outlet halts production. Four pipe-fed Industrial Turbines add up to 10,240 SU at 32 RPM. The combined 75,776 SU is gross capacity across the five sources. Pumps, fans, the gas scrubber and speed conversion still need a working drive. Thirty-two smaller turbines with a clear exhaust can outperform a Mega on the same steam supply if the player builds the larger distribution system.
 

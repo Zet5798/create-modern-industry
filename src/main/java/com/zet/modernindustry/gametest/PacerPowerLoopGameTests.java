@@ -2,14 +2,19 @@ package com.zet.modernindustry.gametest;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCraftingRecipe;
+import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlockEntity;
+import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
+import com.simibubi.create.content.redstone.displayLink.target.DisplayTargetStats;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zet.modernindustry.ModConfig;
 import com.zet.modernindustry.ModernIndustry;
+import com.zet.modernindustry.compat.display.ModDisplaySources;
 import com.zet.modernindustry.power.FuelBurnerBlockEntity;
 import com.zet.modernindustry.power.FuelCanisterItem;
 import com.zet.modernindustry.power.FuelEngineBlockEntity;
@@ -38,8 +43,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -351,5 +356,64 @@ public class PacerPowerLoopGameTests {
                     && turbine.getAllocatedSu() == 65536 && Math.abs(shaft.getSpeed()) == 64, "Bad restart " + front);
             h.succeed();
         });
+    }
+
+    @GameTest(template = "pacer_hall", timeoutTicks = 190)
+    public static void condenserReportsRealOutputAndStopsWhenBlocked(GameTestHelper h) {
+        h.setBlock(VAT, ModBlocks.REACTION_VAT.get());
+        h.setBlock(VAT.east(), ModBlocks.REACTION_VAT.get());
+        h.setBlock(VAT.east(2), AllBlocks.DISPLAY_LINK.get().defaultBlockState()
+                .setValue(BlockStateProperties.FACING, Direction.EAST));
+        fan(h, Direction.NORTH);
+        h.setBlock(VAT.north().below(), Blocks.PACKED_ICE);
+        ReactionVatBlockEntity vat = h.getBlockEntity(VAT);
+        DisplayLinkBlockEntity link = h.getBlockEntity(VAT.east(2));
+        var fluid = vat.getFluidHandler();
+        fluid.fill(new FluidStack((Fluid) ModFluids.SPENT_STEAM.getSource(), 4000), FluidAction.EXECUTE);
+        h.runAfterDelay(55, () -> {
+            var rows = ModDisplaySources.REACTION_VAT.get().provideText(new DisplayLinkContext(h.getLevel(), link),
+                    new DisplayTargetStats(6, 80, null));
+            h.assertTrue(DisplaySource.getAll(h.getLevel(), h.absolutePos(VAT.east()))
+                    .contains(ModDisplaySources.REACTION_VAT.get()), "Missing satellite display source");
+            h.assertTrue(vat.getPoolSize() == 2 && vat.getCoolingTier() == ReactionVatBlockEntity.CoolingTier.FROST
+                    && vat.mode() == ReactionVatBlockEntity.Mode.CONDENSING && vat.outputRate() == 500
+                    && rows.contains(vat.modeLabel()) && rows.contains(vat.rateLabel()),
+                    "Reported capacity instead of measured water output " + rows + " " + vat.outputRate());
+            fluid.fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE);
+        });
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(vat.mode() == ReactionVatBlockEntity.Mode.IDLE && vat.outputRate() == 0
+                    && vat.getInputAmount() > 0 && vat.getOutputAmount() == 8000, "Blocked vat still active");
+            fluid.drain(8000, FluidAction.EXECUTE);
+            fluid.drain(8000, FluidAction.EXECUTE);
+            fluid.fill(ReactionVatBlockEntity.volatileStack(2000), FluidAction.EXECUTE);
+        });
+        h.runAfterDelay(155, () -> {
+            h.assertTrue(vat.mode() == ReactionVatBlockEntity.Mode.SYNTHETIC && vat.outputRate() == 300
+                    && vat.getSyntheticAmount() > 0, "Synthetic cooling mislabeled");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "pacer_hall")
+    public static void largeCondenserCapacityAndLimit(GameTestHelper h) {
+        int previous = ModConfig.REACTION_VAT_MAX_POOL_BLOCKS.get();
+        try {
+            ModConfig.REACTION_VAT_MAX_POOL_BLOCKS.set(64);
+            for (int x = 1; x <= 8; x++) for (int z = 1; z <= 8; z++)
+                h.setBlock(new BlockPos(x, 2, z), ModBlocks.REACTION_VAT.get());
+            ReactionVatBlockEntity vat = h.getBlockEntity(new BlockPos(1, 2, 1));
+            ReactionVatBlockEntity end = h.getBlockEntity(new BlockPos(8, 2, 8));
+            h.assertTrue(vat.getPoolSize() == 64 && end.getControllerBE() == vat
+                    && end.getFluidHandler().fill(ReactionVatBlockEntity.steamStack(256001), FluidAction.EXECUTE) == 256000,
+                    "64-vat reservoir failed");
+            h.setBlock(new BlockPos(9, 2, 8), ModBlocks.REACTION_VAT.get());
+            ReactionVatBlockEntity extra = h.getBlockEntity(new BlockPos(9, 2, 8));
+            h.assertTrue(extra.isController() && extra.getPoolSize() == 1 && vat.getInputAmount() == 256000,
+                    "65th vat joined or lost steam");
+        } finally {
+            ModConfig.REACTION_VAT_MAX_POOL_BLOCKS.set(previous);
+        }
+        h.succeed();
     }
 }

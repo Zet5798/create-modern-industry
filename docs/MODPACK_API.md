@@ -108,7 +108,18 @@ The single-sheet Water recipes are `modernindustry:hydraulic_press/water_iron_sh
 
 The directional `modernindustry:engine_cylinder` block uses `facing` for the outward vent. Liquid engine fuels in `#modernindustry:engine_fuels` use the [radial layout multipliers](BALANCE.md#radial-fuel-engine). Tag a gas in `#modernindustry:gas` to use the emergency gas path without these multipliers.
 
-## PACER contracts
+## PACER 2.0.0
+
+See the [surface layout and recovery guide](PACER_V2.md) for the new port positions. Back up worlds before upgrading from 1.x.
+
+- `#modernindustry:pacer_dome_shell` and `#modernindustry:pacer_dome_pass_through` define sealing blocks and permitted equipment in the containment wall. Open doors do not seal it. The cavity shell and backing tags are separate. A salt cavity uses `#modernindustry:pacer_salt_backing` for the whole wall around its functional penetrations.
+- Under `pacer`, the defaults are `boreholeMinDepth=8`, `boreholeMaxDepth=96`, `depthEfficiencyCap=1.65`, `domeMaxVolume=2048`, `dissolverStressImpact=8`, `dissolverWaterPerBlock=250` and `dissolverSaltYield=4`. Existing world configs keep their explicit values, including the previous vat size limit.
+- Each console salt tank holds 128,000 mB. The wellhead's horizontal handler reports cold salt, available hot salt and recovered gas in tanks 0, 1 and 2. Unfiltered drains are hot salt only. A typed Vent Gas drain shares the scrubber's tank. The underside of a legacy console permits recovery until reassembly. Normal operation keeps raw pressure private.
+- Legacy active boxes enter Standby and require rebuilding. Only validated v2 geometry can resume a saved v2 pulse. Depth scales exchanger water use and steam yield together. The salt batch stays independent of depth.
+- Create Display Links on a PACER Console, linked Wellhead Flange or Gas Scrubber can read the dome pressure and seal, casing count and efficiency. The Pressure Relief Valve reports seal and pressure. A wellhead retains diagnostics for its linked console on failure, while fluid exchange still requires an operational plant.
+- A Reaction Vat Display Link reads the pool controller from any connected member. Output is the sum of successful recipe fills in the last 20 ticks, in mB/s. It excludes direct fills, fan capacity and simulated transfers. Rates reset on pool reassembly or save reload. Steam and Spent Steam returning water share one mode. Volatile Electrolyte returning Synthetic Fuel has its own mode. Other recipes use the general cooling label.
+
+## PACER materials and recipe controls
 
 - The block tags `#modernindustry:pacer_cavity_shell`, `#modernindustry:pacer_salt_backing` and `#modernindustry:pacer_concrete_backing` (default: all 16 vanilla `minecraft:*_concrete` blocks) control permissible shell material and the two backing grades. Specialized ports still require their correct block entities. The item tag `#modernindustry:pacer_charges` accepts completed charges. Added items use standard yield. Only `high_yield_fusion_capsule` selects the higher yield.
 - Molten Salt and Superheated Molten Salt are liquids. Vent Gas is a virtual gas with a bucket for smart filters. Keep input and return lines separate. The console only exposes gas to a correctly mounted running scrubber. Spent Steam and Vent Gas are excluded from turbine fuel even if added to a custom fuel tag.
@@ -117,7 +128,7 @@ The directional `modernindustry:engine_cylinder` block uses `facing` for the out
 
 ## Create interaction contracts
 
-- The roof breech retains its top item handler. A stock Chute or inserting Funnel can receive a Mechanical Arm delivery. The final reserved item is unavailable for extraction. Keep the existing item stack limits and the `modernindustry:pacer_charges` tag.
+- The Drop Breech on top of the Flange retains its top item handler. A stock Chute or inserting Funnel can receive a Mechanical Arm delivery. The final reserved item is unavailable for extraction. Keep the existing item stack limits and the `modernindustry:pacer_charges` tag.
 - The front close request emits 15 from closing through hold. The scrubber forwards it outward. In Manual mode, Pulse 1 goes below the scrubber. Pulse 2 goes to the Drop Breech after the seal is confirmed. An early Pulse 2 releases a live charge. Repeat edges during the drop, detonation and hold are ignored. The one-shot operator override still reads above the breech. The comparator, pressure Threshold Switch and Display Link have distinct meanings described in the [operator guide](PACER.md#build-the-create-controls).
-- An optional Create Fluid Valve directly under the Blast Valve selects the external drive in Assisted. Manual requires it. No PACER port changed its saved block entity type. Old `Auto` and active pulse saves retain their meaning. New `Manual`, `RequiresDrive` and `PendingCharge` fields default to false. A pending charge is still in the magazine. No arming session or pending input edge survives a reload.
+- A Create Fluid Valve directly under the surface Blast Valve selects the external drive in Assisted. Manual requires it. Reloading a valid v2 plant retains its stored state without replaying held redstone inputs. A legacy box enters Standby for recovery.
 - With a USE Deployer, the Press and Assembler check enabled recipe fluid ingredients before accepting a supply. Other supported machines use their normal sided tank limits. Direct oxygen buckets exceed a burner's 500 mB oxygen capacity. Pipe oxygen from an Item Drain. Each generic drain pass takes up to 1,000 mB from a Fuel Canister, preserving the returned stack's custom data.

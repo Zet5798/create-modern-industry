@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "modernindustry:block/cavity_dissolver"
+    },
+    "axis=z": {
+      "model": "modernindustry:block/cavity_dissolver",
+      "y": 90
+    }
+  }
+}

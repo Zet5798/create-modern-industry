@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:fluid_pipe"
+    },
+    "P": {
+      "item": "create:copper_sheet"
+    },
+    "X": {
+      "item": "create:fluid_valve"
+    }
+  },
+  "pattern": [
+    " B ",
+    "PXP",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:pressure_relief_valve"
+  }
+}

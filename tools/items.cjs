@@ -285,7 +285,7 @@ function png(file, width, height, pixels) {
     ]));
 }
 require('./pacer-sprites.cjs')({icon, bucket, lip, valve, ramps, png, textures});
-assert.equal(icons.length, 26);
+assert.equal(icons.length, 27);
 assert.equal(new Set(icons.map(icon => JSON.stringify(icon.pixels))).size, icons.length);
 for (const {id, pixels} of icons) {
     assert(pixels.some(c => c === null) && pixels.filter(c => c !== null).length > 45);
@@ -330,10 +330,10 @@ function text(label, x, y, scale, color, alignment = 'left') {
 
 text('FOUNDRY', 40, 30, 5, cream);
 text('/ 2027', 280, 30, 5, bronze);
-text('INVENTORY   /   26 ITEMS   /   16 X 16 PX', width - 40, 45, 2, cream, 'right');
+text('INVENTORY   /   27 ITEMS   /   16 X 16 PX', width - 40, 45, 2, cream, 'right');
 for (const [row, heading] of ['REFINED MATERIALS', 'COMPONENTS', 'GAS BUCKETS', 'LIQUID BUCKETS', 'PACER / ASSEMBLY', 'PACER / FLUIDS'].entries()) {
     const top = 104 + row * 235;
-    const offsets = [0,5,10,15,19,23,26];
+    const offsets = [0,5,10,15,19,23,27];
     const group = icons.slice(offsets[row], offsets[row+1]);
     text('0' + (row + 1), 40, top, 2, bronze);
     text(heading, 86, top, 2, teal);

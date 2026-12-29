@@ -2,6 +2,7 @@ package com.zet.modernindustry.registry;
 
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.zet.modernindustry.ModernIndustry;
+import com.zet.modernindustry.power.pacer.CavityDissolverBlockEntity;
 import com.zet.modernindustry.power.pacer.GasScrubberBlockEntity;
 import com.zet.modernindustry.power.pacer.HeatExchangerBlockEntity;
 import com.zet.modernindustry.power.pacer.MegaTurbineBlockEntity;
@@ -9,6 +10,8 @@ import com.zet.modernindustry.power.pacer.MegaTurbineCasingBlock;
 import com.zet.modernindustry.power.pacer.MegaTurbineShaftBlockEntity;
 import com.zet.modernindustry.power.pacer.PacerConsoleBlockEntity;
 import com.zet.modernindustry.power.pacer.PacerPortBlockEntity;
+import com.zet.modernindustry.power.pacer.PressureReliefValveBlockEntity;
+import com.zet.modernindustry.power.pacer.WellheadFlangeBlockEntity;
 
 public final class PacerBlockEntities {
     public static final BlockEntityEntry<PacerConsoleBlockEntity> PACER_CONSOLE = ModernIndustry.REGISTRATE
@@ -45,6 +48,21 @@ public final class PacerBlockEntities {
     public static final BlockEntityEntry<MegaTurbineShaftBlockEntity> MEGA_TURBINE_SHAFT = ModernIndustry.REGISTRATE
             .blockEntity("mega_turbine_shaft", MegaTurbineShaftBlockEntity::new)
             .validBlocks(PacerBlocks.MEGA_TURBINE_SHAFT)
+            .register();
+
+    public static final BlockEntityEntry<WellheadFlangeBlockEntity> WELLHEAD_FLANGE = ModernIndustry.REGISTRATE
+            .blockEntity("wellhead_flange", WellheadFlangeBlockEntity::new)
+            .validBlocks(PacerBlocks.WELLHEAD_FLANGE)
+            .register();
+
+    public static final BlockEntityEntry<CavityDissolverBlockEntity> CAVITY_DISSOLVER = ModernIndustry.REGISTRATE
+            .blockEntity("cavity_dissolver", CavityDissolverBlockEntity::new)
+            .validBlocks(PacerBlocks.CAVITY_DISSOLVER)
+            .register();
+
+    public static final BlockEntityEntry<PressureReliefValveBlockEntity> PRESSURE_RELIEF_VALVE = ModernIndustry.REGISTRATE
+            .blockEntity("pressure_relief_valve", PressureReliefValveBlockEntity::new)
+            .validBlocks(PacerBlocks.PRESSURE_RELIEF_VALVE)
             .register();
 
     private PacerBlockEntities() {}

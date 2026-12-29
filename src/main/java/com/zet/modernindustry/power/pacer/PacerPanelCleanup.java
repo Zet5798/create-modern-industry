@@ -70,6 +70,18 @@ public final class PacerPanelCleanup extends SavedData {
     }
 
     /** A new valid console owns these faces, even if an old unlock is still queued. */
+    void claimShaft(BlockPos head, BlockPos throat) {
+        long key = ChunkPos.asLong(head);
+        var panels = pending.get(key);
+        if (panels == null) return;
+        if (panels.removeIf(p -> p.getX() == head.getX() && p.getZ() == head.getZ()
+                && p.getY() <= head.getY() && p.getY() >= throat.getY())) setDirty();
+        if (panels.isEmpty()) {
+            pending.remove(key);
+            ready.remove(key);
+        }
+    }
+
     public void claim(CavityValidator.Bounds shell) {
         if (pending.isEmpty() || !shell.supported()) return;
         for (int x = shell.min().getX() >> 4; x <= shell.max().getX() >> 4; x++) {
@@ -100,7 +112,7 @@ public final class PacerPanelCleanup extends SavedData {
             BlockPos p = iterator.next();
             iterator.remove();
             var state = level.getBlockState(p);
-            if (state.getBlock() instanceof PacerPartBlock && state.getValue(PacerPartBlock.ASSEMBLED))
+            if (state.hasProperty(PacerPartBlock.ASSEMBLED) && state.getValue(PacerPartBlock.ASSEMBLED))
                 level.setBlock(p, state.setValue(PacerPartBlock.ASSEMBLED, false),
                         Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }

@@ -1,4 +1,4 @@
-# CurseForge Publishing Checklist — Create: Modern Industry v1.0.2
+# CurseForge Publishing Checklist — Create: Modern Industry v2.0.0
 
 Manual upload sheet (no credentials/API upload configured in this repo).
 
@@ -8,7 +8,7 @@ Manual upload sheet (no credentials/API upload configured in this repo).
 |---|---|
 | **Project Name** | `Create: Modern Industry` |
 | **Game** | `Minecraft` → `Mods` |
-| **Summary** *(134 chars, max 150)* | `Kinetic Create addon with Project PACER pulsed thermal power, a 65,536 SU 5x5x1 Mega Steam Turbine, 5 overhead machines & steam loops.` |
+| **Summary** | `Build a Create factory with nine machines, a hand-started steam plant, underground salt cavities and a 65,536 SU Mega Steam Turbine.` |
 | **Primary Category** | `Create` *(under Technology → Addons)* |
 | **Additional Categories** | `Technology`, `Processing`, `Energy, Fluid, and Item Transport` |
 | **License** | `MIT License` |
@@ -17,18 +17,18 @@ Manual upload sheet (no credentials/API upload configured in this repo).
 | **Mod Avatar** | `docs/curseforge/media/avatar-512.png` (`512×512` RGBA PNG — exceeds `400×400` min) |
 | **Description Format** | `Markdown` — paste contents of `docs/curseforge/DESCRIPTION.md` |
 
-## 2. File Upload Fields (`v1.0.2`)
+## 2. File Upload Fields (`v2.0.0`)
 
 | Field | Value |
 |---|---|
-| **JAR File** | `build/libs/modernindustry-1.0.2.jar` (PACER and Ponder fixes) |
-| **SHA-256** | `9caf411bf0fc75e21d8936b141eeff100f47e5846cfcfefd4ec7f019b5cb7f8f` |
-| **Display Name** | `Create: Modern Industry 1.0.2 (MC 1.21.1)` |
+| **JAR File** | `build/libs/modernindustry-2.0.0.jar` (PACER surface plant) |
+| **SHA-256** | `a323beffa9bb3b7f5f44460108f6af828109f3854a525888d6d5099c76aa95b3` |
+| **Display Name** | `Create: Modern Industry 2.0.0 (MC 1.21.1)` |
 | **Release Type** | `Release` |
 | **Minecraft Version** | `1.21.1` |
 | **Mod Loader** | `NeoForge` |
 | **Environment** | Client + Server (`BOTH`) |
-| **Changelog** | Paste contents of `docs/curseforge/CHANGELOG_1.0.2.md` (Markdown) |
+| **Changelog** | Paste contents of `docs/curseforge/CHANGELOG_2.0.0.md` (Markdown) |
 
 ## 3. Relations (Dependencies)
 
@@ -37,32 +37,22 @@ Manual upload sheet (no credentials/API upload configured in this repo).
 | **Create** (`slug: create`, `6.0.0+` / tested `6.0.4–6.0.10`) | **Required Dependency** |
 | **Just Enough Items (JEI)** (`slug: jei`) | **Optional Dependency** |
 
-## 4. Gallery Upload Order (Images Tab)
+## Gallery
 
-Upload from `docs/curseforge/media/` and **star image #1 ("Feature Media")** so it leads the carousel:
+Use the following images from [media](media) in order. The first six are new 1280 × 720 Minecraft 1.21.1 captures on Create 6.0.10 with shaders off. The viewing platform, extra gantry and viewing wall are scenery. The Dissolver runs on a separate demonstration rig. The [archive](archive) contains earlier layouts and concept art and is excluded from this release.
 
-1. `01-hero-pacer-mega.jpg` ★ **Featured** — *Project PACER `7×7×7` pulse chamber alongside the `5×5×1` Mega Steam Turbine (`65,536 SU @ 64 RPM`).*
-2. `02-mega-turbine-closeup.jpg` — *Close-up of the `5×5×1` Mega Steam Turbine: `3×3` octagonal shroud, 12-blade rotor, and thickened kinetic shaft.*
-3. `03-pacer-controls.jpg` — *Create-native PACER control station: Gas Scrubber mode lamp, Redstone Link, Fluid Valve, Display Link, and lectern-ready Operator's Manual.*
-4. `04-overhead-machines.jpg` — *All 5 overhead processing actors mounted 2 blocks above real Create `Basin` and `Depot` setups.*
-5. `05-steam-and-radial-power.jpg` — *Rankine steam boiler (`Fuel Burner` + `Industrial Turbine` + `Reaction Vat`) and 4-cylinder Radial Fuel Engine (`8,192 SU`).*
-6. `06-rock-salt-dome.jpg` — *Overworld Rock Salt Dome cutaway (non-ore geological feature, toggleable in config).*
-7. `07-mega-ponder.jpg` — *Built-in `pacer_mega` Ponder scene teaching the `5×5×1` frame, steam manifolds, and `Threshold Switch` exhaust monitoring.*
-8. `08-manual-ponder.jpg` — *Built-in `pacer_manual` Ponder scene teaching two-pulse Manual mode with `Fluid Valve` + `Gearshift` + `Redstone Link`.*
+| Order | Image | Gallery caption |
+|---|---|---|
+| 1 · Featured | [Arched dome](media/01-pacer-surface.png) | A glass dome houses the surface controls beside the turbine hall. |
+| 2 | [Borehole drop](media/02-borehole-drop.png) | A pulse charge passes a window in the 16-ring borehole. |
+| 3 | [Dissolver](media/03-cavity-dissolver.png) | Water and rotation drive the Cavity Dissolver through Rock Salt. |
+| 4 | [Rock Salt chamber](media/04-salt-cavity.png) | Inward-facing nozzles spray the chamber as a charge enters from above. |
+| 5 | [Condenser](media/05-condenser.png) | Six connected Reaction Vats condense spent steam for the return line. |
+| 6 | [Mega Hall](media/06-mega-hall.png) | The Mega Steam Turbine supplies up to 65,536 SU at 64 RPM. |
+| 7 | [Overhead machines](media/07-overhead-machines.jpg) | Five processing machines work over Create Basins and Depots. |
+| 8 | [Steam and radial engines](media/08-steam-and-radial-power.jpg) | A boiler, Industrial Turbine and radial Fuel Engine power the workshop. |
+| 9 | [Geology](media/09-rock-salt-dome.jpg) | A cutaway shows a Rock Salt deposit in the Overworld. |
 
-> **Note:** Do **not** upload `docs/foundry/pacer/*`, `docs/foundry/integration/*`, or `docs/foundry/items.png` to CurseForge — those pre-`1.0.0` images show the old `3×3×5` Mega Turbine and removed blocks/refined metals. If you also want to add `docs/showcase/*.jpg`, caption them clearly as stylized renders with decorative background blocks.
+## Publication status
 
-## 5. Pre-Submission Moderation Check
-
-- [ ] Description is in English and matches the `v1.0.2` JAR (no removed blocks/items claimed).
-- [ ] All external links (GitHub repo, Issue Tracker, Modpack API docs, MIT License) sit strictly at the **bottom** of the description.
-- [ ] Avatar is `512×512` PNG, square `1:1`, original artwork (no Mojang/Minecraft logo).
-- [ ] Featured hero image is starred and clearly depicts real `v1.0.0` Project PACER + `5×5×1` Mega Steam Turbine visuals.
-- [ ] Verify CurseForge auto-detected `neoforge.mods.toml` dependencies (`create`, `neoforge`, `minecraft`) and double-check Relations tab manually.
-
-## 6. Completed in `v1.0.1` (Optional Next Polish)
-
-- ~~Update `PacerStories.CAVITY` (`Poured Concrete` → `vanilla concrete`)~~ — Done in `v1.0.1`.
-- ~~Replace embedded `src/main/resources/logo.png` (`256×256`) with `512×512`~~ — Done in `v1.0.1`.
-- ~~Add `includeEmptyDirs = false` to `tasks.named('jar', Jar)` in `build.gradle`~~ — Done in `v1.0.1`.
-- Optional future: align `neoforge` versionRange in `META-INF/neoforge.mods.toml` from `[21.1.0,)` to `[21.1.172,)`, and consider recapturing `08-manual-ponder.jpg` if you want the updated Pulse 2 text shown in the Ponder frame (screenshot #8 currently shows the Link setup step, so it stays accurate!).
+Local kit only. Before upload, confirm the approved release is on the default branch so the guide and schematic links in the project description resolve to 2.0.0. Compare the upload checksum with [RELEASE.md](../../RELEASE.md). Keep the previous file available for players running 1.x chambers.

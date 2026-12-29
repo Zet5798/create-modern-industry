@@ -2,10 +2,15 @@ package com.zet.modernindustry.registry;
 
 import java.util.List;
 
+import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.data.TagGen;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.zet.modernindustry.ModernIndustry;
+import com.zet.modernindustry.client.render.PacerConnectedTextures;
+import com.zet.modernindustry.power.pacer.ArmoredViewportBlock;
+import com.zet.modernindustry.power.pacer.BoreholeCasingBlock;
+import com.zet.modernindustry.power.pacer.CavityDissolverBlock;
 import com.zet.modernindustry.power.pacer.GasScrubberBlock;
 import com.zet.modernindustry.power.pacer.HeatExchangerBlock;
 import com.zet.modernindustry.power.pacer.MegaTurbineBlock;
@@ -15,6 +20,8 @@ import com.zet.modernindustry.power.pacer.PacerConsoleBlock;
 import com.zet.modernindustry.power.pacer.PacerNozzleBlock;
 import com.zet.modernindustry.power.pacer.PacerPartBlock;
 import com.zet.modernindustry.power.pacer.PacerPortBlock;
+import com.zet.modernindustry.power.pacer.PressureReliefValveBlock;
+import com.zet.modernindustry.power.pacer.WellheadFlangeBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -28,13 +35,15 @@ public final class PacerBlocks {
     public static final BlockEntry<PacerPartBlock> CAVITY_LINER = ModernIndustry.REGISTRATE
             .block("cavity_liner", PacerPartBlock::new)
             .initialProperties(SharedProperties::softMetal)
-            .properties(p -> p.noOcclusion().strength(5, 1200))
+            .properties(p -> p.strength(5, 1200))
+            .onRegister(CreateRegistrate.connectedTextures(() -> PacerConnectedTextures.liner()))
             .transform(TagGen.pickaxeOnly()).simpleItem().register();
 
-    public static final BlockEntry<PacerPartBlock> ARMORED_VIEWPORT = ModernIndustry.REGISTRATE
-            .block("armored_viewport", PacerPartBlock::new)
+    public static final BlockEntry<ArmoredViewportBlock> ARMORED_VIEWPORT = ModernIndustry.REGISTRATE
+            .block("armored_viewport", ArmoredViewportBlock::new)
             .initialProperties(SharedProperties::softMetal)
             .properties(p -> p.noOcclusion().strength(5, 1200).isViewBlocking((s, l, p0) -> false).isSuffocating((s, l, p0) -> false))
+            .onRegister(CreateRegistrate.connectedTextures(() -> PacerConnectedTextures.viewport()))
             .transform(TagGen.pickaxeOnly()).simpleItem().register();
 
     public static final BlockEntry<PacerPortBlock> DROP_BREECH = ModernIndustry.REGISTRATE
@@ -87,6 +96,7 @@ public final class PacerBlocks {
 
     public static final BlockEntry<MegaTurbineCasingBlock> MEGA_TURBINE_CASING = ModernIndustry.REGISTRATE
             .block("mega_turbine_casing", MegaTurbineCasingBlock::new)
+            .onRegister(CreateRegistrate.connectedTextures(() -> PacerConnectedTextures.turbineCasing()))
             .initialProperties(SharedProperties::softMetal)
             .properties(p -> p.noOcclusion().strength(4, 8))
             .transform(TagGen.pickaxeOnly()).simpleItem().register();
@@ -97,11 +107,37 @@ public final class PacerBlocks {
             .properties(p -> p.noOcclusion().strength(4, 8))
             .transform(TagGen.pickaxeOnly()).simpleItem().register();
 
+    public static final BlockEntry<BoreholeCasingBlock> BOREHOLE_CASING = ModernIndustry.REGISTRATE
+            .block("borehole_casing", BoreholeCasingBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.noOcclusion().strength(5, 1200).isViewBlocking((s, l, p0) -> false))
+            .transform(TagGen.pickaxeOnly()).simpleItem().register();
+
+    public static final BlockEntry<WellheadFlangeBlock> WELLHEAD_FLANGE = ModernIndustry.REGISTRATE
+            .block("wellhead_flange", WellheadFlangeBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.noOcclusion().strength(5, 1200))
+            .transform(TagGen.pickaxeOnly()).simpleItem().register();
+
+    public static final BlockEntry<CavityDissolverBlock> CAVITY_DISSOLVER = ModernIndustry.REGISTRATE
+            .block("cavity_dissolver", CavityDissolverBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.noOcclusion().strength(4, 8))
+            .transform(TagGen.pickaxeOnly()).simpleItem().register();
+
+    public static final BlockEntry<PressureReliefValveBlock> PRESSURE_RELIEF_VALVE = ModernIndustry.REGISTRATE
+            .block("pressure_relief_valve", PressureReliefValveBlock::new)
+            .initialProperties(SharedProperties::softMetal)
+            .properties(p -> p.noOcclusion().strength(4, 8))
+            .transform(TagGen.pickaxeOnly()).simpleItem().register();
+
     public static List<Block> allBlocks() {
         return List.of(ROCK_SALT.get(), CAVITY_LINER.get(), ARMORED_VIEWPORT.get(),
                 DROP_BREECH.get(), SPRAY_NOZZLE.get(), SUMP_DRAIN.get(), BLAST_VALVE.get(),
                 PACER_CONSOLE.get(), HEAT_EXCHANGER.get(), GAS_SCRUBBER.get(),
-                MEGA_TURBINE.get(), MEGA_TURBINE_CASING.get(), MEGA_TURBINE_SHAFT.get());
+                MEGA_TURBINE.get(), MEGA_TURBINE_CASING.get(), MEGA_TURBINE_SHAFT.get(),
+                BOREHOLE_CASING.get(), WELLHEAD_FLANGE.get(), CAVITY_DISSOLVER.get(),
+                PRESSURE_RELIEF_VALVE.get());
     }
 
     private PacerBlocks() {}

@@ -20,6 +20,8 @@ public final class PacerPower {
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
             BlockStressValues.IMPACTS.register(PacerBlocks.GAS_SCRUBBER.get(),
                     ModConfig::pacerGasScrubberStressImpact);
+            BlockStressValues.IMPACTS.register(PacerBlocks.CAVITY_DISSOLVER.get(),
+                    ModConfig::pacerDissolverStressImpact);
             BlockStressValues.IMPACTS.register(PacerBlocks.MEGA_TURBINE_SHAFT.get(), () -> 0.0);
             BlockStressValues.CAPACITIES.register(PacerBlocks.MEGA_TURBINE.get(),
                     () -> ModConfig.megaTurbineMaxSu() / MegaTurbineBlockEntity.RPM);
@@ -31,6 +33,12 @@ public final class PacerPower {
                 HeatExchangerBlockEntity::getFluidHandler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.GAS_SCRUBBER.get(),
                 GasScrubberBlockEntity::getFluidHandler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.WELLHEAD_FLANGE.get(),
+                WellheadFlangeBlockEntity::getFluidHandler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.CAVITY_DISSOLVER.get(),
+                CavityDissolverBlockEntity::getFluidHandler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PacerBlockEntities.CAVITY_DISSOLVER.get(),
+                CavityDissolverBlockEntity::getItemHandler);
         // Only the top-center and bottom-center outer casings (y±2) act as pipe manifolds.
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> {
             if (side != Direction.UP && side != Direction.DOWN)
