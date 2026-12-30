@@ -11,7 +11,7 @@ record RecoveryPort(PacerConsoleBlockEntity console) implements IFluidHandler {
     @Override public int getTankCapacity(int tank) {
         return switch (tank) {
             case 0, 1 -> PacerConsoleBlockEntity.SALT_CAPACITY;
-            case 2 -> PacerConsoleBlockEntity.GAS_CAPACITY;
+            case 2 -> PacerConsoleBlockEntity.gasCapacity();
             default -> 0;
         };
     }

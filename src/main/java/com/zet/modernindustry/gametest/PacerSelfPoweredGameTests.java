@@ -83,6 +83,11 @@ public class PacerSelfPoweredGameTests {
             place(x, y, z, AllBlocks.SHAFT.get().defaultBlockState().setValue(BlockStateProperties.AXIS, axis));
         }
 
+        private void cog(int x, int y, int z, Direction.Axis axis, boolean large) {
+            place(x, y, z, (large ? AllBlocks.LARGE_COGWHEEL : AllBlocks.COGWHEEL).get().defaultBlockState()
+                    .setValue(BlockStateProperties.AXIS, axis));
+        }
+
         @Override public void build() {
             super.build();
             buildDrive();
@@ -137,8 +142,11 @@ public class PacerSelfPoweredGameTests {
             }
             for (int z = 7; z <= 9; z++) shaft(14, 5, z, Z);
             box(14, 5, 10, Y);
-            box(13, 5, 10, Z);
-            box(13, 4, 10, Z);
+            // 2:1 Create gearup drives the condensate return pump at 64 RPM (32 mB/t)
+            // so return flow exceeds Mega (16 mB/t) + 4 Industrial Turbines (1 mB/t).
+            box(13, 5, 10, Y);
+            box(13, 5, 11, Y);
+            cog(14, 5, 11, X, true);
         }
 
         // Turbine 3 runs the scrubber, cold salt riser, water reserve and Mega feed.
@@ -159,8 +167,12 @@ public class PacerSelfPoweredGameTests {
             for (int y = 7; y <= 9; y++) shaft(9, y, 5, Y);
             box(11, 10, 3, Y);
             box(11, 10, 4, X);
-            for (int z = 5; z <= 7; z++) shaft(11, 10, z, Z);
-            box(11, 10, 8, X);
+            for (int z = 5; z <= 8; z++) shaft(11, 10, z, Z);
+            // 2:1 Create gearup drives the Mega Steam feed pump at 64 RPM (32 mB/t)
+            // for headroom above the Mega Turbine's 16 mB/t burn rate.
+            box(11, 10, 9, Y);
+            box(10, 10, 9, Z);
+            cog(10, 9, 9, Y, true);
             for (int y = 5; y <= 9; y++) shaft(11, y, 4, Y);
             box(11, 4, 4, X);
             shaft(11, 4, 5, Z);
@@ -182,7 +194,7 @@ public class PacerSelfPoweredGameTests {
         public void commission(Player player) {
             var inlet = level.getCapability(Capabilities.FluidHandler.BLOCK, origin.offset(HEAD), Direction.EAST);
             var breech = (PacerPortBlockEntity) level.getBlockEntity(origin.offset(HEAD.above()));
-            inlet.fill(new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), 6000), FluidAction.EXECUTE);
+            inlet.fill(new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), 22000), FluidAction.EXECUTE);
             breech.insertItem(0, new ItemStack(ModItems.STANDARD_PULSE_CHARGE.get(), 10), false);
             exchanger().getFluidHandler(SOUTH).fill(new FluidStack(Fluids.WATER, 8000), FluidAction.EXECUTE);
             reserve().getTankInventory().fill(new FluidStack(Fluids.WATER, 4000), FluidAction.EXECUTE);
@@ -206,7 +218,8 @@ public class PacerSelfPoweredGameTests {
 
         public void step(int t) {
             if (cutoff < 0 && t >= 50) {
-                if (turbine(13).getGeneratedSpeed() > 0) {
+                if (turbine(13).getGeneratedSpeed() > 0
+                        && (console().phase() == Phase.IDLE || console().phase() == Phase.COOLDOWN)) {
                     cutoff = t;
                     level.removeBlock(origin.offset(CRANK), false);
                 } else if (t % 5 == 0) {
@@ -233,7 +246,7 @@ public class PacerSelfPoweredGameTests {
                 level.setBlockAndUpdate(origin.offset(SMALL_DRILL.north()), Blocks.STONE.defaultBlockState());
                 level.setBlockAndUpdate(origin.offset(MEGA_DRILL.north()), Blocks.STONE.defaultBlockState());
             }
-            if (t >= 4000 && bank() == 10240 && mega().getAllocatedSu() == 65536) full++;
+            if (t >= 4000 && bank() == 10240 && mega().getAllocatedSu() == 131072) full++;
         }
 
         private static final BlockPos VALVE = new BlockPos(4, 3, 7);
@@ -241,12 +254,18 @@ public class PacerSelfPoweredGameTests {
         private static final BlockPos[] STARTER = {VALVE, PUMPS[0], PUMPS[1]};
         private static final BlockPos[] COOLING = {
                 new BlockPos(15, 4, 7), new BlockPos(18, 4, 7), new BlockPos(15, 3, 5),
-                new BlockPos(18, 3, 5), new BlockPos(14, 3, 10)};
+                new BlockPos(18, 3, 5)};
+        private static final BlockPos RETURN_PUMP = new BlockPos(14, 3, 10);
         private static final BlockPos[] PROCESS = {
-                CONSOLE.north(), new BlockPos(8, 6, 5), new BlockPos(12, 9, 8), new BlockPos(11, 3, 6)};
+                CONSOLE.north(), new BlockPos(8, 6, 5), new BlockPos(11, 3, 6)};
+        private static final BlockPos MEGA_FEED_PUMP = new BlockPos(12, 9, 8);
 
         // An allocated SU reading alone does not prove that the shaft turns or powers its load.
         private boolean drives(KineticBlockEntity source, int capacity, int stress, BlockPos... loads) {
+            return drives(source, capacity, stress, Math.abs(source.getGeneratedSpeed()), loads);
+        }
+
+        private boolean drives(KineticBlockEntity source, int capacity, int stress, float expectedSpeed, BlockPos... loads) {
             if (!source.hasNetwork()) return false;
             var network = source.getOrCreateNetwork();
             if (network.sources.size() != 1 || !network.sources.containsKey(source)
@@ -254,7 +273,7 @@ public class PacerSelfPoweredGameTests {
             for (BlockPos pos : loads) {
                 if (!(level.getBlockEntity(origin.offset(pos)) instanceof KineticBlockEntity be)
                         || !network.members.containsKey(be) || be.isOverStressed()
-                        || Math.abs(be.getSpeed()) != Math.abs(source.getGeneratedSpeed())) return false;
+                        || Math.abs(be.getSpeed()) != expectedSpeed) return false;
             }
             return true;
         }
@@ -263,9 +282,9 @@ public class PacerSelfPoweredGameTests {
             var c = console();
             if (!c.isFormed() || !(manual ? c.manual() : c.automatic()))
                 return "Chamber or mode lost " + c.status() + " at " + c.problemPosition().subtract(origin);
-            if (c.depth() != 16 || c.batchSize() != 5000) return "Incorrect shaft or salt wall";
-            if (exchanger().getSteamRate() != 0 && exchanger().getSteamRate() != 212) return "Depth yield";
-            if (water() != 12000 || salt() != 6000) return "Inventory imbalance";
+            if (c.depth() != 16 || c.batchSize() != 5400) return "Incorrect shaft or salt wall";
+            if (exchanger().getSteamRate() != 0 && exchanger().getSteamRate() != 848) return "Depth yield";
+            if (water() != 12000 || salt() != 22000) return "Inventory imbalance";
             if (c.phase() == Phase.DROPPING && !reversed) return "Valve open during release";
             if (t == 49) {
                 for (BlockPos pos : BlockPos.betweenClosed(origin.below(18), origin.offset(20, 15, 11)))
@@ -285,11 +304,13 @@ public class PacerSelfPoweredGameTests {
                 shifting = switching ? shifting + 1 : 0;
                 if (shifting > 2 || !drives(turbine(13), 2560, 256, switching ? PUMPS : STARTER))
                     return "Starter line lost power";
-                if (!drives(turbine(14), 2560, 512, COOLING)) return "Condenser line lost power";
-                if (!drives(turbine(15), 2560, 640, PROCESS)) return "Process line lost power";
+                if (!drives(turbine(14), 2560, 640, COOLING)
+                        || !drives(turbine(14), 2560, 640, 64, RETURN_PUMP)) return "Condenser line lost power";
+                if (!drives(turbine(15), 2560, 768, PROCESS)
+                        || !drives(turbine(15), 2560, 768, 64, MEGA_FEED_PUMP)) return "Process line lost power";
             }
             if (t >= 4000) {
-                if (!drives(turbine(16), 2560, 128, SMALL_DRILL) || !drives(mega(), 65536, 256, MEGA_DRILL))
+                if (!drives(turbine(16), 2560, 128, SMALL_DRILL) || !drives(mega(), 131072, 256, MEGA_DRILL))
                     return "Factory loads lost power";
                 if (!level.isEmptyBlock(origin.offset(SMALL_DRILL.north()))
                         || !level.isEmptyBlock(origin.offset(MEGA_DRILL.north()))) return "Drills did not break stone";

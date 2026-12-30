@@ -30,10 +30,17 @@ public class ModFluidTagsProvider extends FluidTagsProvider {
                 ModFluids.OXYGEN.getSource(),
                 ModFluids.CHLORINE.getSource(),
                 ModFluids.STEAM.getSource(),
-                ModFluids.SPENT_STEAM.getSource());
+                ModFluids.SPENT_STEAM.getSource(),
+                ModFluids.PRESSURIZED_STEAM.getSource(),
+                ModFluids.SUPERCRITICAL_STEAM.getSource(),
+                ModFluids.HELIUM_3.getSource());
+
+        tag(ModTags.HIGH_PRESSURE_STEAM).add(
+                ModFluids.PRESSURIZED_STEAM.getSource());
 
         tag(ModTags.TURBINE_FUELS).add(
-                ModFluids.STEAM.getSource());
+                ModFluids.STEAM.getSource(),
+                ModFluids.PRESSURIZED_STEAM.getSource());
 
         tag(ModTags.ENGINE_FUELS).add(
                 ModFluids.SYNTHETIC_FUEL.getSource(),

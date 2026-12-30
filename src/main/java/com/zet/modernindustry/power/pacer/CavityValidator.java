@@ -24,9 +24,17 @@ public final class CavityValidator {
         double multiplier() {
             return switch (this) {
                 case NONE -> 1;
-                case NATURAL -> 1.25;
+                case NATURAL -> ModConfig.pacerNaturalDomeBonusMultiplier();
                 case CONCRETE -> ModConfig.pacerConcreteBackingMultiplier();
                 case ROCK_SALT -> ModConfig.pacerSaltDomeBonusMultiplier();
+            };
+        }
+
+        double ambientLossFactor() {
+            return switch (this) {
+                case ROCK_SALT -> 0.8;
+                case NONE -> 1.5;
+                default -> 1.0;
             };
         }
     }
@@ -54,6 +62,34 @@ public final class CavityValidator {
             double scale = 1 + (volume - 125) / (2197.0 - 125);
             return (int) Math.round(ModConfig.pacerStandardPulseEnergyUnits() * scale
                     * backing.multiplier() * (high ? ModConfig.pacerHighYieldPulseMultiplier() : 1));
+        }
+
+        /** PACER 2.1 cavity heat units injected by one pulse (decoupled from salt carrier mB). */
+        public long pulseHeat(Backing backing, boolean high) {
+            return pulseHeat(backing, high ? PacerConsoleBlockEntity.ChargeTier.HIGH_YIELD
+                    : PacerConsoleBlockEntity.ChargeTier.STANDARD);
+        }
+
+        public long pulseHeat(Backing backing, PacerConsoleBlockEntity.ChargeTier tier) {
+            int volume = (width() - 2) * (depth() - 2) * (height() - 2);
+            double scale = 1 + (volume - 125) / (2197.0 - 125);
+            double tierMult = switch (tier) {
+                case STANDARD -> 1.0;
+                case HIGH_YIELD -> ModConfig.pacerHighYieldPulseMultiplier();
+                case CATALYTIC -> ModConfig.pacerHighYieldPulseMultiplier() * 1.5;
+            };
+            return Math.round(ModConfig.pacerCavityHeatPerStandardCharge() * scale
+                    * backing.multiplier() * tierMult);
+        }
+
+        public long maxHeatStore(Backing backing) {
+            return Math.max(pulseHeat(backing, PacerConsoleBlockEntity.ChargeTier.CATALYTIC),
+                    Math.round(pulseHeat(backing, true) * ModConfig.pacerCavityHeatMaxMultiplier()));
+        }
+
+        /** Minimum conserved molten salt carrier loop required to prevent dry-fire rupture. */
+        public int loopMinSalt(Backing backing) {
+            return Math.min(PacerConsoleBlockEntity.SALT_CAPACITY, batch(backing, false));
         }
 
         // Include exterior backing. A 15-wide shell plus both neighbors can touch three chunks.
@@ -97,9 +133,25 @@ public final class CavityValidator {
                     continue;
                 }
                 BlockState state = level.getBlockState(p);
-                if (state.hasProperty(PacerPartBlock.ASSEMBLED)
-                        && state.getValue(PacerPartBlock.ASSEMBLED) != locked)
-                    level.setBlock(p.immutable(), state.setValue(PacerPartBlock.ASSEMBLED, locked),
+                BlockState next = state;
+                if (next.hasProperty(PacerPartBlock.ASSEMBLED) && next.getValue(PacerPartBlock.ASSEMBLED) != locked)
+                    next = next.setValue(PacerPartBlock.ASSEMBLED, locked);
+                if (!locked && next.hasProperty(ArmoredViewportBlock.HEAT_LEVEL)
+                        && next.getValue(ArmoredViewportBlock.HEAT_LEVEL) != 0)
+                    next = next.setValue(ArmoredViewportBlock.HEAT_LEVEL, 0);
+                if (next != state)
+                    level.setBlock(p.immutable(), next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+
+        void applyHeatLevel(ServerLevel level, int heatLevel) {
+            int clamped = Math.clamp(heatLevel, 0, 4);
+            for (BlockPos p : BlockPos.betweenClosed(min, max)) {
+                if (faces(p) == 0 || !level.isLoaded(p)) continue;
+                BlockState state = level.getBlockState(p);
+                if (state.hasProperty(ArmoredViewportBlock.HEAT_LEVEL)
+                        && state.getValue(ArmoredViewportBlock.HEAT_LEVEL) != clamped)
+                    level.setBlock(p.immutable(), state.setValue(ArmoredViewportBlock.HEAT_LEVEL, clamped),
                             Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
@@ -281,9 +333,28 @@ public final class CavityValidator {
                 continue;
             }
             var state = level.getBlockState(p);
-            if ((state.getBlock() instanceof BoreholeCasingBlock || state.getBlock() instanceof WellheadFlangeBlock)
-                    && state.getValue(PacerPartBlock.ASSEMBLED) != locked)
-                level.setBlock(p, state.setValue(PacerPartBlock.ASSEMBLED, locked),
+            if (state.getBlock() instanceof BoreholeCasingBlock || state.getBlock() instanceof WellheadFlangeBlock) {
+                var next = state;
+                if (next.getValue(PacerPartBlock.ASSEMBLED) != locked)
+                    next = next.setValue(PacerPartBlock.ASSEMBLED, locked);
+                if (!locked && next.hasProperty(ArmoredViewportBlock.HEAT_LEVEL)
+                        && next.getValue(ArmoredViewportBlock.HEAT_LEVEL) != 0)
+                    next = next.setValue(ArmoredViewportBlock.HEAT_LEVEL, 0);
+                if (next != state)
+                    level.setBlock(p, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+    }
+
+    static void applyShaftHeatLevel(ServerLevel level, BlockPos head, Bounds bounds, int heatLevel) {
+        int clamped = Math.clamp(heatLevel, 0, 4);
+        for (int y = head.getY(); y >= bounds.max().getY(); y--) {
+            BlockPos p = head.atY(y);
+            if (!level.isLoaded(p)) continue;
+            var state = level.getBlockState(p);
+            if (state.hasProperty(ArmoredViewportBlock.HEAT_LEVEL)
+                    && state.getValue(ArmoredViewportBlock.HEAT_LEVEL) != clamped)
+                level.setBlock(p, state.setValue(ArmoredViewportBlock.HEAT_LEVEL, clamped),
                         Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }

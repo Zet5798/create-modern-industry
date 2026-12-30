@@ -30,13 +30,15 @@ public final class PacerFoundationGameTests {
     @GameTest(template = "empty")
     public static void bucketsAndRoles(GameTestHelper h) {
         for (Fluid fluid : List.<Fluid>of(ModFluids.MOLTEN_SALT.getSource(),
-                ModFluids.SUPERHEATED_MOLTEN_SALT.getSource(), ModFluids.VENT_GAS.getSource())) {
+                ModFluids.SUPERHEATED_MOLTEN_SALT.getSource(), ModFluids.SUPERCRITICAL_STEAM.getSource(),
+                ModFluids.VENT_GAS.getSource())) {
             var filled = FluidUtil.getFilledBucket(new FluidStack(fluid, 1000));
             h.assertTrue(!filled.isEmpty() && filled.is(fluid.getBucket()) && !filled.is(Items.BUCKET),
                     "Missing bucket " + fluid);
             var contents = FluidUtil.getFluidContained(filled).orElse(FluidStack.EMPTY);
             h.assertTrue(contents.getFluid() == fluid && contents.getAmount() == 1000, "Invalid filter " + fluid);
-            h.assertTrue(fluid.defaultFluidState().is(ModTags.GASES) == ModFluids.VENT_GAS.is(fluid),
+            boolean expectGas = ModFluids.VENT_GAS.is(fluid) || ModFluids.SUPERCRITICAL_STEAM.is(fluid);
+            h.assertTrue(fluid.defaultFluidState().is(ModTags.GASES) == expectGas,
                     "Gas tag " + fluid);
             h.assertTrue(!fluid.defaultFluidState().is(ModTags.TURBINE_FUELS), "Bypass fuel " + fluid);
         }

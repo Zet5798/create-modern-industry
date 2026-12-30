@@ -256,3 +256,14 @@ Java 21 inspection of Ponder 1.0.52, Minecraft 1.21.1 and Create 6.0.4-73, with 
 - `AllCTTypes.OMNIDIRECTIONAL.getTextureIndex(CTContext)` uses all eight neighbors. The client comparison on Create 6.0.10 matched the generated index for all 256 masks.
 - `ItemDescription.fillBuilder` scans `conditionN/behaviourN` and `controlN/actionN` independently from 1. A gap ends that series. The string overload of `ItemDescription.create` takes the full prefix including `.tooltip`.
 - For tall Ponder cutaways, scale the view from the client window's `getGuiScaledHeight()`. The effective height can be 240 even with a larger framebuffer. Leave room for the bottom controls.
+
+### Thermal machine models · 30 December 2026
+
+- Verified against NeoForge 21.1.172 with Java 21. `ModelBuilder.ElementBuilder.FaceBuilder` supports `uvs(u1, v1, u2, v2)`, `cullface(Direction)` and `emissivity(int, int)`. Assign the outer face direction to all parts of a recessed panel so solid neighbors cull its relief as well.
+- The multipart builder accepts `part().modelFile(...).addModel().condition(...).condition(...).end()`. Keep the casing body conditional on window and assembly. Add a second part only for an assembled casing, selecting a three-pixel band of a 16×16 texture with `BoreholeCasingBlock.HEAT_LEVEL` from 0 to 4. No block entity renderer is required.
+
+### Bank connections and rate readouts · 30 December 2026
+
+- Java 21 inspection of Create 6.0.4-73 confirmed the face-based `ConnectedTextureBehaviour.getShift(BlockState, Direction, TextureAtlasSprite)`, `getDataType` and `connectsTo` overloads. Use the same class of CT mapping for all faces, choose a shift by panel and facing, and UV-lock the rotated top and bottom. Compare the synced controller positions from the render view without resolving a controller from the level on a mesh worker.
+- Ponder 1.0.52's `PonderLevel` calls `markVirtual()` on virtual block entities. `SmartBlockEntity.isVirtual()` exposes that flag. A preview has no server-side bank election.
+- Treat `IFluidHandler.FluidAction.SIMULATE` as a read. Both discharge faces share a conversion allowance indexed by level game time. Keep rolling production samples server-local. The display rate alone travels with client updates.

@@ -172,6 +172,34 @@ public final class ModFluids {
             .build()
             .register();
 
+    /** PACER 2.1 Phase 2: white-gold molten salt drawn from a peak-heat (Tier 4) cavity. */
+    public static final FluidEntry<BaseFlowingFluid.Flowing> CRITICAL_MOLTEN_SALT = REGISTRATE
+            .standardFluid("critical_molten_salt")
+            .lang("Critical Molten Salt")
+            .properties(p -> p.density(1700).viscosity(1100).temperature(1500).lightLevel(15))
+            .source(BaseFlowingFluid.Source::new)
+            .block()
+            .lang("Critical Molten Salt")
+            .build()
+            .bucket()
+            .lang("Critical Molten Salt Bucket")
+            .build()
+            .register();
+
+    /** PACER 2.1 Phase 3: finite heavy water (D2O) recovered from irradiated salt washing. */
+    public static final FluidEntry<BaseFlowingFluid.Flowing> HEAVY_WATER = REGISTRATE
+            .standardFluid("heavy_water")
+            .lang("Heavy Water")
+            .properties(p -> p.density(1105).viscosity(1100).temperature(300).canConvertToSource(false))
+            .source(BaseFlowingFluid.Source::new)
+            .block()
+            .lang("Heavy Water")
+            .build()
+            .bucket()
+            .lang("Heavy Water Bucket")
+            .build()
+            .register();
+
     public static final FluidEntry<VirtualFluid> VENT_GAS = REGISTRATE
             .<VirtualFluid>virtualFluid("vent_gas",
                     ModernIndustry.asResource("fluid/vent_gas_still"),
@@ -183,12 +211,51 @@ public final class ModFluids {
             .properties(p -> p.density(-450).viscosity(60).temperature(400))
             .register();
 
+    /** PACER-exclusive 20x-density steam leaving ordinary Mixer/Boiler steam untouched. */
+    public static final FluidEntry<VirtualFluid> SUPERCRITICAL_STEAM = REGISTRATE
+            .<VirtualFluid>virtualFluid("supercritical_steam",
+                    ModernIndustry.asResource("fluid/supercritical_steam_still"),
+                    ModernIndustry.asResource("fluid/supercritical_steam_flow"),
+                    CreateRegistrate::defaultFluidType,
+                    props -> new GasVirtualFluid(props, true, () -> ModFluids.SUPERCRITICAL_STEAM_BUCKET.get()),
+                    props -> new GasVirtualFluid(props, false, () -> ModFluids.SUPERCRITICAL_STEAM_BUCKET.get()))
+            .lang("Supercritical Steam")
+            .properties(p -> p.density(-600).viscosity(40).temperature(700).lightLevel(8))
+            .register();
+
+    /** PACER 2.1 Phase 2: 4x-density intermediate steam for compound turbine expansion. */
+    public static final FluidEntry<VirtualFluid> PRESSURIZED_STEAM = REGISTRATE
+            .<VirtualFluid>virtualFluid("pressurized_steam",
+                    ModernIndustry.asResource("fluid/pressurized_steam_still"),
+                    ModernIndustry.asResource("fluid/pressurized_steam_flow"),
+                    CreateRegistrate::defaultFluidType,
+                    props -> new GasVirtualFluid(props, true, () -> ModFluids.PRESSURIZED_STEAM_BUCKET.get()),
+                    props -> new GasVirtualFluid(props, false, () -> ModFluids.PRESSURIZED_STEAM_BUCKET.get()))
+            .lang("Pressurized Steam")
+            .properties(p -> p.density(-520).viscosity(45).temperature(580).lightLevel(4))
+            .register();
+
+    /** PACER 2.1 Phase 3: rare fusion byproduct recovered from HY shots and Vent Gas cracking. */
+    public static final FluidEntry<VirtualFluid> HELIUM_3 = REGISTRATE
+            .<VirtualFluid>virtualFluid("helium_3",
+                    ModernIndustry.asResource("fluid/helium_3_still"),
+                    ModernIndustry.asResource("fluid/helium_3_flow"),
+                    CreateRegistrate::defaultFluidType,
+                    props -> new GasVirtualFluid(props, true, () -> ModFluids.HELIUM_3_BUCKET.get()),
+                    props -> new GasVirtualFluid(props, false, () -> ModFluids.HELIUM_3_BUCKET.get()))
+            .lang("Helium-3")
+            .properties(p -> p.density(-900).viscosity(20).temperature(300).lightLevel(4))
+            .register();
+
     // Virtual gas bucket/filter items (do not place floating gas blocks in-world).
     public static final ItemEntry<BucketItem> HYDROGEN_BUCKET = gasBucket("hydrogen_bucket", HYDROGEN);
     public static final ItemEntry<BucketItem> OXYGEN_BUCKET = gasBucket("oxygen_bucket", OXYGEN);
     public static final ItemEntry<BucketItem> CHLORINE_BUCKET = gasBucket("chlorine_bucket", CHLORINE);
     public static final ItemEntry<BucketItem> STEAM_BUCKET = gasBucket("steam_bucket", STEAM);
     public static final ItemEntry<BucketItem> SPENT_STEAM_BUCKET = gasBucket("spent_steam_bucket", SPENT_STEAM);
+    public static final ItemEntry<BucketItem> PRESSURIZED_STEAM_BUCKET = gasBucket("pressurized_steam_bucket", PRESSURIZED_STEAM);
+    public static final ItemEntry<BucketItem> SUPERCRITICAL_STEAM_BUCKET = gasBucket("supercritical_steam_bucket", SUPERCRITICAL_STEAM);
+    public static final ItemEntry<BucketItem> HELIUM_3_BUCKET = gasBucket("helium_3_bucket", HELIUM_3);
 
     public static final ItemEntry<BucketItem> VENT_GAS_BUCKET = gasBucket("vent_gas_bucket", VENT_GAS);
 
@@ -201,7 +268,8 @@ public final class ModFluids {
     public static void registerBucketCapabilities(RegisterCapabilitiesEvent event) {
         for (Item item : List.of(
                 HYDROGEN_BUCKET.get(), OXYGEN_BUCKET.get(), CHLORINE_BUCKET.get(), STEAM_BUCKET.get(),
-                SPENT_STEAM_BUCKET.get(), VENT_GAS_BUCKET.get())) {
+                SPENT_STEAM_BUCKET.get(), PRESSURIZED_STEAM_BUCKET.get(), SUPERCRITICAL_STEAM_BUCKET.get(),
+                HELIUM_3_BUCKET.get(), VENT_GAS_BUCKET.get())) {
             event.registerItem(Capabilities.FluidHandler.ITEM, (stack, ctx) -> new FluidBucketWrapper(stack), item);
         }
     }
@@ -238,5 +306,13 @@ public final class ModFluids {
         Objects.requireNonNull(SPENT_STEAM, "SPENT_STEAM failed to register");
         Objects.requireNonNull(SPENT_STEAM_BUCKET, "SPENT_STEAM_BUCKET failed to register");
         Objects.requireNonNull(STEAM_BUCKET, "STEAM_BUCKET failed to register");
+        Objects.requireNonNull(SUPERCRITICAL_STEAM, "SUPERCRITICAL_STEAM failed to register");
+        Objects.requireNonNull(SUPERCRITICAL_STEAM_BUCKET, "SUPERCRITICAL_STEAM_BUCKET failed to register");
+        Objects.requireNonNull(PRESSURIZED_STEAM, "PRESSURIZED_STEAM failed to register");
+        Objects.requireNonNull(PRESSURIZED_STEAM_BUCKET, "PRESSURIZED_STEAM_BUCKET failed to register");
+        Objects.requireNonNull(CRITICAL_MOLTEN_SALT, "CRITICAL_MOLTEN_SALT failed to register");
+        Objects.requireNonNull(HEAVY_WATER, "HEAVY_WATER failed to register");
+        Objects.requireNonNull(HELIUM_3, "HELIUM_3 failed to register");
+        Objects.requireNonNull(HELIUM_3_BUCKET, "HELIUM_3_BUCKET failed to register");
     }
 }

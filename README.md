@@ -2,7 +2,7 @@
 
 Turn Create's shafts, pumps and belts into a working factory. Press sheets, automate precision parts, build a radial engine, or drill a salt cavity and power a turbine hall with Project PACER.
 
-**2.0.0** · Minecraft 1.21.1 · NeoForge 21.1.172+ · Create required · JEI optional · Mod ID `modernindustry`
+**2.1.0** · Minecraft 1.21.1 · NeoForge 21.1.172+ · Create required · JEI optional · Mod ID `modernindustry`
 
 ![PACER surface dome and turbine hall in Minecraft](docs/curseforge/media/01-pacer-surface.png)
 
@@ -32,14 +32,14 @@ Turn Create's shafts, pumps and belts into a working factory. Press sheets, auto
    - Locate Rock Salt with a Salt Dome Probe. Drive the Cavity Dissolver with rotation and water, collect Salt, and fit an 8–96 ring borehole with optional windows. Alternatively, build a lined chamber.
    - Put the Drop Breech on a Wellhead Flange. Enclose the controls and a Primary Heat Exchanger under a sealed roof. Trace leaks with Goggles and watch pressure on Create Display Links.
    - Use Assisted mode or wire Manual mode with Redstone Links and a Gearshift. Pulse below the Scrubber, wait for the seal, then pulse the Breech. **Early power or an unlinked Breech can release a live charge.**
-   - Send steam to a 5×5×1 Mega Steam Turbine for up to 65,536 SU at 64 RPM. Condense its exhaust and return the water. A deeper shaft lets a bank boil more water from each hot salt batch.
-   - Hold W for eight PACER lessons or craft the lectern-compatible, 12-page Operator's Manual with a Book, Redstone and Salt.
+   - Send steam, `Pressurized Steam`, or `Supercritical Steam` (via `Heat Exchanger`, `Flash Exchanger`, and `Thermal Accumulator` multiblock banks) to a 5×5×1 Mega Steam Turbine (`131,072 SU` @ `64 RPM` per stage on supercritical steam). Condense exhaust and recover `Helium-3`, `Heavy Water`, `Irradiated Salt`/`Ash`, and `Fused Salt Crystals` to craft **Catalytic Fusion Capsules**.
+   - Hold W for eleven PACER lessons (21 total) or craft the lectern-compatible, 12-page Operator's Manual with a Book, Redstone and Salt.
 
 4. **Pure Vanilla & Create Materials**
    - Uses vanilla Minecraft ingots/concrete and Create sheets/casings directly — zero decorative building-block bloat and zero duplicate refined metal tiers.
-   - **12 fluids with buckets:** 6 placeable liquids (`caustic_solution`, `copper_sulfate_solution`, `volatile_electrolyte`, `synthetic_fuel`, `molten_salt`, `superheated_molten_salt`) and 6 virtual non-placeable gases (`hydrogen`, `oxygen`, `chlorine`, `steam`, `spent_steam`, `vent_gas`) usable in Create `Smart Fluid Pipe` filters and Spouts.
+   - **17 fluids with buckets:** 8 placeable liquids (`caustic_solution`, `copper_sulfate_solution`, `volatile_electrolyte`, `synthetic_fuel`, `molten_salt`, `superheated_molten_salt`, `critical_molten_salt`, `heavy_water`) and 9 virtual non-placeable gases (`hydrogen`, `oxygen`, `chlorine`, `steam`, `spent_steam`, `pressurized_steam`, `supercritical_steam`, `vent_gas`, `helium_3`) usable in Create `Smart Fluid Pipe` filters and Spouts.
    - [Connected PACER textures](docs/diagnostics/pacer-v2/foundry-lineup.png) distinguish raw steel from assembled teal and brass. Clear windows let you see inside the chamber. Copper braces tie the Mega Turbine ring together.
-   - **18 Ponder lessons** (including 8 PACER lessons with standalone mini-scenes for `Cavity Dissolver`, `Drop Breech`, and `Pressure Relief Valve`), native Create **Hold `[Shift]` for Summary** + `KineticStats` hover tooltips across all 27 blocks & 7 key items, **19 advancements**, JEI categories (chance badges, heat bars, `Vat Cooling`, `Generator Fuels`, `PACER Thermal Loop`), and Display Link sources.
+   - **21 Ponder lessons** (including 11 PACER lessons with standalone scenes for `Cavity Dissolver`, `Drop Breech`, `Pressure Relief Valve`, `Flash Exchanger`, `Thermal Accumulator`, and `PACER Byproducts`), native Create **Hold `[Shift]` for Summary** + `KineticStats` hover tooltips, **19 advancements**, JEI categories (chance badges, heat bars, `Vat Cooling`, `Generator Fuels`, `PACER Thermal Loop`), and Display Link sources.
 
 ---
 
@@ -61,7 +61,7 @@ Turn Create's shafts, pumps and belts into a working factory. Press sheets, auto
 
 1. Install **Minecraft `1.21.1`** and **NeoForge `21.1.172+`**.
 2. Install **Create `6.0.4–6.0.10+`**. For Create 6.0.10, use NeoForge 21.1.219 or later. Ponder and Flywheel are bundled with Create.
-3. Place `modernindustry-2.0.0.jar` in your `mods/` folder. Remove the previous Modern Industry JAR when updating.
+3. Place `modernindustry-2.1.0.jar` in your `mods/` folder. Remove the previous Modern Industry JAR when updating.
 4. Optional: install **JEI** for recipe viewer pages.
 
 ## Building from Source

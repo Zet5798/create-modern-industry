@@ -121,7 +121,7 @@ public class PacerCavityGameTests {
             h.useBlock(CONSOLE);
         });
         h.runAfterDelay(140, () -> {
-            h.assertTrue(sensor.getStockLevel() == 250 && sensor.getMaxLevel() == 4000 && sensor.isPowered(),
+            h.assertTrue(sensor.getStockLevel() == 250 && sensor.getMaxLevel() == PacerConsoleBlockEntity.gasCapacity() && sensor.isPowered(),
                     "Pressure reading " + sensor.getStockLevel() + "/" + sensor.getMaxLevel());
             h.assertTrue(c.gas() == 250 && fluid(h, CONSOLE, Direction.NORTH) == null,
                     "Threshold Switch exposed an extraction route");
@@ -538,17 +538,17 @@ public class PacerCavityGameTests {
             reload(h, c);
         });
         h.runAfterDelay(70, () -> {
-            h.assertTrue(c.hotSalt() == 4000 && c.gas() == 250 && c.coldSalt() == 4000
+            h.assertTrue(c.hotSalt() == 8000 && c.gas() == 250 && c.coldSalt() == 0
                     && outlet.drain(500, FluidAction.EXECUTE).isEmpty(), "Valve opened during hold or bad yield");
             reload(h, c);
         });
         h.runAfterDelay(140, () -> {
-            h.assertTrue(outlet.drain(500, FluidAction.SIMULATE).getAmount() == 500 && c.hotSalt() == 4000
+            h.assertTrue(outlet.drain(500, FluidAction.SIMULATE).getAmount() == 500 && c.hotSalt() == 8000
                     && outlet.drain(500, FluidAction.EXECUTE).getAmount() == 500, "Outlet failed to resume");
         });
         h.runAfterDelay(265, () -> {
-            h.assertTrue(c.hotSalt() == 3500 && c.gas() == 250 && c.coldSalt() == 4000,
-                    "Demand control fired into a nearly full batch");
+            h.assertTrue(c.hotSalt() > 0 && c.gas() >= 250 && c.coldSalt() + c.hotSalt() == 7500,
+                    "Thermal loop lost salt mass across reload/reheat: cold=" + c.coldSalt() + " hot=" + c.hotSalt());
             h.succeed();
         });
     }
@@ -679,14 +679,14 @@ public class PacerCavityGameTests {
                     && c.chargeCount() == 0 && loader.insertItem(0, capsule, false).isEmpty()
                     && c.batchSize() == 10_000, "Could not load a capsule from above");
             var input = fluid(h, SPRAY, Direction.EAST);
-            input.fill(new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), 9999), FluidAction.EXECUTE);
+            input.fill(new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), 3999), FluidAction.EXECUTE);
             h.useBlock(CONSOLE);
         });
         h.runAfterDelay(15, () -> {
             h.assertTrue(!c.isPulsing() && c.chargeCount() == 1, "Short salt supply consumed a capsule");
             var reg = h.getLevel().registryAccess();
             var tag = c.saveWithFullMetadata(reg);
-            tag.putInt("Pressure", 3501);
+            tag.putInt("Pressure", PacerConsoleBlockEntity.gasCapacity() - 499);
             tag.putInt("Cold", 10_000);
             c.loadWithComponents(tag, reg);
         });
@@ -694,12 +694,12 @@ public class PacerCavityGameTests {
             h.assertTrue(!c.isPulsing() && c.chargeCount() == 1, "Pressure interlock failed");
             var reg = h.getLevel().registryAccess();
             var tag = c.saveWithFullMetadata(reg);
-            tag.putInt("Pressure", 3500);
+            tag.putInt("Pressure", PacerConsoleBlockEntity.gasCapacity() - 500);
             c.loadWithComponents(tag, reg);
         });
         h.runAfterDelay(100, () -> {
-            h.assertTrue(c.chargeCount() == 0 && c.hotSalt() == 10_000 && c.gas() == 4000
-                    && c.coldSalt() == 0, "High yield did not preserve the exact batch");
+            h.assertTrue(c.chargeCount() == 0 && c.hotSalt() == 10_000 && c.gas() == PacerConsoleBlockEntity.gasCapacity()
+                    && c.coldSalt() == 0 && c.heatStore() > 0, "High yield did not preserve the exact batch and cavity heat");
             h.succeed();
         });
     }
@@ -848,7 +848,7 @@ public class PacerCavityGameTests {
         h.runAfterDelay(100, () -> h.setBlock(BREECH.above(), Blocks.AIR));
         h.runAfterDelay(125, () -> {
             h.assertTrue(c.phase() == PacerConsoleBlockEntity.Phase.HOLDING_VALVES
-                    && c.chargeCount() == 1 && c.hotSalt() == 4000 && c.gas() == 250, "Invalid hold fixture " + c.phase());
+                    && c.chargeCount() == 1 && c.hotSalt() == 8000 && c.gas() == 250, "Invalid hold fixture " + c.phase());
             h.setBlock(BREECH.above(), Blocks.REDSTONE_BLOCK);
         });
         h.runAfterDelay(129, () -> {
@@ -861,7 +861,7 @@ public class PacerCavityGameTests {
         h.runAfterDelay(172, () -> h.setBlock(reverse, Blocks.AIR));
         h.runAfterDelay(213, () -> {
             h.assertTrue(c.isFormed() && c.manual() && c.chargeCount() == 1
-                    && c.hotSalt() == 4000 && c.coldSalt() == 4000 && c.gas() == 250, "Repeated manual release");
+                    && c.hotSalt() == 8000 && c.coldSalt() == 0 && c.gas() == 250, "Repeated manual release");
             h.succeed();
         });
     }

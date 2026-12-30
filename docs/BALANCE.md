@@ -1,6 +1,6 @@
 # Balance: Recipes, Stress, Yields & Power (v0.2.0 Direction)
 
-Machine review from 2026-12-26 on Minecraft 1.21.1, NeoForge 21.1.172 and Create 6.0.4-73. PACER rates updated for 2.0.0. See the [original workshop review](INDUSTRY_REVIEW.md) and [release measurements](diagnostics/pacer-v2-release.txt).
+Machine review from 2026-12-26 on Minecraft 1.21.1, NeoForge 21.1.172 and Create 6.0.4-73. PACER rates updated for **2.1 Phase 1** (with 2.0.0 historical baseline preserved below). See the [original workshop review](INDUSTRY_REVIEW.md) and [release measurements](diagnostics/pacer-v2-release.txt).
 
 Timing reference: machines accumulate `|speed| / 16 × globalSpeedMultiplier × machineSpeedMultiplier` work units per tick (clamped 512). At **16 RPM**, `processing_time = 100` = `5 s`.
 
@@ -60,7 +60,90 @@ Spent Steam cannot power a turbine. Pump it to a fan-cooled vat to recover water
 
 See [MODPACK_API.md](MODPACK_API.md) for the intended recipe format and the [review](INDUSTRY_REVIEW.md#recipe-and-automation-contracts) for current limits on vats and belt processing.
 
-## PACER
+## PACER 2.1 Phase 1 (Thermal Reservoir & Supercritical Steam)
+
+Ordinary `steam` recipes, Create boilers, and `Industrial Turbine` (`2,048 SU` nominal / `2,560 SU` low exhaust @ `1 mB / 4t`) are **untouched** in 2.1.
+
+### Energy Density & Factory Load Benchmark
+
+| Fluid | Mega Turbine Drain | Rated Output | Specific Energy | Ratio vs `steam` |
+|---|---:|---:|---:|---:|
+| Ordinary `steam` | `16 mB/t` (`320 mB/s`) | `131,072 SU` @ `64 RPM` | `8,192 SU·t/mB` | `1×` |
+| `supercritical_steam` | `8 mB / 5t` (`1.6 mB/t`, `32 mB/s`) | `262,144 SU` @ `64 RPM` | **`163,840 SU·t/mB`** | **`20×`** |
+
+- **Benchmark factory load (`10` Hydraulic Presses @ `256 RPM` + `2,560 SU` aux):**
+  - Presses: `10 × 12 SU/RPM × 256 RPM = 30,720 SU`
+  - Auxiliaries: `2,560 SU`
+  - Total: **`33,280 SU`**
+  - Over 1 Minecraft day (`24,000` ticks): `33,280 × 24,000 = 798,720,000 SU·t`
+  - Required `supercritical_steam`: `798,720,000 / 163,840 = ` **`4,875 mB/day`** (fits inside a single Create `Fluid Tank` block)
+
+### Single-Charge Yield (`7³` Natural Rock Salt, `d = 16`)
+
+- **Pulse heat formula:** `round(30,000 × sizeScale × backing.multiplier() × (highYield ? 2.5 : 1.0))` where `sizeScale = 1 + (volume - 125) / (2,197 - 125)` (`1.0` at `7³`, `2.0` at `15³`).
+- **Backing thermal multipliers:** `NONE = 1.0×`, `CONCRETE = 1.15×`, `ROCK_SALT = 1.35×`, `NATURAL = 1.35×`.
+- **Conserved salt loop (`loopMinSalt`):** `batch(backing, false)` (`4,000 mB` `NONE`, `4,600 mB` `CONCRETE`, `5,400 mB` `NATURAL`/`ROCK_SALT`).
+- **`7³` Natural Standard charge (`d = 16`):**
+  - `pulseHeat = round(30,000 × 1.0 × 1.35 × 1.0) = ` **`40,500` heat-eq** (`maxHeatStore = 4 × 101,250 = 405,000` heat-eq).
+  - Depth efficiency at `d = 16` (`min = 8`, `max = 96`, `cap = 1.65`): `1 + (8/88) × 0.65 ≈ 1.0591×` → depth bonus `round(400 × 0.0591) = 24` steam-eq per `100` salt-eq → **`424` steam-eq per `100` salt-eq**.
+  - Ideal zero-loss output: `40,500 × 4.24 = 171,720` steam-eq → **`8,586 mB` `supercritical_steam`** (`8,586 × 163,840 = 1,406,730,240 SU·t` = **`1.76 MC days`** at `4,875 mB/day`).
+  - With live `10%/day` ambient loss during burn-down, the GameTest (`800 mB/s` salt drain) measured **`8,564 mB` `supercritical_steam`** (`1,403,125,760 SU·t` vs `798,720,000 SU·t` required = **`1.76 MC days`**; `waterIn = 10,564 mB` including the `2,000 mB` exchanger standing buffer). That puts the fast-drain yield at **`8,564–8,586 mB`** (zero-loss ideal = `8,586 mB`); continuous default `200 mB/s` drain takes longer (`~4,050` ticks), losing slightly more heat (~`1.75 MC days` before bank storage).
+- **Heat Exchanger throughput (`200 mB/s` salt default, `cyclePeriod = 10` ticks = `2` cycles/s):**
+  - Baseline (`d = 8`, `eff = 1.0`): `400 mB` `steam` / `20 mB` `supercritical_steam` per `100 mB` salt (`800 mB/s` / `40 mB/s`).
+  - `d = 16` (`eff ≈ 1.059×`): `424 mB` `steam` / `21.2 mB` `supercritical_steam` per `100 mB` salt (`848 mB/s` / `42.4 mB/s`; `scCarry` emits `21, 21, 21, 21, 22 = 106 mB` over `5` cycles).
+  - `d = 96` (`eff = 1.65×`): `660 mB` `steam` / `33 mB` `supercritical_steam` per `100 mB` salt (`1,320 mB/s` / `66 mB/s`).
+  - Water consumption equals output volume (`1 mB` water → `1 mB` `supercritical_steam` in SC mode, or `1 mB` water → `1 mB` `steam` in legacy mode).
+
+### Ambient Cavern Heat Loss (`24,000` loaded ticks/day)
+
+| Backing | Factor | Default Loss / MC Day | Notes |
+|---|---:|---:|---|
+| `ROCK_SALT` (lined + ≥60% salt) | `0.8×` | `8% / day` | Best long-term bank retention |
+| `NATURAL` (unlined salt shell) | `1.0×` | `10% / day` | Matches `CONCRETE` |
+| `CONCRETE` (lined + ≥60% concrete) | `1.0×` | `10% / day` | Standard insulation |
+| `NONE` (unbacked liner) | `1.5×` | `15% / day` | Highest bleed |
+
+Decay **pauses completely when cavity or dome chunks are unloaded**. Fractional loss accumulates in `DecayRemainder`.
+
+### Gas Buffer & Mega Turbine (`5×5×1`)
+
+- **Primary & dome gas cap:** `16,000 mB` (`64` standard pulses @ `250 mB` or `32` high-yield @ `500 mB`). Relief valve opens at `90%` (`14,400 mB`) and bleeds down to `75%` (`12,000 mB`). Scrubber recovered tank stays `4,000 mB` (`10 mB/t` @ `32 RPM`, `8 SU/RPM`).
+- A single **Mega Steam Turbine** on ordinary or pressurized steam delivers `131,072 SU` @ `64 RPM` under low exhaust (`< 24,000 mB` of `32,000 mB` capacity). It drops to `80%` (`104,857.6 SU`) at `>= 75%` exhaust and halts when full.
+
+## PACER 2.1 Phase 2 (Flash Exchanger, Thermal Accumulator & Compound Mega)
+
+| System | Input / Threshold | Throughput / Capacity | Output / Yield |
+|---|---|---:|---|
+| `Flash Exchanger` (`1–6` blk, `3×2×1`) | `superheated` (`75%/35%/1%` heat) or `critical` (`1.5×`, no threshold) | `400 mB/s` salt and `32,000 mB` per tank per block | `SUPERCRITICAL_STEAM` (`÷20`), `PRESSURIZED_STEAM` (`÷4`), or `STEAM` (`÷1`) |
+| `Thermal Accumulator` (`1–45` blk, `3×3×5`) | `superheated` (`1×`) / `critical` (`1.5×`) on `UP` | `60,000` heat-eq & `32,000 mB` salt / blk, `2%/MC day` loss | `superheated_molten_salt` on demand at up to `200 mB/t` per block shared across `N`/`S`, `cold molten_salt` on `DOWN`, `ThresholdSwitch` `0–100%` |
+| `Mega Turbine` (Tier 2 SC, `1–3` rings) | `supercritical_steam` `8 mB / 5t` (`1.6 mB/t`) | `1` ring: `262,144 SU` · `2`: `393,216 SU` · `3`: **`524,288 SU`** @ `64 RPM` | Exhausts `pressurized_steam` |
+| `Mega Turbine` (Tier 2 HP, `1` ring) | `pressurized_steam` `4 mB/t` | `131,072 SU` @ `64 RPM` (scales w/ stages) | Exhausts ordinary `steam` |
+
+## PACER 2.1 Phase 3 (Byproducts, Helium-3 & Catalytic Fusion)
+
+### Charge Tier Comparison (`7³` Natural Rock Salt, `cavityHeatPerStandardCharge = 30,000`)
+
+| Charge Tier | Heat Multiplier | `7³` Natural Pulse Heat | Vent Gas | Direct `Helium-3` | Shockwave Radius / Intensity | Residue Sump Drops |
+|---|---:|---:|---:|---:|---|---|
+| `STANDARD` | `1.0×` | `40,500` | `250 mB` | `0 mB` | `48` / `1.0×` | `2× irradiated_salt`, `50%` `irradiated_ash` |
+| `HIGH_YIELD` | `2.5×` | `101,250` | `500 mB` | `25–50 mB` | `96` / `1.35×` | `2× irradiated_salt`, `1× irradiated_ash`, `25%` `fused_salt_crystal` (salt dome) |
+| `CATALYTIC` | `3.75×` (`1.5× HY`) | `151,875` | `250 mB` | `0 mB` | `112` / `1.6×` | `2× irradiated_salt`, `1× irradiated_ash`, `25%` `fused_salt_crystal` (salt dome) |
+
+### Phase 3 Processing Recipes (`pacer_enabled`-gated)
+
+| Recipe | Machine | Inputs | Outputs | Time (@ 16 RPM) |
+|---|---|---|---|---:|
+| `vent_gas_cracking` | Centrifuge | `500 mB vent_gas` + `250 mB water` | `75 mB helium_3` + `250 mB hydrogen` + `50% irradiated_ash` | `120` (`6 s`) |
+| `irradiated_salt_washing` | Centrifuge | `1 irradiated_salt` + `500 mB water` | `1 salt` + `20% fused_salt_crystal` + `250 mB heavy_water` | `100` (`5 s`) |
+| `heavy_water_electrolysis` | Electrolyzer | `1,000 mB heavy_water` | `1,000 mB hydrogen` + `500 mB oxygen` | `100` (`5 s`) |
+| `irradiated_ash_washing` | Electrorefining | `1 irradiated_ash` + `250 mB caustic_solution` | `2 iron_nugget` + `2 copper_nugget` + `50% gold_nugget` + `50% redstone` | `120` (`6 s`) |
+| `fused_crystal_sheet` | Hydraulic Press | `1 fused_salt_crystal` + `250 mB molten_salt` | `1 create:sturdy_sheet` + `50% quartz` | `100` (`5 s`) |
+| `helium_roast_iron` / `copper` | Hydraulic Press | `1` raw iron/copper + `150 mB helium_3` | `2` iron/copper ingots | `60` (`3 s`) |
+| `catalytic_fusion_capsule` | Sequenced Assembly | `1 HY capsule` + `1 fused_salt_crystal` + `250 mB helium_3` + `1 sturdy_sheet` + press | `1 catalytic_fusion_capsule` | `1` loop |
+
+Locked scope: `Precision Assembler`, ordinary `steam`, Create boilers, and `Industrial Turbine` remain unchanged; **no `gunpowder` refund** and **no `Seismic Flywheel`** in 2.1.
+
+## PACER (2.0.0 baseline)
 
 A 7³ lined chamber converts 4,000 mB per standard charge. For a lined chamber, covering at least three fifths of eligible faces with concrete gives 1.15× and Rock Salt gives 1.35×. A natural salt shell uses 1.25× instead, or 5,000 mB at minimum size. A capsule multiplies the batch by 2.5. The size multiplier interpolates from 1 to 2 using the interior bounding volume, from 125 to 2,197 blocks. Round the final product once.
 

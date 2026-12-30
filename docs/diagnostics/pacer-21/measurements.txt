@@ -1,0 +1,19 @@
+PACER 2.1 gameplay observations · 30 December 2026
+Isolated development GameTest world, default configuration, Java 21, Create 6.0.4-73, NeoForge 21.1.172.
+Temporary probe in addition to the 178 project tests. The probe records measurements only. No gameplay changes.
+
+ART-AUDIT count=1 capacity=192000 fillSimulation=192000
+ART-AUDIT count=2 capacity=192000 fillSimulation=192000
+ART-AUDIT count=3 capacity=192000 fillSimulation=192000
+ART-AUDIT count=4 capacity=192000 fillSimulation=192000
+ART-AUDIT count=5 capacity=192000 fillSimulation=192000
+ART-AUDIT count=6 capacity=192000 fillSimulation=192000
+ART-AUDIT mode=PRESSURIZED_STEAM after=SUPERCRITICAL_STEAM pool=2
+ART-AUDIT input=1000 heat=1000 cold=1000
+ART-AUDIT actualPool=1 output20ticks=400 expected=400
+ART-AUDIT actualPool=2 output20ticks=600 expected=800
+ART-AUDIT actualPool=3 output20ticks=1000 expected=1200
+ART-AUDIT actualPool=4 output20ticks=2000 expected=1600
+ART-AUDIT actualPool=5 output20ticks=2000 expected=2000
+ART-AUDIT actualPool=6 output20ticks=2000 expected=2400
+ART-AUDIT idleAfter20 heat=0 cold=0 hot=1000

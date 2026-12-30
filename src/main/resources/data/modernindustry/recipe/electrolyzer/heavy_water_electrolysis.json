@@ -1,0 +1,14 @@
+{
+  "type": "modernindustry:electrolyzer",
+  "fluid_ingredients": [
+    { "fluid": "modernindustry:heavy_water", "amount": 1000 }
+  ],
+  "fluid_results": [
+    { "id": "modernindustry:hydrogen", "amount": 1000 },
+    { "id": "modernindustry:oxygen", "amount": 500 }
+  ],
+  "processing_time": 100,
+  "neoforge:conditions": [
+    { "type": "modernindustry:pacer_enabled", "group": "standard" }
+  ]
+}

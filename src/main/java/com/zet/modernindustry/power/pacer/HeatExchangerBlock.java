@@ -6,6 +6,8 @@ import com.zet.modernindustry.registry.PacerBlockEntities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 public final class HeatExchangerBlock extends Block implements IBE<HeatExchangerBlockEntity>, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -41,6 +44,12 @@ public final class HeatExchangerBlock extends Block implements IBE<HeatExchanger
         super.onPlace(state, level, pos, old, moving);
         if (old.is(this) && state.getValue(FACING) != old.getValue(FACING))
             level.invalidateCapabilities(pos);
+    }
+
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            Player player, BlockHitResult hit) {
+        HeatExchangerBlockEntity be = getBlockEntity(level, pos);
+        return be == null ? InteractionResult.PASS : be.toggleOutputMode(player);
     }
 
     @Override protected boolean hasAnalogOutputSignal(BlockState state) { return true; }

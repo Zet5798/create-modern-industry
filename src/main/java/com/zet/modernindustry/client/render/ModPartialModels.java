@@ -57,6 +57,8 @@ public final class ModPartialModels {
             PartialModel.of(ModernIndustry.asResource("block/pacer_charge_standard"));
     public static final PartialModel PACER_CHARGE_HIGH_YIELD =
             PartialModel.of(ModernIndustry.asResource("block/pacer_charge_high_yield"));
+    public static final PartialModel PACER_CHARGE_CATALYTIC =
+            PartialModel.of(ModernIndustry.asResource("block/pacer_charge_catalytic"));
     public static final PartialModel SCRUBBER_FAN =
             PartialModel.of(ModernIndustry.asResource("block/scrubber_fan"));
     public static final PartialModel MEGA_MANIFOLD =

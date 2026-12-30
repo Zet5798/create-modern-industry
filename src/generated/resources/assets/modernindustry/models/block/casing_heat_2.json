@@ -1,0 +1,74 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "east": {
+          "cullface": "east",
+          "neoforge_data": {
+            "block_light": 11
+          },
+          "texture": "#strip",
+          "uv": [
+            0.0,
+            6.0,
+            16.0,
+            9.0
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "neoforge_data": {
+            "block_light": 11
+          },
+          "texture": "#strip",
+          "uv": [
+            0.0,
+            6.0,
+            16.0,
+            9.0
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "neoforge_data": {
+            "block_light": 11
+          },
+          "texture": "#strip",
+          "uv": [
+            0.0,
+            6.0,
+            16.0,
+            9.0
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "neoforge_data": {
+            "block_light": 11
+          },
+          "texture": "#strip",
+          "uv": [
+            0.0,
+            6.0,
+            16.0,
+            9.0
+          ]
+        }
+      },
+      "from": [
+        -0.02,
+        14.5,
+        -0.02
+      ],
+      "to": [
+        16.02,
+        16,
+        16.02
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "#strip",
+    "strip": "modernindustry:block/casing_heat"
+  }
+}

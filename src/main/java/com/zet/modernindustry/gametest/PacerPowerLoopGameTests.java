@@ -82,8 +82,14 @@ public class PacerPowerLoopGameTests {
     private static HeatExchangerBlockEntity exchanger(GameTestHelper h, int hot) {
         h.setBlock(HX, PacerBlocks.HEAT_EXCHANGER.get().defaultBlockState()
                 .setValue(HeatExchangerBlock.FACING, Direction.NORTH));
+        // Switch fixture explicitly to legacy STEAM mode (400 mB water -> 400 mB ordinary steam per 100 salt).
+        HeatExchangerBlockEntity be = h.getBlockEntity(HX);
+        var reg = h.getLevel().registryAccess();
+        var nbt = be.saveWithFullMetadata(reg);
+        nbt.putString("OutputMode", "STEAM");
+        be.loadWithComponents(nbt, reg);
         var salt = new FluidStack((Fluid) ModFluids.SUPERHEATED_MOLTEN_SALT.getSource(), hot);
-        var water = new FluidStack(Fluids.WATER, hot * 2);
+        var water = new FluidStack(Fluids.WATER, hot * 4);
         var hotPort = port(h, HX, Direction.SOUTH);
         var waterPort = port(h, HX, Direction.EAST);
         h.assertTrue(waterPort.fill(salt, FluidAction.EXECUTE) == 0 && hotPort.fill(water, FluidAction.EXECUTE) == 0
@@ -91,7 +97,7 @@ public class PacerPowerLoopGameTests {
                         && port(h, HX, Direction.DOWN).fill(water, FluidAction.EXECUTE) == 0,
                 "Exchanger crossed the water or salt circuit");
         h.assertTrue(hotPort.fill(salt, FluidAction.EXECUTE) == hot
-                        && waterPort.fill(water, FluidAction.EXECUTE) == hot * 2
+                        && waterPort.fill(water, FluidAction.EXECUTE) == hot * 4
                         && hotPort.drain(hot, FluidAction.EXECUTE).isEmpty()
                         && port(h, HX, Direction.WEST).drain(hot, FluidAction.EXECUTE).isEmpty(),
                 "Inputs must be fill-only");
@@ -101,23 +107,23 @@ public class PacerPowerLoopGameTests {
     @GameTest(template = "empty", timeoutTicks = 130)
     public static void reserveBothExchangerOutputs(GameTestHelper h) {
         var hx = exchanger(h, 300);
-        seedTank(h, HX, "Cold", ModFluids.MOLTEN_SALT.getSource(), 7901);
+        seedTank(h, HX, "Cold", ModFluids.MOLTEN_SALT.getSource(), 15901);
         h.runAfterDelay(25, () -> {
-            h.assertTrue(hx.getHotAmount() == 300 && hx.getWaterAmount() == 600
-                            && hx.getColdAmount() == 7901 && hx.getSteamAmount() == 0,
+            h.assertTrue(hx.getHotAmount() == 300 && hx.getWaterAmount() == 1200
+                            && hx.getColdAmount() == 15901 && hx.getSteamAmount() == 0,
                     "Partial room on the salt return consumed a charge");
             port(h, HX, Direction.DOWN).drain(1, FluidAction.EXECUTE);
-            seedTank(h, HX, "Steam", ModFluids.STEAM.getSource(), 7801);
+            seedTank(h, HX, "Steam", ModFluids.STEAM.getSource(), 15601);
         });
         h.runAfterDelay(50, () -> {
-            h.assertTrue(hx.getHotAmount() == 300 && hx.getWaterAmount() == 600
-                            && hx.getColdAmount() == 7900 && hx.getSteamAmount() == 7801,
+            h.assertTrue(hx.getHotAmount() == 300 && hx.getWaterAmount() == 1200
+                            && hx.getColdAmount() == 15900 && hx.getSteamAmount() == 15601,
                     "Partial room on the steam outlet consumed salt or water");
             port(h, HX, Direction.NORTH).drain(1, FluidAction.EXECUTE);
         });
         h.runAfterDelay(95, () -> {
-            h.assertTrue(hx.getHotAmount() == 200 && hx.getWaterAmount() == 400
-                            && hx.getColdAmount() == 8000 && hx.getSteamAmount() == 8000,
+            h.assertTrue(hx.getHotAmount() == 200 && hx.getWaterAmount() == 800
+                            && hx.getColdAmount() == 16000 && hx.getSteamAmount() == 16000,
                     "Both full outputs must contain precisely one new charge");
             h.succeed();
         });
@@ -129,9 +135,12 @@ public class PacerPowerLoopGameTests {
         GasScrubberBlockEntity scrubber = h.getBlockEntity(HX);
         seedTank(h, HX, "Recovered", ModFluids.VENT_GAS.getSource(), 250);
         var outlet = port(h, HX, Direction.UP);
-        h.assertTrue(h.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, h.absolutePos(HX), Direction.DOWN) == null
-                        && outlet.fill(new FluidStack((Fluid) ModFluids.VENT_GAS.getSource(), 10), FluidAction.EXECUTE) == 0,
-                "Recovered gas must have a single drain-only outlet");
+        var heliumOutlet = port(h, HX, Direction.DOWN);
+        var ventStack = new FluidStack((Fluid) ModFluids.VENT_GAS.getSource(), 10);
+        h.assertTrue(heliumOutlet.fill(ventStack, FluidAction.EXECUTE) == 0
+                        && heliumOutlet.drain(ventStack, FluidAction.SIMULATE).isEmpty()
+                        && outlet.fill(ventStack, FluidAction.EXECUTE) == 0,
+                "Recovered Vent Gas must stay isolated to UP and Helium-3 to DOWN");
         h.assertTrue(BlockStressValues.getImpact(PacerBlocks.GAS_SCRUBBER.get()) == ModConfig.pacerGasScrubberStressImpact(),
                 "Scrubber stress not registered");
         h.runAfterDelay(15, () -> {
@@ -189,7 +198,7 @@ public class PacerPowerLoopGameTests {
             mega.loadWithComponents(mega.saveWithFullMetadata(reg), reg);
             // Blocking the open 3×3 rotor ring halts the turbine cleanly.
             h.setBlock(HEAD.east(), Blocks.STONE);
-            port(h, HEAD.below(2), Direction.DOWN).drain(16000, FluidAction.EXECUTE);
+            port(h, HEAD.below(2), Direction.DOWN).drain(32000, FluidAction.EXECUTE);
         });
         h.runAfterDelay(50, () -> {
             h.assertTrue(!mega.isAssembled() && mega.getSteamAmount() == 496 && mega.getAllocatedSu() == 0,
@@ -218,20 +227,20 @@ public class PacerPowerLoopGameTests {
         h.onEachTick(() -> {
             long tick = h.getTick();
             if (tick >= 10 && tick < 70) {
-                int flow = tick < 30 ? 4 : tick < 50 ? 8 : 2;
+                int flow = tick < 30 ? 8 : tick < 50 ? 16 : 4;
                 var inlet = port(h, HEAD.above(2), Direction.UP);
                 h.assertTrue(inlet.fill(ReactionVatBlockEntity.steamStack(flow), FluidAction.EXECUTE) == flow,
                         "Live steam supply was rejected");
             }
             if (tick == 25 || tick == 45 || tick == 65) {
-                int expected = tick == 25 ? 32768 : tick == 45 ? 65536 : 16384;
+                int expected = tick == 25 ? 65536 : tick == 45 ? 131072 : 32768;
                 MegaTurbineShaftBlockEntity hub = h.getBlockEntity(HEAD.north());
                 h.assertTrue(mega.hasNetwork() && mega.getOrCreateNetwork().getActualCapacityOf(mega) == expected
                                 && mega.getSpeed() == 64 && Math.abs(hub.getSpeed()) == 64,
                         "At tick " + tick + " expected " + expected + " SU and 64 RPM through Mega Turbine Shaft");
             }
             if (tick == 90) {
-                h.assertTrue(mega.getExhaustAmount() == 280 && mega.getSteamAmount() == 0
+                h.assertTrue(mega.getExhaustAmount() == 560 && mega.getSteamAmount() == 0
                                 && mega.getAllocatedSu() == 0 && mega.getGeneratedSpeed() == 0,
                         "Supply ended without a lossless shutdown");
                 h.succeed();
@@ -268,7 +277,7 @@ public class PacerPowerLoopGameTests {
         motor.getBehaviour(ScrollValueBehaviour.TYPE).setValue(64);
     }
 
-    @GameTest(template = "pacer_hall", timeoutTicks = 500)
+    @GameTest(template = "pacer_hall", timeoutTicks = 700)
     public static void exchangerBankAndMegaReturnEveryDrop(GameTestHelper h) {
         var hx = exchanger(h, 500);
         var mega = hall(h);
@@ -283,32 +292,32 @@ public class PacerPowerLoopGameTests {
             bank[i] = h.getBlockEntity(pos);
         }
         h.runAfterDelay(115, () -> {
-            h.assertTrue(hx.getColdAmount() == 500 && hx.getSteamAmount() == 1000 && hx.getHotAmount() == 0
+            h.assertTrue(hx.getColdAmount() == 500 && hx.getSteamAmount() == 2000 && hx.getHotAmount() == 0
                     && hx.getWaterAmount() == 0, "Expected five complete salt and water batches");
             var steam = port(h, HX, Direction.UP);
             for (var turbine : bank)
-                route(h, steam, turbine.getFluidHandler(Direction.WEST), 50);
-            route(h, steam, port(h, HEAD.above(2), Direction.UP), 800);
+                route(h, steam, turbine.getFluidHandler(Direction.WEST), 100);
+            route(h, steam, port(h, HEAD.above(2), Direction.UP), 1600);
         });
         h.runAfterDelay(155, () -> {
             KineticBlockEntity shaft = h.getBlockEntity(HEAD.north(2));
-            h.assertTrue(mega.hasNetwork() && mega.getOrCreateNetwork().getActualCapacityOf(mega) == 65536
+            h.assertTrue(mega.hasNetwork() && mega.getOrCreateNetwork().getActualCapacityOf(mega) == 131072
                             && Math.abs(shaft.getSpeed()) == 64 && mega.getOrCreateNetwork().calculateStress() > 0,
-                    "Mega turbine failed to drive the loaded 64 RPM network at 65,536 SU");
+                    "Mega turbine failed to drive the loaded 64 RPM network at 131,072 SU");
             for (var turbine : bank)
                 h.assertTrue(turbine.getAllocatedSu() > 0 && turbine.getGeneratedSpeed() == 32,
                         "A 32 RPM turbine in the bank was starved");
         });
-        h.runAfterDelay(330, () -> {
+        h.runAfterDelay(530, () -> {
             for (var turbine : bank)
-                route(h, turbine.getFluidHandler(Direction.UP), vat.getFluidHandler(), 50);
-            route(h, port(h, HEAD.below(2), Direction.DOWN), vat.getFluidHandler(), 800);
-            h.assertTrue(mega.getAllocatedSu() == 0 && mega.getSteamAmount() == 0 && vat.getInputAmount() == 1000,
+                route(h, turbine.getFluidHandler(Direction.UP), vat.getFluidHandler(), 100);
+            route(h, port(h, HEAD.below(2), Direction.DOWN), vat.getFluidHandler(), 1600);
+            h.assertTrue(mega.getAllocatedSu() == 0 && mega.getSteamAmount() == 0 && vat.getInputAmount() == 2000,
                     "Steam was lost between the turbines and the condenser");
         });
-        h.runAfterDelay(465, () -> {
-            route(h, vat.getFluidHandler(), port(h, HX, Direction.WEST), 1000);
-            h.assertTrue(hx.getWaterAmount() == 1000 && hx.getColdAmount() == 500 && vat.getOutputAmount() == 0,
+        h.runAfterDelay(665, () -> {
+            route(h, vat.getFluidHandler(), port(h, HX, Direction.WEST), 2000);
+            h.assertTrue(hx.getWaterAmount() == 2000 && hx.getColdAmount() == 500 && vat.getOutputAmount() == 0,
                     "Condenser failed to return the original water and cooled salt totals");
             h.succeed();
         });
@@ -339,11 +348,11 @@ public class PacerPowerLoopGameTests {
         KineticBlockEntity shaft = h.getBlockEntity(center.relative(front, 2));
         h.runAfterDelay(12, () -> {
             h.assertTrue(turbine.isAssembled(), "Failed to assemble " + front);
-            h.assertTrue(port(h, center.above(2), Direction.UP).fill(ReactionVatBlockEntity.steamStack(2000),
-                    FluidAction.EXECUTE) == 2000, "Inlet rejected steam");
+            h.assertTrue(port(h, center.above(2), Direction.UP).fill(ReactionVatBlockEntity.steamStack(4000),
+                    FluidAction.EXECUTE) == 4000, "Inlet rejected steam");
         });
         h.runAfterDelay(28, () -> {
-            h.assertTrue(turbine.getAllocatedSu() == 65536 && Math.abs(shaft.getSpeed()) == 64, "No power " + front);
+            h.assertTrue(turbine.getAllocatedSu() == 131072 && Math.abs(shaft.getSpeed()) == 64, "No power " + front);
             h.setBlock(center.relative(right).above(), Blocks.STONE);
         });
         h.runAfterDelay(48, () -> {
@@ -351,9 +360,9 @@ public class PacerPowerLoopGameTests {
             h.setBlock(center.relative(right).above(), Blocks.AIR);
         });
         h.runAfterDelay(72, () -> {
-            int drained = port(h, center.below(2), Direction.DOWN).drain(2000, FluidAction.EXECUTE).getAmount();
-            h.assertTrue(drained > 0 && drained + turbine.getSteamAmount() == 2000
-                    && turbine.getAllocatedSu() == 65536 && Math.abs(shaft.getSpeed()) == 64, "Bad restart " + front);
+            int drained = port(h, center.below(2), Direction.DOWN).drain(4000, FluidAction.EXECUTE).getAmount();
+            h.assertTrue(drained > 0 && drained + turbine.getSteamAmount() == 4000
+                    && turbine.getAllocatedSu() == 131072 && Math.abs(shaft.getSpeed()) == 64, "Bad restart " + front);
             h.succeed();
         });
     }

@@ -69,7 +69,8 @@ public class PacerPortBlock extends Block implements IBE<PacerPortBlockEntity>, 
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (state.is(PacerBlocks.DROP_BREECH.get()) && !newState.is(state.getBlock())
+        if ((state.is(PacerBlocks.DROP_BREECH.get()) || state.is(PacerBlocks.SUMP_DRAIN.get()))
+                && !newState.is(state.getBlock())
                 && level.getBlockEntity(pos) instanceof PacerPortBlockEntity port) {
             port.dropLocalContents();
         }

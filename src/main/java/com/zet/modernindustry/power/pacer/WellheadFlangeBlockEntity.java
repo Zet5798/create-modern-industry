@@ -64,10 +64,10 @@ public class WellheadFlangeBlockEntity extends SmartBlockEntity
         return side != null && side.getAxis().isHorizontal() ? this : null;
     }
 
-    @Override public int getTanks() { return 3; }
+    @Override public int getTanks() { return 4; }
     @Override public int getTankCapacity(int tank) {
         return switch (tank) {
-            case 0, 1 -> PacerConsoleBlockEntity.SALT_CAPACITY;
+            case 0, 1, 3 -> PacerConsoleBlockEntity.SALT_CAPACITY;
             case 2 -> GasScrubberBlockEntity.CAPACITY;
             default -> 0;
         };
@@ -89,6 +89,12 @@ public class WellheadFlangeBlockEntity extends SmartBlockEntity
             return gas == null ? FluidStack.EMPTY : gas.getFluidInTank(0).copy();
         }
         if (tank == 0) return new FluidStack((Fluid) ModFluids.MOLTEN_SALT.getSource(), c.coldSalt());
+        if (tank == 3)
+            // Filtered view of the same hotSalt pool at heatTier == 4 so Create Smart Fluid Pipes can
+            // extract critical_molten_salt without switching unfiltered drain(int) lines mid-run.
+            return c.outletOpen() && c.heatTier() >= 4
+                    ? new FluidStack((Fluid) ModFluids.CRITICAL_MOLTEN_SALT.getSource(), c.hotSalt())
+                    : FluidStack.EMPTY;
         return tank == 1 && c.outletOpen() ? new FluidStack((Fluid) ModFluids.SUPERHEATED_MOLTEN_SALT.getSource(), c.hotSalt())
                 : FluidStack.EMPTY;
     }
@@ -110,6 +116,13 @@ public class WellheadFlangeBlockEntity extends SmartBlockEntity
         if (!resource.isEmpty() && resource.getFluid() == ModFluids.VENT_GAS.getSource()) {
             var gas = recoveredGas(controller());
             return gas == null ? FluidStack.EMPTY : gas.drain(resource, action);
+        }
+        if (!resource.isEmpty() && resource.getFluid() == ModFluids.CRITICAL_MOLTEN_SALT.getSource()) {
+            var c = controller();
+            if (c == null || !c.outletOpen() || c.heatTier() < 4) return FluidStack.EMPTY;
+            int drained = c.takeSalt(resource.getAmount(), action.execute());
+            return drained == 0 ? FluidStack.EMPTY
+                    : new FluidStack((Fluid) ModFluids.CRITICAL_MOLTEN_SALT.getSource(), drained);
         }
         if (resource.isEmpty() || resource.getFluid() != ModFluids.SUPERHEATED_MOLTEN_SALT.getSource())
             return FluidStack.EMPTY;

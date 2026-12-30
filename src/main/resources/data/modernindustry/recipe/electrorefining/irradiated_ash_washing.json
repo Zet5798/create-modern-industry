@@ -1,0 +1,19 @@
+{
+  "type": "modernindustry:electrorefining",
+  "ingredients": [
+    { "item": "modernindustry:irradiated_ash" }
+  ],
+  "fluid_ingredients": [
+    { "fluid": "modernindustry:caustic_solution", "amount": 250 }
+  ],
+  "results": [
+    { "id": "minecraft:iron_nugget", "count": 2 },
+    { "id": "create:copper_nugget", "count": 2 },
+    { "id": "minecraft:gold_nugget", "count": 1, "chance": 0.5 },
+    { "id": "minecraft:redstone", "count": 1, "chance": 0.5 }
+  ],
+  "processing_time": 120,
+  "neoforge:conditions": [
+    { "type": "modernindustry:pacer_enabled", "group": "standard" }
+  ]
+}

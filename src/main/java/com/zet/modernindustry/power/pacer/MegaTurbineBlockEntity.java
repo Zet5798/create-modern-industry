@@ -22,8 +22,12 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /** One center bearing owns all fluid, rotation and stress for a 5×5×1 hollow turbine ring. */
 public final class MegaTurbineBlockEntity extends GeneratingKineticBlockEntity {
-    public static final int CAPACITY = 16000;
+    public static final int CAPACITY = 32000;
     public static final int RPM = 64;
+    private static final int SUPERCRITICAL_BURST_TICKS = 5;
+    private static final int SUPERCRITICAL_BURST_MB = 8;
+    private static final int PRESSURIZED_DRAIN_PER_TICK = 4;
+    private static final int MAX_STAGES = 3;
     private static final int CASING_COUNT = 16;
     private static final int INTERIOR_COUNT = 8;
     private final BlockPos[] casing = new BlockPos[CASING_COUNT];
@@ -31,14 +35,31 @@ public final class MegaTurbineBlockEntity extends GeneratingKineticBlockEntity {
     private final BlockPos inlet;
     private final BlockPos outlet;
     private final PowerPort steam = new PowerPort(CAPACITY, true,
-            IndustrialTurbineBlockEntity::isSteamFuel, this::hasInlet, this::changed);
+            MegaTurbineBlockEntity::isMegaFuel, this::hasInlet, this::changed);
     private final PowerPort exhaust = new PowerPort(CAPACITY, false,
-            stack -> stack.getFluid() == ModFluids.SPENT_STEAM.getSource(), this::hasOutlet, this::changed);
+            MegaTurbineBlockEntity::isExhaustFluid, this::hasOutlet, this::changed);
     private Direction layoutFacing;
     private boolean assembled;
     private boolean closedLoop;
+    private int stages = 1;
     private float allocatedSu;
+    private int scTicks;
+    private int scReserved;
     private boolean dirty;
+
+    public static boolean isMegaFuel(net.neoforged.neoforge.fluids.FluidStack stack) {
+        return !stack.isEmpty() && (stack.getFluid() == ModFluids.SUPERCRITICAL_STEAM.getSource()
+                || stack.getFluid() == ModFluids.PRESSURIZED_STEAM.getSource()
+                || IndustrialTurbineBlockEntity.isSteamFuel(stack));
+    }
+
+    public static boolean isExhaustFluid(net.neoforged.neoforge.fluids.FluidStack stack) {
+        if (stack.isEmpty()) return false;
+        var f = stack.getFluid();
+        return f == ModFluids.SPENT_STEAM.getSource()
+                || f == ModFluids.STEAM.getSource()
+                || f == ModFluids.PRESSURIZED_STEAM.getSource();
+    }
 
     public MegaTurbineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -65,9 +86,14 @@ public final class MegaTurbineBlockEntity extends GeneratingKineticBlockEntity {
     public int getExhaustAmount() { return exhaust.amount(); }
     public boolean isAssembled() { return assembled; }
     public boolean hasClosedLoopBonus() { return closedLoop; }
+    public int getStages() { return stages; }
     public float getAllocatedSu() { return allocatedSu; }
     public int comparator() {
-        return Math.clamp((int) Math.ceil(15 * allocatedSu / ModConfig.megaTurbineMaxSu()), 0, 15);
+        boolean supercritical = scTicks > 0 || steam.fluid() == ModFluids.SUPERCRITICAL_STEAM.getSource();
+        double baseMax = supercritical ? ModConfig.megaTurbineTier2Su() : ModConfig.megaTurbineMaxSu();
+        double stageMult = 1.0 + (stages - 1) * ModConfig.megaTurbineStageBonus();
+        double denom = Math.max(1.0, ModConfig.clampGeneratorSu(baseMax * stageMult, 524288.0));
+        return Math.clamp((int) Math.ceil(15 * allocatedSu / denom), 0, 15);
     }
     @Override public float getGeneratedSpeed() { return allocatedSu > 0 ? RPM : 0; }
     @Override public float calculateAddedStressCapacity() {
@@ -112,35 +138,103 @@ public final class MegaTurbineBlockEntity extends GeneratingKineticBlockEntity {
         return true;
     }
 
+    private int countStages() {
+        Direction front = getBlockState().getValue(MegaTurbineBlock.FACING);
+        Direction rear = front.getOpposite();
+        Direction right = front.getClockWise();
+        int count = 1;
+        for (int s = 1; s < MAX_STAGES; s++) {
+            BlockPos hub = worldPosition.relative(rear, s);
+            if (!level.isLoaded(hub) || !level.getBlockState(hub).is(PacerBlocks.MEGA_TURBINE_SHAFT.get())
+                    || level.getBlockState(hub).getValue(MegaTurbineShaftBlock.AXIS) != front.getAxis())
+                break;
+            boolean ok = true;
+            for (int side = -2; side <= 2 && ok; side++) {
+                for (int height = -2; height <= 2; height++) {
+                    if (side == 0 && height == 0) continue;
+                    BlockPos target = hub.relative(right, side).above(height);
+                    if (Math.abs(side) == 2 || Math.abs(height) == 2) {
+                        if (!hasFitting(target)) { ok = false; break; }
+                    } else if (!level.isLoaded(target) || !level.getBlockState(target).isAir()) {
+                        ok = false; break;
+                    }
+                }
+            }
+            if (!ok) break;
+            count++;
+        }
+        return count;
+    }
+
+    private net.minecraft.world.level.material.Fluid exhaustFluidFor(boolean supercritical, boolean pressurized) {
+        if (supercritical) return ModFluids.PRESSURIZED_STEAM.getSource();
+        if (pressurized) return ModFluids.STEAM.getSource();
+        return ModFluids.SPENT_STEAM.getSource();
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (!(level instanceof ServerLevel server))
             return;
 
-        int requested = ModConfig.megaTurbineSteamDrainPerTick();
-        int reserved = Math.min(requested, Math.min(steam.amount(), exhaust.space()));
+        boolean supercritical = scTicks > 0 || steam.fluid() == ModFluids.SUPERCRITICAL_STEAM.getSource();
+        boolean pressurized = !supercritical && steam.fluid() == ModFluids.PRESSURIZED_STEAM.getSource();
+        var outFluid = exhaustFluidFor(supercritical, pressurized);
+        int requested = supercritical ? SUPERCRITICAL_BURST_MB
+                : pressurized ? PRESSURIZED_DRAIN_PER_TICK : ModConfig.megaTurbineSteamDrainPerTick();
         boolean wasAssembled = assembled;
+        int prevStages = stages;
+        boolean exhaustMatch = exhaust.amount() == 0 || exhaust.fluid() == outFluid;
+        int exhaustRoom = exhaustMatch ? exhaust.space() : 0;
+        int probe = scTicks > 0 ? scReserved : Math.min(requested, Math.min(steam.amount(), exhaustRoom));
         // An unfed, stopped machine needs only a slow poll for the inspection display.
-        if (reserved > 0 || allocatedSu > 0 || layoutFacing == null || server.getGameTime() % 10 == 0)
+        if (probe > 0 || allocatedSu > 0 || layoutFacing == null || server.getGameTime() % 10 == 0) {
             assembled = complete();
-        if (!assembled)
-            reserved = 0;
-
-        if (reserved > 0) {
-            steam.consume(reserved);
-            exhaust.credit(ModFluids.SPENT_STEAM.getSource(), reserved);
-            level.blockEntityChanged(worldPosition);
-            dirty = true;
+            stages = assembled ? countStages() : 1;
+        }
+        int reserved = 0;
+        if (!assembled) {
+            scTicks = 0;
+            scReserved = 0;
+        } else if (supercritical) {
+            if (scTicks > 0) {
+                scTicks--;
+                reserved = scReserved;
+                level.blockEntityChanged(worldPosition);
+            } else {
+                reserved = Math.min(SUPERCRITICAL_BURST_MB, Math.min(steam.amount(), exhaustRoom));
+                if (reserved > 0) {
+                    steam.consume(reserved);
+                    exhaust.credit(outFluid, reserved);
+                    scReserved = reserved;
+                    scTicks = SUPERCRITICAL_BURST_TICKS - 1;
+                    level.blockEntityChanged(worldPosition);
+                    dirty = true;
+                } else {
+                    scReserved = 0;
+                }
+            }
+        } else {
+            scTicks = 0;
+            scReserved = 0;
+            reserved = Math.min(requested, Math.min(steam.amount(), exhaustRoom));
+            if (reserved > 0) {
+                steam.consume(reserved);
+                exhaust.credit(outFluid, reserved);
+                level.blockEntityChanged(worldPosition);
+                dirty = true;
+            }
         }
 
-        // At design flow, 80% nominal × 1.25 under low backpressure reaches
-        // exactly the configured maximum. Partial flow reduces SU at fixed RPM.
+        // Compound expansion + optional rear turbine stages (+50% SU/stage by default).
         boolean bonus = reserved > 0 && exhaust.amount() < CAPACITY * 3 / 4;
-        double max = ModConfig.megaTurbineMaxSu();
+        double baseMax = supercritical ? ModConfig.megaTurbineTier2Su() : ModConfig.megaTurbineMaxSu();
+        double stageMult = 1.0 + (stages - 1) * ModConfig.megaTurbineStageBonus();
+        double max = ModConfig.clampGeneratorSu(baseMax * stageMult, 524288.0);
         float next = (float) (max * reserved / requested * (bonus ? 1.0 : 0.8));
         float previous = allocatedSu;
-        boolean statusChanged = wasAssembled != assembled || closedLoop != bonus;
+        boolean statusChanged = wasAssembled != assembled || closedLoop != bonus || prevStages != stages;
         closedLoop = bonus;
         allocatedSu = next;
         if ((previous > 0) != (next > 0))
@@ -149,7 +243,7 @@ public final class MegaTurbineBlockEntity extends GeneratingKineticBlockEntity {
             notifyStressCapacityChange(calculateAddedStressCapacity());
         if (previous != next || statusChanged) {
             changed();
-            if (next == (float) max && previous < next)
+            if (next >= (float) max && previous < next)
                 PacerMilestones.award(server, worldPosition, "mega_turbine");
         }
         if (dirty && (previous != next || statusChanged || level.getGameTime() % 5 == 0)) {
@@ -180,6 +274,9 @@ public final class MegaTurbineBlockEntity extends GeneratingKineticBlockEntity {
         tag.putFloat("AllocatedSu", allocatedSu);
         tag.putBoolean("Assembled", assembled);
         tag.putBoolean("ClosedLoop", closedLoop);
+        tag.putInt("Stages", stages);
+        tag.putInt("ScTicks", scTicks);
+        tag.putInt("ScReserved", scReserved);
     }
 
     @Override
@@ -187,9 +284,12 @@ public final class MegaTurbineBlockEntity extends GeneratingKineticBlockEntity {
         super.read(tag, registry, clientPacket);
         steam.read(tag, "Steam", registry);
         exhaust.read(tag, "Exhaust", registry);
-        allocatedSu = (float) ModConfig.clampGeneratorSu(tag.getFloat("AllocatedSu"), 262144);
+        allocatedSu = (float) ModConfig.clampGeneratorSu(tag.getFloat("AllocatedSu"), 524288);
         assembled = tag.getBoolean("Assembled");
         closedLoop = tag.getBoolean("ClosedLoop");
+        stages = Math.clamp(tag.getInt("Stages"), 1, MAX_STAGES);
+        scTicks = Math.clamp(tag.getInt("ScTicks"), 0, SUPERCRITICAL_BURST_TICKS - 1);
+        scReserved = Math.clamp(tag.getInt("ScReserved"), 0, SUPERCRITICAL_BURST_MB);
         layoutFacing = null;
     }
 }

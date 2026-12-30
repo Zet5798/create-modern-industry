@@ -222,11 +222,12 @@ public class PacerV2GameTests {
                 .setValue(BlockStateProperties.FACING, Direction.NORTH));
         var reg = h.getLevel().registryAccess();
         var tag = c.saveWithFullMetadata(reg);
-        tag.putInt("Pressure", 3600);
+        tag.putInt("Pressure", PacerConsoleBlockEntity.gasCapacity() * 9 / 10);
         c.loadWithComponents(tag, reg);
         h.runAfterDelay(8, () -> {
             PressureReliefValveBlockEntity be = h.getBlockEntity(vent);
-            h.assertTrue(c.isFormed() && be.isVenting() && c.domePressure() == 600 && c.gas() == 3000,
+            int cap = PacerConsoleBlockEntity.gasCapacity();
+            h.assertTrue(c.isFormed() && be.isVenting() && c.domePressure() == cap * 3 / 20 && c.gas() == cap * 3 / 4,
                     "Relief failed to transfer pressure " + c.status());
             DisplayLinkBlockEntity link = h.getBlockEntity(vent.north());
             var rows = ModDisplaySources.PACER.get().provideText(new DisplayLinkContext(h.getLevel(), link),
@@ -405,10 +406,11 @@ public class PacerV2GameTests {
         });
         h.runAfterDelay(160, () -> {
             var hot = inlet.drain(100, EXECUTE);
-            h.assertTrue(c.hotSalt() == 3900 && c.coldSalt() == 124000 && hot.getAmount() == 100, "Riser batch");
+            h.assertTrue(c.hotSalt() == 29900 && c.coldSalt() == 98000 && c.heatStore() == 0 && hot.getAmount() == 100,
+                    "Riser batch: hot=" + c.hotSalt() + " cold=" + c.coldSalt() + " heat=" + c.heatStore());
             Direction back = h.getBlockState(bank).getValue(HeatExchangerBlock.FACING).getOpposite();
             exchanger.getFluidHandler(back).fill(hot, EXECUTE);
-            exchanger.getFluidHandler(back.getClockWise()).fill(new FluidStack(Fluids.WATER, 329), EXECUTE);
+            exchanger.getFluidHandler(back.getClockWise()).fill(new FluidStack(Fluids.WATER, 32), EXECUTE);
         });
         h.runAfterDelay(185, () -> {
             h.assertTrue(exchanger.getHotAmount() == 100 && exchanger.getSteamAmount() == 0, "Borrowed water");
@@ -416,7 +418,7 @@ public class PacerV2GameTests {
             exchanger.getFluidHandler(front.getCounterClockWise()).fill(new FluidStack(Fluids.WATER, 1), EXECUTE);
         });
         h.runAfterDelay(210, () -> {
-            h.assertTrue(exchanger.getColdAmount() == 100 && exchanger.getSteamAmount() == 330
+            h.assertTrue(exchanger.getColdAmount() == 100 && exchanger.getSteamAmount() == 33
                     && exchanger.getWaterAmount() == 0 && exchanger.getHotAmount() == 0, "Depth energy imbalance");
             h.succeed();
         });
@@ -455,8 +457,8 @@ public class PacerV2GameTests {
         h.setBlock(vent.west(2), PacerBlocks.MEGA_TURBINE_CASING.get());
         var reg = h.getLevel().registryAccess();
         var tag = c.saveWithFullMetadata(reg);
-        tag.putInt("Pressure", 4000);
-        tag.putInt("DomePressure", 3800);
+        tag.putInt("Pressure", PacerConsoleBlockEntity.gasCapacity());
+        tag.putInt("DomePressure", PacerConsoleBlockEntity.gasCapacity() - 200);
         c.loadWithComponents(tag, reg);
         h.runAfterDelay(45, () -> {
             h.assertTrue(!c.isFormed() && c.domePressure() == 0, "Dome still sealed after burst " + c.status());

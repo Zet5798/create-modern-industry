@@ -1,0 +1,18 @@
+{
+  "type": "modernindustry:centrifuge",
+  "fluid_ingredients": [
+    { "fluid": "modernindustry:vent_gas", "amount": 500 },
+    { "fluid": "minecraft:water", "amount": 250 }
+  ],
+  "results": [
+    { "id": "modernindustry:irradiated_ash", "count": 1, "chance": 0.5 }
+  ],
+  "fluid_results": [
+    { "id": "modernindustry:helium_3", "amount": 75 },
+    { "id": "modernindustry:hydrogen", "amount": 250 }
+  ],
+  "processing_time": 120,
+  "neoforge:conditions": [
+    { "type": "modernindustry:pacer_enabled", "group": "capsule" }
+  ]
+}

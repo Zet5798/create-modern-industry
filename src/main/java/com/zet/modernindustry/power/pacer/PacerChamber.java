@@ -42,7 +42,7 @@ public final class PacerChamber {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.PACER_CONSOLE.get(),
                 (be, side) -> side == Direction.DOWN ? be.recovery() : null);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PacerBlockEntities.PACER_PORT.get(),
-                (be, side) -> be.breech() && side == Direction.UP ? be : null);
+                (be, side) -> be.itemSide(side) ? be : null);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.PACER_PORT.get(),
                 (be, side) -> be.fluidSide(side) ? be : null);
     }
@@ -69,13 +69,19 @@ public final class PacerChamber {
     }
 
     static void pulse(ServerLevel level, BlockPos pos) {
+        pulse(level, pos, 48, 1.0f);
+    }
+
+    static void pulse(ServerLevel level, BlockPos pos, int radius, float intensity) {
         float volume = ModConfig.SOUND_VOLUME.get().floatValue();
-        level.playSound(null, pos, SoundEvents.DRAGON_FIREBALL_EXPLODE, SoundSource.BLOCKS, 4 * volume, .58F);
+        level.playSound(null, pos, SoundEvents.DRAGON_FIREBALL_EXPLODE, SoundSource.BLOCKS,
+                4 * intensity * volume, Math.max(0.35F, 0.58F - (intensity - 1.0F) * 0.1F));
         level.playSound(null, pos, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 2 * volume, .5F);
         Vec3 center = Vec3.atCenterOf(pos);
-        level.sendParticles(ParticleTypes.WHITE_SMOKE, center.x, center.y, center.z, 35, .3, .3, .3, .18);
-        PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 48,
-                new PacerShockwavePayload(pos));
+        level.sendParticles(ParticleTypes.WHITE_SMOKE, center.x, center.y, center.z,
+                Math.round(35 * intensity), .3, .3, .3, .18);
+        PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, radius,
+                new PacerShockwavePayload(pos, intensity, radius));
     }
 
     // A pressure burst is deliberately limited to the vent and nearby dome glazing.

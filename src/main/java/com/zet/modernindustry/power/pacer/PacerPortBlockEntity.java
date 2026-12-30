@@ -6,7 +6,7 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.zet.modernindustry.registry.ModFluids;
-import com.zet.modernindustry.registry.ModItems;
+import com.zet.modernindustry.power.pacer.PacerConsoleBlockEntity.ChargeTier;
 import com.zet.modernindustry.registry.ModTags;
 import com.zet.modernindustry.registry.PacerBlocks;
 
@@ -15,6 +15,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +35,10 @@ import net.neoforged.neoforge.items.IItemHandler;
  */
 public class PacerPortBlockEntity extends SmartBlockEntity
         implements IFluidHandler, IItemHandler, IHaveGoggleInformation {
+    private static final int RESIDUE_SLOTS = 4;
+    private final ItemStack[] residue = new ItemStack[] {
+            ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY
+    };
     private BlockPos owner;
     private long sealedCycle;
     private ItemStack localCharges = ItemStack.EMPTY;
@@ -40,13 +46,13 @@ public class PacerPortBlockEntity extends SmartBlockEntity
     private int localRemaining;
     private int localDuration;
     private int localDistance;
-    private boolean localHigh;
+    private ChargeTier localTier = ChargeTier.STANDARD;
     private BlockPos impactPos;
     private boolean lastSignal;
     private boolean sampleSignal = true;
     private float preview = -1;
     private int previewDistance;
-    private boolean previewHigh;
+    private ChargeTier previewTier = ChargeTier.STANDARD;
     private Boolean previewClosed;
 
     public PacerPortBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -106,6 +112,38 @@ public class PacerPortBlockEntity extends SmartBlockEntity
     private boolean nozzle() { return getBlockState().is(PacerBlocks.SPRAY_NOZZLE.get()); }
     private boolean valve() { return getBlockState().is(PacerBlocks.BLAST_VALVE.get()); }
     boolean breech() { return getBlockState().is(PacerBlocks.DROP_BREECH.get()); }
+    boolean sump() { return getBlockState().is(PacerBlocks.SUMP_DRAIN.get()); }
+
+    boolean itemSide(Direction side) {
+        if (breech()) return side == Direction.UP;
+        if (sump()) return side != null && side != Direction.UP;
+        return false;
+    }
+
+    /** Atomically deposits detonation residue into the Residue Sump Drain; voids overflow safely. */
+    void depositResidue(ItemStack stack) {
+        if (!sump() || stack.isEmpty()) return;
+        ItemStack remaining = stack.copy();
+        for (int i = 0; i < RESIDUE_SLOTS && !remaining.isEmpty(); i++) {
+            if (!residue[i].isEmpty() && ItemStack.isSameItemSameComponents(residue[i], remaining)) {
+                int space = Math.min(64, residue[i].getMaxStackSize()) - residue[i].getCount();
+                if (space > 0) {
+                    int add = Math.min(space, remaining.getCount());
+                    residue[i].grow(add);
+                    remaining.shrink(add);
+                }
+            }
+        }
+        for (int i = 0; i < RESIDUE_SLOTS && !remaining.isEmpty(); i++) {
+            if (residue[i].isEmpty()) {
+                int add = Math.min(Math.min(64, remaining.getMaxStackSize()), remaining.getCount());
+                residue[i] = remaining.copyWithCount(add);
+                remaining.shrink(add);
+            }
+        }
+        setChanged();
+        notifyUpdate();
+    }
 
     boolean fluidSide(Direction side) {
         return nozzle() && side == getBlockState().getValue(PacerNozzleBlock.FACING).getOpposite()
@@ -152,17 +190,26 @@ public class PacerPortBlockEntity extends SmartBlockEntity
         return drained == 0 ? FluidStack.EMPTY : new FluidStack((Fluid) ModFluids.SUPERHEATED_MOLTEN_SALT.getSource(), drained);
     }
 
-    @Override public int getSlots() { return 1; }
+    @Override public int getSlots() { return sump() ? RESIDUE_SLOTS : 1; }
     // A cached handler can outlive the hatch. A linked controller across a chunk
     // boundary can also be temporarily unavailable. Neither case is standalone.
     private boolean magazineAvailable() {
         return !isRemoved() && breech() && level != null && (owner == null || level.isLoaded(owner));
     }
 
-    @Override public int getSlotLimit(int slot) { return 16; }
+    private boolean residueCanExtract() {
+        if (isRemoved() || !sump() || level == null) return false;
+        var c = controller();
+        return c == null || c.phase() != PacerConsoleBlockEntity.Phase.DETONATING;
+    }
+
+    @Override public int getSlotLimit(int slot) { return sump() ? 64 : 16; }
 
     @Override
     public ItemStack getStackInSlot(int slot) {
+        if (sump()) {
+            return !isRemoved() && slot >= 0 && slot < RESIDUE_SLOTS ? residue[slot].copy() : ItemStack.EMPTY;
+        }
         if (slot != 0 || !magazineAvailable()) return ItemStack.EMPTY;
         var c = controller();
         return c != null ? c.charges() : localCharges.copy();
@@ -170,11 +217,13 @@ public class PacerPortBlockEntity extends SmartBlockEntity
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
+        if (sump()) return false;
         return slot == 0 && magazineAvailable() && stack.is(ModTags.PACER_CHARGES);
     }
 
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (sump()) return stack;
         if (!isItemValid(slot, stack)) return stack;
         var c = controller();
         if (c != null) return c.insertCharge(stack, simulate);
@@ -191,6 +240,19 @@ public class PacerPortBlockEntity extends SmartBlockEntity
 
     @Override
     public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        if (sump()) {
+            if (slot < 0 || slot >= RESIDUE_SLOTS || amount <= 0 || !residueCanExtract()) return ItemStack.EMPTY;
+            ItemStack cur = residue[slot];
+            if (cur.isEmpty()) return ItemStack.EMPTY;
+            ItemStack result = cur.copyWithCount(Math.min(cur.getCount(), amount));
+            if (!simulate) {
+                cur.shrink(result.getCount());
+                if (cur.isEmpty()) residue[slot] = ItemStack.EMPTY;
+                setChanged();
+                notifyUpdate();
+            }
+            return result;
+        }
         if (slot != 0 || amount <= 0 || !magazineAvailable()) return ItemStack.EMPTY;
         var c = controller();
         if (c != null) return c.extractCharge(amount, simulate);
@@ -212,7 +274,7 @@ public class PacerPortBlockEntity extends SmartBlockEntity
         localDistance = Math.max(1, worldPosition.getY() - impact.getY());
         localDuration = Math.max(10, 6 + localDistance);
         localRemaining = localDuration;
-        localHigh = oneCharge.is(ModItems.HIGH_YIELD_FUSION_CAPSULE.get());
+        localTier = ChargeTier.of(oneCharge);
         localFalling = true;
         PacerChamber.clang(server, worldPosition);
         setChanged();
@@ -223,6 +285,14 @@ public class PacerPortBlockEntity extends SmartBlockEntity
         if (level != null && !level.isClientSide && breech() && !localCharges.isEmpty()) {
             Block.popResource(level, worldPosition, localCharges);
             localCharges = ItemStack.EMPTY;
+        }
+        if (level != null && !level.isClientSide && sump()) {
+            for (int i = 0; i < RESIDUE_SLOTS; i++) {
+                if (!residue[i].isEmpty()) {
+                    Block.popResource(level, worldPosition, residue[i]);
+                    residue[i] = ItemStack.EMPTY;
+                }
+            }
         }
     }
 
@@ -243,10 +313,10 @@ public class PacerPortBlockEntity extends SmartBlockEntity
             }
             if (--localRemaining <= 0) {
                 BlockPos target = impactPos != null ? impactPos : worldPosition.below();
-                boolean high = localHigh;
+                boolean high = localTier != ChargeTier.STANDARD;
                 localFalling = false;
                 localRemaining = localDuration = localDistance = 0;
-                localHigh = false;
+                localTier = ChargeTier.STANDARD;
                 impactPos = null;
                 setChanged();
                 notifyUpdate();
@@ -296,10 +366,13 @@ public class PacerPortBlockEntity extends SmartBlockEntity
         return preview >= 0 ? previewDistance : c == null ? 0 : c.dropDistance();
     }
 
-    public boolean highYield() {
-        if (localFalling) return localHigh;
+    public boolean highYield() { return dropTier() != ChargeTier.STANDARD; }
+
+    public ChargeTier dropTier() {
+        if (localFalling) return localTier;
+        if (preview >= 0) return previewTier;
         var c = controller();
-        return preview >= 0 ? previewHigh : c != null && c.highYield();
+        return c == null ? ChargeTier.STANDARD : c.chargeTier();
     }
 
     public float openProgress(float partialTick) {
@@ -309,10 +382,14 @@ public class PacerPortBlockEntity extends SmartBlockEntity
     }
 
     public void previewDrop(float progress, int distance, boolean highYield) {
+        previewDrop(progress, distance, highYield ? ChargeTier.HIGH_YIELD : ChargeTier.STANDARD);
+    }
+
+    public void previewDrop(float progress, int distance, ChargeTier tier) {
         if (level != null && level.isClientSide) {
             preview = progress;
             previewDistance = distance;
-            previewHigh = highYield;
+            previewTier = tier;
         }
     }
 
@@ -323,7 +400,15 @@ public class PacerPortBlockEntity extends SmartBlockEntity
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         var c = controller();
-        if (c != null) return c.addToGoggleTooltip(tooltip, sneaking);
+        if (c != null) {
+            c.addToGoggleTooltip(tooltip, sneaking);
+            if (sump()) {
+                int total = 0;
+                for (ItemStack s : residue) total += s.getCount();
+                tooltip.add(Component.translatable("modernindustry.pacer.sump.residue", total));
+            }
+            return true;
+        }
         if (breech()) {
             if (!magazineAvailable()) {
                 tooltip.add(Component.translatable("modernindustry.pacer.unloaded"));
@@ -332,6 +417,12 @@ public class PacerPortBlockEntity extends SmartBlockEntity
             tooltip.add(localCharges.isEmpty()
                     ? Component.translatable("modernindustry.pacer.breech.empty")
                     : Component.translatable("modernindustry.pacer.breech.standalone", localCharges.getCount()));
+            return true;
+        }
+        if (sump()) {
+            int total = 0;
+            for (ItemStack s : residue) total += s.getCount();
+            tooltip.add(Component.translatable("modernindustry.pacer.sump.residue", total));
             return true;
         }
         tooltip.add(Component.translatable("modernindustry.pacer.unlinked"));
@@ -344,12 +435,25 @@ public class PacerPortBlockEntity extends SmartBlockEntity
         if (owner != null) tag.putLong("Owner", owner.asLong());
         tag.putLong("Latch", sealedCycle);
         if (!localCharges.isEmpty()) tag.put("LocalCharges", localCharges.saveOptional(reg));
+        if (sump()) {
+            var list = new ListTag();
+            for (int i = 0; i < RESIDUE_SLOTS; i++) {
+                if (!residue[i].isEmpty()) {
+                    var entry = new CompoundTag();
+                    entry.putByte("Slot", (byte) i);
+                    entry.put("Item", residue[i].saveOptional(reg));
+                    list.add(entry);
+                }
+            }
+            if (!list.isEmpty()) tag.put("Residue", list);
+        }
         if (localFalling) {
             tag.putBoolean("LocalFalling", true);
             tag.putInt("LocalRemaining", localRemaining);
             tag.putInt("LocalDuration", localDuration);
             tag.putInt("LocalDistance", localDistance);
-            tag.putBoolean("LocalHigh", localHigh);
+            tag.putBoolean("LocalHigh", localTier == ChargeTier.HIGH_YIELD);
+            tag.putString("LocalTier", localTier.name());
             if (impactPos != null && !clientPacket) tag.putLong("ImpactPos", impactPos.asLong());
         }
     }
@@ -361,11 +465,28 @@ public class PacerPortBlockEntity extends SmartBlockEntity
         sealedCycle = tag.getLong("Latch");
         localCharges = tag.contains("LocalCharges")
                 ? ItemStack.parseOptional(reg, tag.getCompound("LocalCharges")) : ItemStack.EMPTY;
+        for (int i = 0; i < RESIDUE_SLOTS; i++) residue[i] = ItemStack.EMPTY;
+        if (sump() && tag.contains("Residue", Tag.TAG_LIST)) {
+            boolean[] seen = new boolean[RESIDUE_SLOTS];
+            var list = tag.getList("Residue", Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) {
+                var entry = list.getCompound(i);
+                int slot = entry.getByte("Slot") & 0xFF;
+                if (slot < RESIDUE_SLOTS && !seen[slot]) {
+                    seen[slot] = true;
+                    residue[slot] = ItemStack.parseOptional(reg, entry.getCompound("Item"));
+                }
+            }
+        }
         localFalling = tag.getBoolean("LocalFalling");
         localRemaining = Math.clamp(tag.getInt("LocalRemaining"), 0, 200);
         localDuration = Math.clamp(tag.getInt("LocalDuration"), 0, 200);
         localDistance = Math.clamp(tag.getInt("LocalDistance"), 0, 144);
-        localHigh = tag.getBoolean("LocalHigh");
+        localTier = tag.getBoolean("LocalHigh") ? ChargeTier.HIGH_YIELD : ChargeTier.STANDARD;
+        if (localFalling && tag.contains("LocalTier")) {
+            try { localTier = ChargeTier.valueOf(tag.getString("LocalTier")); }
+            catch (IllegalArgumentException ignored) { /* retain legacy tier */ }
+        }
         impactPos = tag.contains("ImpactPos") ? BlockPos.of(tag.getLong("ImpactPos")) : null;
         sampleSignal = true;
     }

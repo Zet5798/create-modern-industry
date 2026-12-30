@@ -1,9 +1,33 @@
 {
   "variants": {
-    "assembled=false": {
+    "assembled=false,heat_level=0": {
       "model": "modernindustry:block/armored_viewport"
     },
-    "assembled=true": {
+    "assembled=false,heat_level=1": {
+      "model": "modernindustry:block/armored_viewport"
+    },
+    "assembled=false,heat_level=2": {
+      "model": "modernindustry:block/armored_viewport"
+    },
+    "assembled=false,heat_level=3": {
+      "model": "modernindustry:block/armored_viewport"
+    },
+    "assembled=false,heat_level=4": {
+      "model": "modernindustry:block/armored_viewport"
+    },
+    "assembled=true,heat_level=0": {
+      "model": "modernindustry:block/armored_viewport_assembled"
+    },
+    "assembled=true,heat_level=1": {
+      "model": "modernindustry:block/armored_viewport_assembled"
+    },
+    "assembled=true,heat_level=2": {
+      "model": "modernindustry:block/armored_viewport_assembled"
+    },
+    "assembled=true,heat_level=3": {
+      "model": "modernindustry:block/armored_viewport_assembled"
+    },
+    "assembled=true,heat_level=4": {
       "model": "modernindustry:block/armored_viewport_assembled"
     }
   }

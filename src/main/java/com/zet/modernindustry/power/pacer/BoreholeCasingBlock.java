@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -21,17 +22,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class BoreholeCasingBlock extends Block implements PacerWrenchable {
     public static final BooleanProperty WINDOWED = BooleanProperty.create("windowed");
     public static final BooleanProperty ASSEMBLED = PacerPartBlock.ASSEMBLED;
+    public static final IntegerProperty HEAT_LEVEL = ArmoredViewportBlock.HEAT_LEVEL;
 
     private static final VoxelShape FULL_SHAPE = Block.box(0, 0, 0, 16, 16, 16);
 
     public BoreholeCasingBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(WINDOWED, false).setValue(ASSEMBLED, false));
+        registerDefaultState(defaultBlockState().setValue(WINDOWED, false).setValue(ASSEMBLED, false)
+                .setValue(HEAT_LEVEL, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WINDOWED, ASSEMBLED);
+        builder.add(WINDOWED, ASSEMBLED, HEAT_LEVEL);
     }
 
     @Override

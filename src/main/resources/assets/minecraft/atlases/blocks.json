@@ -87,6 +87,46 @@
     {
       "type": "minecraft:single",
       "resource": "modernindustry:fluid/vent_gas_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/supercritical_steam_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/supercritical_steam_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/critical_molten_salt_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/critical_molten_salt_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/pressurized_steam_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/pressurized_steam_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/heavy_water_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/heavy_water_still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/helium_3_flow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "modernindustry:fluid/helium_3_still"
     }
   ]
 }

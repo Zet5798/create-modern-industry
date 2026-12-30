@@ -240,5 +240,5 @@ if (require.main === module) {
     assert.equal(omniIndex({ up: true, down: true, left: true, right: true, topLeft: true, topRight: true, bottomLeft: true, bottomRight: true }), 54);
     generate('src/main/resources/assets/modernindustry/textures/block');
 } else {
-    module.exports = { generate };
+    module.exports = { generate, buildSheet };
 }

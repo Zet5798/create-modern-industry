@@ -1,0 +1,20 @@
+{
+  "type": "modernindustry:centrifuge",
+  "ingredients": [
+    { "item": "modernindustry:irradiated_salt" }
+  ],
+  "fluid_ingredients": [
+    { "fluid": "minecraft:water", "amount": 500 }
+  ],
+  "results": [
+    { "id": "modernindustry:salt", "count": 1 },
+    { "id": "modernindustry:fused_salt_crystal", "count": 1, "chance": 0.2 }
+  ],
+  "fluid_results": [
+    { "id": "modernindustry:heavy_water", "amount": 250 }
+  ],
+  "processing_time": 100,
+  "neoforge:conditions": [
+    { "type": "modernindustry:pacer_enabled", "group": "standard" }
+  ]
+}

@@ -51,6 +51,7 @@ public final class ModTags {
 
     // Public modpack fluid tags for generators and gas handling.
     public static final TagKey<Fluid> GASES = modFluid("gas");
+    public static final TagKey<Fluid> HIGH_PRESSURE_STEAM = modFluid("high_pressure_steam");
     public static final TagKey<Fluid> TURBINE_FUELS = modFluid("turbine_fuels");
     public static final TagKey<Fluid> ENGINE_FUELS = modFluid("engine_fuels");
 

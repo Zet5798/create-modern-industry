@@ -24,11 +24,12 @@ const colors={
   dim:'211719 37221f 53372d 72402d a05b2c c18745 dcb359'
 };
 for(const [m,c] of Object.entries(colors)) colors[m]=c.split(' ').map(v=>parseInt(v,16));
-const boards={}, tiles={}; let model;
-function begin(id){model=boards[id]=[]}
+const boards={}, tiles={}; let model, wide=false;
+function begin(id, allowWide=false){wide=allowWide;model=boards[id]=[]}
 function box(mat,x,y,z,X,Y,Z,faces={},rot=null){
-  if (Math.min(x,y,z)<0 || Math.max(X,Y,Z)>16) throw Error(mat+" extends outside the block");
-  const dims=[X-x,Y-y,Z-z]; if(Math.min(...dims)<=0||Math.max(...dims)>16)throw Error(mat+' '+dims);
+  const lo=wide?-16:0, hi=wide?32:16;
+  if (Math.min(x,y,z)<lo || Math.max(X,Y,Z)>hi) throw Error(mat+" extends outside the block");
+  const dims=[X-x,Y-y,Z-z]; if(Math.min(...dims)<=0||Math.max(...dims)>(wide?32:16))throw Error(mat+' '+dims);
   const el={from:[x,y,z],to:[X,Y,Z],faces:{}};if(rot)el.rotation=rot;
   for(let i=0;i<6;i++) {
     const dir=dirs[i], key=faces[dir]||mat;
@@ -38,6 +39,24 @@ function box(mat,x,y,z,X,Y,Z,faces={},rot=null){
     tiles[id]??={w,h,key,id};el.faces[dir]=id;
   }
   model.push(el)
+}
+// Reuse exact packed atlas tiles (e.g. for [-16..32] Mega Turbine shroud/rotor parts) without altering mill_*.png layout.
+function ensureTile(key,w,h){
+  const id=key+'_'+w+'_'+h;
+  tiles[id]??={w,h,key,id};
+  return id;
+}
+function rawBox(x,y,z,X,Y,Z,rot,north,south,west,east,up,down){
+  const lo=wide?-16:0, hi=wide?32:16;
+  if (Math.min(x,y,z)<lo || Math.max(X,Y,Z)>hi) throw Error('rawBox extends outside bounds');
+  const dims=[X-x,Y-y,Z-z]; if(Math.min(...dims)<=0||Math.max(...dims)>(wide?32:16))throw Error('rawBox '+dims);
+  const names=[north,south,west,east,up,down], faces={};
+  for(let i=0;i<6;i++){
+    if(!tiles[names[i]])throw Error('Unknown existing tile '+names[i]);
+    faces[dirs[i]]=names[i];
+  }
+  const el={from:[x,y,z],to:[X,Y,Z],faces}; if(rot)el.rotation=rot;
+  model.push(el);
 }
 const rot=(axis,angle,...origin)=>({axis,angle,origin});
 function bearing(x) {
@@ -386,7 +405,7 @@ packNewTiles();
 assembler();
 require('./cylinder.cjs')({begin,box,rims,stud,gauge,rot});
 packNewTiles();
-require('./pacer.cjs')({begin,box,rims,stud,gauge,rot,bearings,flank});
+require('./pacer.cjs')({begin,box,rawBox,ensureTile,rims,stud,gauge,rot,bearings,flank});
 packNewTiles();
 const textures='src/main/resources/assets/modernindustry/textures/block/foundry/';
 fs.mkdirSync(textures,{recursive:true});

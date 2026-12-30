@@ -3,6 +3,7 @@ package com.zet.modernindustry.datagen;
 import com.zet.modernindustry.ModernIndustry;
 import com.zet.modernindustry.registry.ModBlocks;
 import com.zet.modernindustry.registry.ModItems;
+import com.zet.modernindustry.registry.PacerBlocks;
 
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -31,9 +32,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("advancements.modernindustry.mega_turbine.description", "Run an assembled Mega Steam Turbine at full capacity.");
         add("modernindustry.jei.pacer.standard", "7×7×7 · Standard pulse");
         add("modernindustry.jei.pacer.high", "7×7×7 · High yield");
-        add("modernindustry.jei.pacer.exchange", "Exchanger · 1 second");
-        add("modernindustry.jei.pacer.ratio", "100 mB salt · 200 mB steam");
-        add("modernindustry.jei.pacer.yield", "%1$s mB salt · %2$s mB gas");
+        add("modernindustry.jei.pacer.catalytic", "7×7×7 · Catalytic fusion");
+        add("modernindustry.jei.pacer.exchange", "Exchanger · Supercritical");
+        add("modernindustry.jei.pacer.ratio", "100 salt-eq · 20 SC steam (400 std eq)");
+        add("modernindustry.jei.pacer.yield", "%1$s heat-eq · %2$s mB gas");
         add("modernindustry.jei.pacer.scrub", "Collect gas via the scrubber");
         PacerStories.add(this::add);
         ModTooltips.add(this::add);
@@ -47,7 +49,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.pacer.console", "Face the console outward at %s");
         add("modernindustry.pacer.owner", "Only one console may own this chamber. Check %s");
         add("modernindustry.pacer.breech", "Place the Drop Breech above the Wellhead at %s");
-        add("modernindustry.pacer.sump", "Center a Sump Drain in the floor at %s");
+        add("modernindustry.pacer.sump", "Center a Residue Sump Drain in the floor at %s");
         add("modernindustry.pacer.valve", "Fit a Blast Valve opposite the console at %s");
         add("modernindustry.pacer.orientation", "Aim the nozzle at %s inward from either of the top two wall rows");
         add("modernindustry.pacer.nozzles", "Place inward Spray Nozzle at %s (1 salt, 2 liner)");
@@ -78,6 +80,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.pacer.cold", "Supply another %s mB of Molten Salt");
         add("modernindustry.pacer.pressure", "Scrub at least %s mB of Vent Gas");
         add("modernindustry.pacer.hot", "Make room for another %s mB of hot salt");
+        add("modernindustry.pacer.heat_full", "Thermal bank full (%s%%) · Waiting for heat draw");
+        add("modernindustry.pacer.thermal", "Core %s K · %s%% · ~%sm %ss");
         add("modernindustry.pacer.demand", "Pump %s mB hot salt from under Blast Valve to Heat Exchanger");
         add("modernindustry.pacer.size", "%s × %s × %s · %s");
         add("modernindustry.pacer.legacy_requires_borehole", "Fit a Wellhead behind the console at %s and case a borehole");
@@ -114,9 +118,12 @@ public class ModLanguageProvider extends LanguageProvider {
         add("modernindustry.pacer.breach", "Containment lost. Repair the chamber");
         add("modernindustry.pacer.invalid", "Check the cavity");
         add("modernindustry.pacer.hx.salt", "Hot salt %s mB  /  Cooled salt %s mB");
-        add("modernindustry.pacer.hx.water", "Water %s mB  /  Steam %s mB");
-        add("modernindustry.pacer.hx.rate", "Steam output %s mB/s");
-        add("modernindustry.pacer.hx.ports", "Back: hot salt · Side: water · Bottom: cold · Top/front: steam");
+        add("modernindustry.pacer.hx.water", "Water %s mB  /  Output %s mB");
+        add("modernindustry.pacer.hx.rate", "Output rate %s mB/s");
+        add("modernindustry.pacer.hx.mode.supercritical", "Mode: Supercritical Steam (20× density)");
+        add("modernindustry.pacer.hx.mode.steam", "Mode: Ordinary Steam (1× legacy)");
+        add("modernindustry.pacer.hx.drain_first", "Drain output buffer before switching steam mode");
+        add("modernindustry.pacer.hx.ports", "Back: hot salt · Side: water · Bottom: cold · Top/front: output · Empty hand: mode");
         add("modernindustry.pacer.hx.blocked", "Clear both steam and cooled salt outlets");
         add("modernindustry.pacer.scrubber.gas", "Vent Gas %s / %s mB · Recovered %s mB/s");
         add("modernindustry.pacer.scrubber.mount", "Mount the inlet against the front of a PACER console");
@@ -129,7 +136,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("block.modernindustry.armored_viewport", "Armored Viewport");
         add("block.modernindustry.drop_breech", "Drop Breech");
         add("block.modernindustry.spray_nozzle", "Spray Nozzle");
-        add("block.modernindustry.sump_drain", "Sump Drain");
+        add("block.modernindustry.sump_drain", "Residue Sump Drain");
+        add("modernindustry.pacer.sump.residue", "Residue stored: %s items (extract from bottom or sides)");
+        add("modernindustry.pacer.scrubber.helium3", "Helium-3: %s / %s mB (bottom port)");
         add("block.modernindustry.blast_valve", "Blast Valve");
         add("block.modernindustry.pacer_console", "PACER Control Console");
         add("block.modernindustry.heat_exchanger", "Primary Heat Exchanger");
@@ -172,7 +181,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("book.modernindustry.pacer_manual.page_3",
                 "§lSolution mining§r\n\nFit a Cavity Dissolver above the shaft. Set its size with an empty hand. Supply rotation and water. Each block costs 250 mB and yields four Salt. Clear the output.");
         add("book.modernindustry.pacer_manual.page_4",
-                "§lCavity§r\n\nUse Rock Salt or a lined box. Keep the shell to one material. Outside sizes run from 7 to 15 blocks per side. Place a Sump Drain in the floor under the shaft.");
+                "§lCavity§r\n\nUse Rock Salt or a lined box. Keep the shell to one material. Outside sizes run from 7 to 15 blocks per side. Place a Residue Sump Drain in the floor under the shaft with a Hopper or Funnel below for residue.");
         add("book.modernindustry.pacer_manual.page_5",
                 "§lSpray nozzles§r\n\nAim inward in the top two wall rows below the roof. Use one or more for salt, two or more for liners. Drain and remove the Dissolver. Fit a Wellhead Flange in its place.");
         add("book.modernindustry.pacer_manual.page_6",
@@ -180,26 +189,60 @@ public class ModLanguageProvider extends LanguageProvider {
         add("book.modernindustry.pacer_manual.page_7",
                 "§lContainment§r\n\nSeal the surface room around a Heat Exchanger and controls. Fit a Relief Valve inside. Drive the Scrubber and drain gas from its top. Goggles locate leaks.");
         add("book.modernindustry.pacer_manual.page_8",
-                "§lSalt loop§r\n\nPump hot salt from below the Blast Valve to the exchanger rear. Return cooled salt from the bottom to the Flange. A small natural cavity uses 5,000 mB per pulse.");
+                "§lThermal loop§r\n\nEach pulse banks heat (10 parts in 100 loss per day while loaded; rock salt loses 8). Cycle cold salt back to reheat and unlock the next pulse. Salt left in tanks does not count locally.");
         add("book.modernindustry.pacer_manual.page_9",
-                "§lSteam loop§r\n\nFeed water to a side. Pipe steam from the top or front to turbines. Cool spent steam in a fan-driven Reaction Vat. Return the water. Start pumps with a crank.");
+                "§lSupercritical steam§r\n\nEmpty-hand click the exchanger to choose Supercritical Steam (20× dense) or ordinary Steam. Store SC Steam in tanks, run Mega Turbines, and condense spent steam.");
         add("book.modernindustry.pacer_manual.page_10",
-                "§lOperating modes§r\n\nLoad the Breech from above. Wrench the Scrubber to select Standby, Assisted or Manual. Assisted pulses when ready. Check salt, water and gas space first.");
+                "§lOperating modes§r\n\nLoad the Breech from above. Wrench the Console or Scrubber front for Standby, Assisted or Manual. Empty-hand clicks start or stop. Check salt, gas space and heat room in Goggles.");
         add("book.modernindustry.pacer_manual.page_11",
-                "§lManual setup§r\n\nPut a vertical Fluid Valve under the Blast Valve. Drive it via a Gearshift. Pair a Link on the Scrubber with a receiver on the Gearshift. Start open.");
+                "§lManual setup§r\n\nPlace a vertical Fluid Valve under the Blast Valve driven via a Gearshift. Pair a Link on the Scrubber front with a receiver on the Gearshift. Start with the valve open.");
         add("book.modernindustry.pacer_manual.page_12",
-                "§lTwo pulses§r\n\nPulse below the Scrubber to spray. Wait for Sealed in Goggles. Pulse the Drop Breech once to release. Early power drops a live charge! Use an empty hand to cancel before release.");
+                "§lTwo pulses§r\n\nIn Manual, pulse below the Scrubber to spray. Wait for Sealed in Goggles, then pulse the Drop Breech once. Early power drops a live bomb! Empty-hand click Console or Scrubber to cancel first.");
         add("fluid_type.modernindustry.molten_salt", "Molten Salt");
         add("fluid_type.modernindustry.superheated_molten_salt", "Superheated Molten Salt");
         add("fluid_type.modernindustry.vent_gas", "Vent Gas");
+        add("fluid_type.modernindustry.supercritical_steam", "Supercritical Steam");
         add("fluid.modernindustry.molten_salt", "Molten Salt");
         add("fluid.modernindustry.superheated_molten_salt", "Superheated Molten Salt");
         add("fluid.modernindustry.vent_gas", "Vent Gas");
+        add("fluid.modernindustry.supercritical_steam", "Supercritical Steam");
         add("block.modernindustry.molten_salt", "Molten Salt");
         add("block.modernindustry.superheated_molten_salt", "Superheated Molten Salt");
         add("item.modernindustry.molten_salt_bucket", "Molten Salt Bucket");
         add("item.modernindustry.superheated_molten_salt_bucket", "Superheated Molten Salt Bucket");
         add("item.modernindustry.vent_gas_bucket", "Vent Gas Bucket");
+        add("item.modernindustry.supercritical_steam_bucket", "Supercritical Steam Bucket");
+        add("fluid_type.modernindustry.pressurized_steam", "Pressurized Steam");
+        add("fluid.modernindustry.pressurized_steam", "Pressurized Steam");
+        add("item.modernindustry.pressurized_steam_bucket", "Pressurized Steam Bucket");
+        add("fluid_type.modernindustry.critical_molten_salt", "Critical Molten Salt");
+        add("fluid.modernindustry.critical_molten_salt", "Critical Molten Salt");
+        add("block.modernindustry.critical_molten_salt", "Critical Molten Salt");
+        add("item.modernindustry.critical_molten_salt_bucket", "Critical Molten Salt Bucket");
+        add("fluid_type.modernindustry.heavy_water", "Heavy Water");
+        add("fluid.modernindustry.heavy_water", "Heavy Water");
+        add("block.modernindustry.heavy_water", "Heavy Water");
+        add("item.modernindustry.heavy_water_bucket", "Heavy Water Bucket");
+        add("fluid_type.modernindustry.helium_3", "Helium-3");
+        add("fluid.modernindustry.helium_3", "Helium-3");
+        add("item.modernindustry.helium_3_bucket", "Helium-3 Bucket");
+        addItem(ModItems.IRRADIATED_SALT::get, "Irradiated Salt");
+        addItem(ModItems.IRRADIATED_ASH::get, "Irradiated Ash");
+        addItem(ModItems.FUSED_SALT_CRYSTAL::get, "Fused Salt Crystal");
+        addItem(ModItems.CATALYTIC_FUSION_CAPSULE::get, "Catalytic Fusion Capsule");
+        addItem(ModItems.INCOMPLETE_CATALYTIC_CAPSULE::get, "Incomplete Catalytic Capsule");
+        addBlock(PacerBlocks.FLASH_EXCHANGER::get, "Flash Heat Exchanger");
+        addBlock(PacerBlocks.THERMAL_ACCUMULATOR::get, "Thermal Accumulator");
+        add("modernindustry.pacer.flash.mode.supercritical", "Mode: Supercritical Steam (20×, min 75% core heat)");
+        add("modernindustry.pacer.flash.mode.pressurized", "Mode: Pressurized Steam (4×, min 35% core heat)");
+        add("modernindustry.pacer.flash.mode.steam", "Mode: Steam (1×)");
+        add("modernindustry.pacer.flash.pool", "Tube bundle: %s blocks · %s mB/s");
+        add("modernindustry.pacer.projected_tier", "Next pulse · Tier %s before heat draw");
+        add("modernindustry.pacer.flash.unavailable", "Paused · Linked console unavailable");
+        add("modernindustry.pacer.flash.threshold", "Paused · Requires %s%% core heat or Critical Salt");
+        add("modernindustry.pacer.accumulator.header", "Thermal Accumulator (%s blocks · %s%%)");
+        add("modernindustry.pacer.accumulator.heat", "Core %s K · %s / %s heat-eq");
+        add("modernindustry.pacer.accumulator.salt", "Cold %s · Hot %s / %s mB");
 
         add("itemGroup." + ModernIndustry.MODID, "Create: Modern Industry");
         add("itemGroup." + ModernIndustry.MODID + ".debug", "Create: Modern Industry (Debug)");

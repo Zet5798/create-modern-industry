@@ -199,8 +199,13 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 "molten_salt");
         fluidBlockAndBucket(ModFluids.SUPERHEATED_MOLTEN_SALT.getSource().defaultFluidState().createLegacyBlock().getBlock(),
                 "superheated_molten_salt");
+        fluidBlockAndBucket(ModFluids.CRITICAL_MOLTEN_SALT.getSource().defaultFluidState().createLegacyBlock().getBlock(),
+                "critical_molten_salt");
+        fluidBlockAndBucket(ModFluids.HEAVY_WATER.getSource().defaultFluidState().createLegacyBlock().getBlock(),
+                "heavy_water");
         // Virtual gas buckets (no world block)
-        for (String gas : new String[] { "hydrogen", "oxygen", "chlorine", "steam", "spent_steam", "vent_gas" }) {
+        for (String gas : new String[] { "hydrogen", "oxygen", "chlorine", "steam", "spent_steam",
+                "pressurized_steam", "supercritical_steam", "helium_3", "vent_gas" }) {
             itemModels().basicItem(modLoc(gas + "_bucket"));
         }
     }
@@ -214,7 +219,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     private void registerExtraItems() {
         for (String item : new String[] { "fuel_canister", "standard_pulse_charge", "incomplete_pulse_charge",
-                "high_yield_fusion_capsule", "incomplete_fusion_capsule", "salt_dome_probe" })
+                "high_yield_fusion_capsule", "incomplete_fusion_capsule",
+                "catalytic_fusion_capsule", "incomplete_catalytic_capsule",
+                "irradiated_salt", "irradiated_ash", "fused_salt_crystal", "salt_dome_probe" })
             itemModels().basicItem(modLoc(item));
     }
 }

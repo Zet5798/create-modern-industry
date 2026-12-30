@@ -1,0 +1,62 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "east": {
+          "cullface": "east",
+          "texture": "#strip",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            3.0
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#strip",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            3.0
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#strip",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            3.0
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#strip",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            3.0
+          ]
+        }
+      },
+      "from": [
+        -0.02,
+        14.5,
+        -0.02
+      ],
+      "to": [
+        16.02,
+        16,
+        16.02
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "#strip",
+    "strip": "modernindustry:block/casing_heat"
+  }
+}

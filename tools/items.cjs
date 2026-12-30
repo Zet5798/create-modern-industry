@@ -67,46 +67,6 @@ icon('salt', 'SALT', [
     '......0000000'
 ], 'salt');
 
-// A cast ingot has a deep shadow under the lip and a narrow polished edge.
-// A pressed plate is wider and thinner, with a bright rolled bevel.
-const bar = [
-    '',
-    '',
-    '........0000',
-    '......00776500',
-    '....00766555540',
-    '...076655554430',
-    '..0765544544210',
-    '.07554445432110',
-    '.06544543221110',
-    '.0565442111100',
-    '.03444211100',
-    '.013331100',
-    '..011100',
-    '....00'
-];
-const plate = [
-    '',
-    '........00',
-    '......00750',
-    '.....0764540',
-    '...0075554440',
-    '..075554465430',
-    '.07554446554330',
-    '075445565543360',
-    '054445655433610',
-    '.0546554443510',
-    '..05554443610',
-    '...054443610',
-    '....0543600',
-    '.....0620',
-    '......00'
-];
-icon('refined_iron_ingot', 'IRON INGOT', bar, 'iron');
-icon('refined_copper_ingot', 'COPPER INGOT', bar, 'copper');
-icon('refined_iron_plate', 'IRON PLATE', plate, 'iron');
-icon('refined_copper_plate', 'COPPER PLATE', plate, 'copper');
-
 // The blank is unpainted metal with a broached square through-hole.
 icon('gear_blank', 'GEAR BLANK', [
     '......0000',
@@ -285,7 +245,7 @@ function png(file, width, height, pixels) {
     ]));
 }
 require('./pacer-sprites.cjs')({icon, bucket, lip, valve, ramps, png, textures});
-assert.equal(icons.length, 27);
+assert.equal(icons.length, 33);
 assert.equal(new Set(icons.map(icon => JSON.stringify(icon.pixels))).size, icons.length);
 for (const {id, pixels} of icons) {
     assert(pixels.some(c => c === null) && pixels.filter(c => c !== null).length > 45);
@@ -305,7 +265,18 @@ const glyphs = {
     5:'2745454539', 6:'3e49494932', 7:'0161190503', 8:'3649494936', 9:'264949493e'
 };
 
-const width = 1120, height = 1510;
+// Group by purpose rather than relying on registration order.
+const groups = [
+    ['WORKSHOP', 'salt gear_blank industrial_component incomplete_industry_core industry_core fuel_canister'],
+    ['GAS BUCKETS', 'hydrogen_bucket oxygen_bucket chlorine_bucket steam_bucket spent_steam_bucket'],
+    ['LIQUID BUCKETS', 'caustic_solution_bucket copper_sulfate_solution_bucket volatile_electrolyte_bucket synthetic_fuel_bucket'],
+    ['PACER / ASSEMBLY', 'incomplete_pulse_charge standard_pulse_charge incomplete_fusion_capsule high_yield_fusion_capsule salt_dome_probe'],
+    ['PACER / PRIMARY CIRCUIT', 'molten_salt_bucket superheated_molten_salt_bucket critical_molten_salt_bucket vent_gas_bucket'],
+    ['PACER / PRESSURE AND RECOVERY', 'pressurized_steam_bucket supercritical_steam_bucket heavy_water_bucket helium_3_bucket'],
+    ['PACER / CATALYSIS', 'irradiated_salt irradiated_ash fused_salt_crystal incomplete_catalytic_capsule catalytic_fusion_capsule']
+];
+assert.deepEqual(groups.flatMap(([, ids]) => ids.split(' ')).sort(), icons.map(i => i.id).sort());
+const width = 1200, height = 104 + 235 * groups.length;
 const board = Array(width * height).fill(0x19232b);
 const cream = 0xffebcc, bronze = 0xf6b96d, teal = 0x78d6ca, line = 0x41555d;
 function rect(x, y, w, h, color) {
@@ -330,11 +301,10 @@ function text(label, x, y, scale, color, alignment = 'left') {
 
 text('FOUNDRY', 40, 30, 5, cream);
 text('/ 2027', 280, 30, 5, bronze);
-text('INVENTORY   /   27 ITEMS   /   16 X 16 PX', width - 40, 45, 2, cream, 'right');
-for (const [row, heading] of ['REFINED MATERIALS', 'COMPONENTS', 'GAS BUCKETS', 'LIQUID BUCKETS', 'PACER / ASSEMBLY', 'PACER / FLUIDS'].entries()) {
+text(`INVENTORY   /   ${icons.length} ITEMS   /   16 X 16 PX`, width - 40, 45, 2, cream, 'right');
+for (const [row, [heading, ids]] of groups.entries()) {
     const top = 104 + row * 235;
-    const offsets = [0,5,10,15,19,23,27];
-    const group = icons.slice(offsets[row], offsets[row+1]);
+    const group = ids.split(' ').map(id => icons.find(icon => icon.id === id));
     text('0' + (row + 1), 40, top, 2, bronze);
     text(heading, 86, top, 2, teal);
     const start = 100 + heading.length * 12;

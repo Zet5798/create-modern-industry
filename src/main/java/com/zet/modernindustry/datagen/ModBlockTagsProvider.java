@@ -61,6 +61,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 PacerBlocks.PRESSURE_RELIEF_VALVE.get(),
                 PacerBlocks.GAS_SCRUBBER.get(),
                 PacerBlocks.HEAT_EXCHANGER.get(),
+                PacerBlocks.FLASH_EXCHANGER.get(),
                 Blocks.IRON_DOOR)
                 .addTag(BlockTags.WOODEN_DOORS);
         tag(ModTags.PACER_CONCRETE_BACKING).add(

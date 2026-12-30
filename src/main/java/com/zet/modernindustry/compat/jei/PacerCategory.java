@@ -38,12 +38,15 @@ public final class PacerCategory implements IRecipeCategory<PacerCategory.Entry>
 
     static List<Entry> entries(net.minecraft.world.item.crafting.RecipeManager recipes) {
         var entries = new ArrayList<Entry>();
-        int salt = ModConfig.pacerStandardPulseEnergyUnits();
+        int heat = (int) Math.round(ModConfig.pacerCavityHeatPerStandardCharge() * ModConfig.pacerNaturalDomeBonusMultiplier());
         if (recipes.byKey(ModernIndustry.asResource("sequenced_assembly/standard_pulse_charge")).isPresent())
-            entries.add(new Entry("standard", ModItems.STANDARD_PULSE_CHARGE.asStack(), salt, 250));
+            entries.add(new Entry("standard", ModItems.STANDARD_PULSE_CHARGE.asStack(), heat, 250));
         if (recipes.byKey(ModernIndustry.asResource("sequenced_assembly/high_yield_fusion_capsule")).isPresent())
             entries.add(new Entry("high", ModItems.HIGH_YIELD_FUSION_CAPSULE.asStack(),
-                    (int) Math.round(salt * ModConfig.pacerHighYieldPulseMultiplier()), 500));
+                    (int) Math.round(heat * ModConfig.pacerHighYieldPulseMultiplier()), 500));
+        if (recipes.byKey(ModernIndustry.asResource("sequenced_assembly/catalytic_fusion_capsule")).isPresent())
+            entries.add(new Entry("catalytic", ModItems.CATALYTIC_FUSION_CAPSULE.asStack(),
+                    (int) Math.round(heat * ModConfig.pacerHighYieldPulseMultiplier() * 1.5), 250));
         entries.add(new Entry("exchange", ItemStack.EMPTY, 100, 0));
         return entries;
     }
@@ -66,12 +69,12 @@ public final class PacerCategory implements IRecipeCategory<PacerCategory.Entry>
         Fluid hot = ModFluids.SUPERHEATED_MOLTEN_SALT.getSource();
         Fluid cold = ModFluids.MOLTEN_SALT.getSource();
         fluid(b, RecipeIngredientRole.INPUT, 17, exchange ? hot : cold, e.salt());
-        if (exchange) fluid(b, RecipeIngredientRole.INPUT, 47, Fluids.WATER, 200);
+        if (exchange) fluid(b, RecipeIngredientRole.INPUT, 47, Fluids.WATER, 20);
         else b.addInputSlot(47, 25).setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
                 .addItemStack(e.charge());
         fluid(b, RecipeIngredientRole.OUTPUT, 113, exchange ? cold : hot, e.salt());
-        fluid(b, RecipeIngredientRole.OUTPUT, 143, exchange ? ModFluids.STEAM.getSource()
-                : ModFluids.VENT_GAS.getSource(), exchange ? 200 : e.gas());
+        fluid(b, RecipeIngredientRole.OUTPUT, 143, exchange ? ModFluids.SUPERCRITICAL_STEAM.getSource()
+                : ModFluids.VENT_GAS.getSource(), exchange ? 20 : e.gas());
     }
 
     @Override

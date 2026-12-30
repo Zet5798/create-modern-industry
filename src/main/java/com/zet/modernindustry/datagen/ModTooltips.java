@@ -16,9 +16,9 @@ final class ModTooltips {
         item(add, "block.modernindustry.rock_salt",
                 "Dense crystalline salt found in Overworld domes or packed from _4 Salt_.",
                 "Used as a pure Cavity Shell",
-                "Forms a valid self-sealing chamber (_1.25×_ pulse batch) with at least _1 Spray Nozzle_.",
+                "Forms a valid self-sealing chamber (_1.35×_ thermal bonus) with at least _1 Spray Nozzle_.",
                 "Placed behind Cavity Liners",
-                "Grants the _1.35×_ salt backing bonus when covering at least _60 percent_ of wall faces.");
+                "Grants the _1.35×_ salt backing bonus and lower ambient heat loss when covering at least _60 percent_ of wall faces.");
 
         item(add, "block.modernindustry.cavity_liner",
                 "Blast-resistant panel for building lined _7³–15³_ PACER cavities.",
@@ -45,9 +45,9 @@ final class ModTooltips {
                 "Mount in the _top two side wall rows_ facing inward. Use _1+_ for _Rock Salt_ or _2+_ for lined boxes.");
 
         item(add, "block.modernindustry.sump_drain",
-                "Floor collector that captures _Superheated Molten Salt_ after each pulse.",
-                "Placement",
-                "Center directly beneath the _Borehole Casing_ shaft at the bottom of the cavity.");
+                "Floor collector beneath the cavity that accumulates detonation byproducts after each pulse.",
+                "Extraction",
+                "Place a _Hopper_, _Chute_, or _Brass Funnel_ underneath or on a side to collect _Irradiated Salt_, _Irradiated Ash_, and _Fused Salt Crystals_.");
 
         item(add, "block.modernindustry.blast_valve",
                 "Surface isolation port sitting opposite the _Console_ across the _Wellhead Flange_.",
@@ -57,30 +57,30 @@ final class ModTooltips {
         item(add, "block.modernindustry.pacer_console",
                 "Brain of a _Project PACER_ station, managing fluid loops, dome seal, and pulse safety.",
                 "Wrench the Front",
-                "Cycles _Standby_, _Assisted_, and _Manual_ mode.",
+                "Cycles _Standby_, _Assisted_, and _Manual_ mode (also works on the _Scrubber_ front).",
                 "Right-Click (Empty Hand)",
-                "Starts or stops operation. Legacy _1.x_ boxes stay in _Standby_ for hand charge and drain recovery.");
+                "Starts or stops operation. Requires local salt and heat headroom to pulse. Legacy _1.x_ boxes stay in _Standby_ for recovery.");
 
         item(add, "block.modernindustry.heat_exchanger",
-                "Transfers pulse heat from _Superheated Molten Salt_ into pressurized _Steam_.",
-                "Port Layout",
-                "_Rear_: hot salt in. _Bottom_: cold salt out. _Blue sides_: Water in. _Top/Front_: Steam out.",
-                "Depth Efficiency",
-                "_100 mB_ salt boils _200 mB_ Water at _8 rings_, scaling up to _330 mB_ at _96 rings_.");
+                "Transfers pulse heat from _Superheated Molten Salt_ into _Supercritical Steam_ or ordinary _Steam_.",
+                "Port Layout & Mode",
+                "_Rear_: hot salt in. _Bottom_: cold salt out. _Blue sides_: Water in. _Top/Front_: output. Empty-hand click toggles mode when empty.",
+                "Output Density",
+                "_100 salt-eq_ makes _20–33 mB Supercritical Steam_ (_20×_ dense) or _400–660 mB_ ordinary _Steam_ across _8–96 rings_.");
 
         item(add, "block.modernindustry.gas_scrubber",
-                "Kinetic extractor that recovers _Vent Gas_ from the console and sealed dome.",
+                "Kinetic extractor that recovers _Vent Gas_ and trace _Helium-3_ from the console and sealed dome.",
                 "Placement & Signal",
-                "Face into the _PACER Console_ and power a side shaft. Clears primary gas first, then dome gas out the _top_.",
+                "Face into the _PACER Console_ and power a side shaft. Pumps _Vent Gas_ out the _top_ and _Helium-3_ drops out the _bottom_.",
                 "Manual Control",
                 "Emits _redstone 15_ after spraying to reverse the _Gearshift_. Place _Pulse 1_ button below.");
 
         item(add, "block.modernindustry.mega_turbine",
                 "Center hub of the massive _5×5×1_ _Mega Steam Turbine_.",
                 "Multiblock Frame",
-                "Surround an empty _3×3_ interior with _16 Mega Turbine Casings_. Delivers _65,536 SU @ 64 RPM_.",
+                "Surround an empty _3×3_ interior with _16 Mega Turbine Casings_. At _64 RPM_, one stage delivers _262,144 SU_ on _Supercritical Steam_ or _131,072 SU_ on _Pressurized Steam_ or _Steam_ by default.",
                 "Exhaust Rule",
-                "Keep _Spent Steam_ below _three quarters_ full to maintain rated output.");
+                "Keep the _exhaust tank_ below _three quarters_ full to maintain rated output.");
 
         item(add, "block.modernindustry.mega_turbine_casing",
                 "Structural frame block for the _5×5×1_ _Mega Steam Turbine_.",
@@ -116,9 +116,9 @@ final class ModTooltips {
         item(add, "block.modernindustry.pressure_relief_valve",
                 "Safety stack that bleeds excess _Vent Gas_ inside a sealed _Containment Dome_.",
                 "Automatic Bleed",
-                "Opens at _3,600 mB_ primary gas and vents down to _3,000 mB_ while the _Scrubber_ clears it.",
+                "Opens at _90 percent_ primary gas (_14,400 mB_ default) and vents down to _75 percent_ (_12,000 mB_) while the _Scrubber_ clears it.",
                 "If Unsealed or Overpressured",
-                "Venting into an open dome or raising dome gas above _4,000 mB_ can break the valve and nearby glass.");
+                "Venting into an open dome or exceeding the dome gas cap (_16,000 mB_ default) can break the valve and nearby glass.");
 
         // --- Machines & Power Blocks (10) ---
         item(add, "block.modernindustry.hydraulic_press",
@@ -161,7 +161,7 @@ final class ModTooltips {
         item(add, "block.modernindustry.industrial_turbine",
                 "Compact rotary turbine driven by a _Create boiler tank_ or piped _Steam_.",
                 "Performance",
-                "Produces _2,560 SU @ 32 RPM_. Keep _Spent Steam_ below _three quarters_ full for _25 percent more SU_.");
+                "Produces _2,560 SU @ 32 RPM_. Keep the _exhaust tank_ below _three quarters_ full for _25 percent more SU_.");
 
         item(add, "block.modernindustry.fuel_engine",
                 "Standalone kinetic generator for outposts and radial expansions.",
@@ -172,6 +172,18 @@ final class ModTooltips {
                 "Radial power expansion mounted around the sides of a _Fuel Engine_.",
                 "Balancing & Cooling",
                 "Point vent outward (_+1,024 SU_). Opposite pairs add _+512 SU_. Blow a _32+ RPM Encased Fan_ into vents for _+512 SU_ each.");
+
+        item(add, "block.modernindustry.flash_exchanger",
+                "Multi-port tube-bundle exchanger (_up to 6 blocks_, _3×2×1_) scaling salt throughput in parallel.",
+                "Modes & Thresholds",
+                "Outputs _Supercritical Steam_ (min three quarters core heat), _Pressurized Steam_, or _Steam_. Pauses if the linked console is unloaded. _Critical Molten Salt_ boosts yield by half.",
+                "Right-Click Empty Hand",
+                "Cycles output fluid mode when the output buffer is empty.");
+
+        item(add, "block.modernindustry.thermal_accumulator",
+                "Insulated molten-salt battery (_up to 3×3×5_) losing only _2 parts in 100_ per Minecraft day.",
+                "Ports & Automation",
+                "_Top_: hot salt in. _Bottom_: cold salt out. _East/West_: cold loop in. _North/South_: reheated salt out. Attach a _Threshold Switch_ to read core heat.");
 
         // --- Key Functional Items (7) ---
         item(add, "item.modernindustry.salt_dome_probe",
@@ -189,8 +201,13 @@ final class ModTooltips {
                 "Warning",
                 "Safe inside a formed plant. If dropped from an unlinked or early _Drop Breech_, triggers a _12.0_ destructive blast.");
 
+        item(add, "item.modernindustry.catalytic_fusion_capsule",
+                "Prestige aneutronic capsule delivering _1.5× High-Yield heat_ and _half the Vent Gas_.",
+                "Thermal Peak",
+                "Adds _37.5 percent_ of capacity by default. _Tier 4_ starts at _80 percent_ when heating. Check the Console with _Goggles_.");
+
         item(add, "item.modernindustry.pacer_manual",
-                "Illustrated _12-page_ lectern-ready guide to _Project PACER 2.0_.",
+                "Illustrated _12-page_ lectern-ready guide to _Project PACER 2.1_.",
                 "When Used",
                 "Read in hand or place on a _Lectern_ for step-by-step borehole, dome, and Manual wiring reference.");
 

@@ -2,6 +2,34 @@
 
 All notable changes to Create: Modern Industry.
 
+## [2.1.0] - 2026-12-30
+
+### Added
+- **Thermal Reservoir & Glowing Cavity Walls:** decoupled pulse detonation heat (`heatStore` / `maxHeatStore`) from the conserved molten salt carrier loop, with glowing `heat_level` (`0–4`) on `Armored Viewport` and `Borehole Casing` (light levels `0/4/8/12/15`, hysteresis, reset on unform/break/cleanup) and chunk-load-aware ambient heat loss (`10%` per Minecraft day, paused when cavity/dome chunks unload).
+- **High-Pressure Steam Ladder & Multiblock Thermal Banks:**
+  - `Flash Exchanger` (`modernindustry:flash_exchanger`): multiblock tube bank (up to `6` tubes, `32,000 mB` per tank per tube) running in `PRESSURIZED_STEAM` or `SUPERCRITICAL_STEAM` mode with `Critical Molten Salt` (`1.5×` rate) support via `Wellhead Flange` tank `3`.
+  - `Thermal Accumulator` (`modernindustry:thermal_accumulator`): multiblock thermal battery (`2×2×3`+) storing excess heat and hot/cold salt with `Threshold Switch` comparator output.
+  - **Five new fluids with buckets** (`17` total: `8` liquids + `9` virtual gases): `critical_molten_salt`, `pressurized_steam`, `supercritical_steam`, `heavy_water` (finite liquid), and `helium_3` (virtual gas).
+- **Phase 3 Byproducts & Catalytic Fusion:**
+  - Renamed `Sump Drain` display text to **Residue Sump Drain** (same ID `modernindustry:sump_drain`) with an extract-only `4×64` buffer yielding `irradiated_salt`, `irradiated_ash`, and `fused_salt_crystal`.
+  - Dedicated `DOWN`-only `Helium-3` tank (`4,000 mB`) on `Gas Scrubber` (`UP` stays strictly `Vent Gas`).
+  - **`Catalytic Fusion Capsule`** (`3.75×` `STANDARD` heat, `250 mB` vent gas), **Shockwave v2** (double-wave flash, ceiling dust, delayed rumble, protocol `2`), and **8 new Phase 3 recipes** (`vent_gas_cracking`, `irradiated_salt_washing`, `heavy_water_electrolysis`, `irradiated_ash_washing`, `fused_crystal_sheet`, `helium_roast_iron`/`copper`, `catalytic_fusion_capsule`).
+- **Three New Ponder Lessons & Connected Bank Art:** `flash_exchanger`, `thermal_accumulator`, and `pacer_byproducts` (**`21` Ponder scenes total**), nine connected panel sheets for Exchangers/Accumulators, updated `Heat Exchanger` & `Mega Steam Turbine` (`131,072 SU` @ `64 RPM` on `supercritical_steam`, up to `524,288 SU` on 3-stage stacks), and an upgraded `pacer-showcase.nbt` campus (`55×42×54`, zero Creative Motors, automated `ColdSaltTank` priority return).
+- **Opt-In Diagnostic Snapshots:** `pacer.diagnosticSnapshots` (default `false`) logs `PACER_DIAG` on pulses, phase transitions, and waiting-reason changes while keeping routine ticks quiet.
+
+### Changed
+- Raised primary & dome gas cap from `4,000` to `16,000 mB` (relief at `90%` → `75%`; scrubber recovered tank stays `4,000 mB`).
+- Console `blockingReasons()` and `projectedTierLabel()` now report **all simultaneous blockers** (salt shortage, heat headroom, gas cap, valve reopen) in Goggles and Display Links.
+- Expanded `Wellhead Flange` to `4` fluid tank slots (virtual filtered tank `3` exposes `critical_molten_salt` at `heatTier >= 4` from the shared hot pool).
+- Updated `PACER Operator's Manual` pages `8`/`10`/`11`/`12`, `ModTooltips`, `ModDisplaySources`, JEI (`PacerCategory` includes `Catalytic Fusion Capsule`), and modpack docs.
+- `PacerVersion: 3` migration preserves `bounds`, `cold`, `hot`, `pressure`, and `HeatBudget` from `v2.0` saves (`HeatStore` resets to `0` to avoid double-counting).
+
+### Fixed
+- **Critical `Thermal Accumulator` data-loss fix:** `onRemovedFromPool()` now partitions strictly by `controllerPos` with a `visited` set and single `donor` so adjacent banks never swallow satellites before heat/salt transfers.
+- Preserved `OutputMode` across reloads (`HeatExchanger` / `FlashExchanger`), prevented `PowerPort.read()` from wiping valid steam buffers, fixed unloaded-chunk controller guards, `reverseTravel` persistence, combined `cold+hot` salt capacity clamping, and `MegaTurbineBlockEntity.comparator()` scaling on Tier-1 steam.
+- Auto-formed `FlashExchanger` and `ThermalAccumulator` multiblocks on tick 1 after schematic/template pastes missing `"Controller"`.
+- Fixed `PacerConsoleBlock.canDisconnect()` to require `helium3() == 0`, fixed unlinked `CATALYTIC` drop blast power in `PacerPortBlockEntity`, fixed 3 blocked `y=26` overhead gaps and `irradiated_ash` extraction in `pacer-showcase.nbt`, and reconciled `tools/foundry.cjs` + `tools/pacer.cjs` with `FoundryModels.java`.
+
 ## [2.0.0] - 2026-12-28
 
 ### Upgrade notice

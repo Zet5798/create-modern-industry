@@ -1,36 +1,42 @@
-# Create: Modern Industry 2.0.0
+# Create: Modern Industry 2.1.0
 
-Minecraft 1.21.1 · NeoForge · Requires Create · JEI optional
+Minecraft 1.21.1 · NeoForge 21.1.172+ · Create 6.0.4–6.0.10+ · JEI optional
 
 ![Cold-start PACER installation](docs/curseforge/media/01-pacer-surface.png)
 
+**PACER 2.1** introduces a decoupled thermal reservoir with glowing cavity walls, **Flash Exchanger** & **Thermal Accumulator** multiblock banks, the high-pressure steam ladder (`Pressurized Steam` / `Supercritical Steam`), **Phase 3 byproducts** (`Heavy Water`, `Helium-3`, `Irradiated Salt`/`Ash`, `Fused Salt Crystal`, **Catalytic Fusion Capsules**), Shockwave v2, 3 new Ponder lessons (**21 total**), and critical bank/interlock/diagnostic fixes.
+
 ## Before upgrading
 
-**Back up your world.** An existing 1.x chamber will enter Standby. Stop the charge feed, take stored charges from the old Console with an empty hand and drain fluids before dismantling it. Use empty buckets for whole buckets and pump from below for the rest. [Recovery and rebuild guide](docs/PACER_V2.md#recover-a-102-plant)
+**Back up your world.**
+- Existing `2.0` PACER plants migrate automatically to `PacerVersion: 3` (preserving `bounds`, `cold`, `hot`, `pressure`, and `HeatBudget`; `HeatStore` starts at `0` to avoid double-counting).
+- Existing `1.x` freestanding chambers still enter `Standby` — see the [recovery guide](docs/PACER_V2.md#recover-a-102-plant).
+- Install a single copy of `modernindustry-2.1.0.jar` on both client and server. Use NeoForge `21.1.219+` for Create `6.0.10`.
+- Craft a fresh **PACER Operator's Manual** (`Book` + `Redstone` + `Salt`) for the updated pages.
 
-Install a single copy of `modernindustry-2.0.0.jar` on both client and server. Use NeoForge 21.1.219 or later for Create 6.0.10. Replace old schematic copies and craft a fresh Operator’s Manual from a Book, Redstone and Salt.
+## Highlights
 
-## Building the new plant
+- **Thermal Reservoir & Glowing Walls:** detonation heat (`heatStore` / `maxHeatStore`) is decoupled from the molten salt carrier loop, with glowing `heat_level` (`0–4`) on `Armored Viewport` and `Borehole Casing` and chunk-load-aware ambient loss.
+- **Multiblock Thermal Banks:** `Flash Exchanger` (`PRESSURIZED_STEAM` / `SUPERCRITICAL_STEAM`, up to `6` tubes, `Critical Molten Salt` support via `Wellhead Flange` tank `3`) and `Thermal Accumulator` (thermal battery with `Threshold Switch` comparator).
+- **Byproducts & Catalytic Fusion:** **Residue Sump Drain** (`4×64` extract-only residue buffer), `Gas Scrubber` `DOWN`-only `Helium-3` port (`4,000 mB`), **`Catalytic Fusion Capsule`** (`3.75×` `STANDARD` heat, `250 mB` vent gas), **Shockwave v2**, and **8 new recipes** (`vent_gas_cracking`, `irradiated_salt_washing`, `heavy_water_electrolysis`, `irradiated_ash_washing`, `fused_crystal_sheet`, `helium_roast_iron`/`copper`, `catalytic_fusion_capsule`).
+- **17 Fluids (all with buckets):** 8 placeable liquids + 9 virtual gases (`+critical_molten_salt`, `heavy_water`, `pressurized_steam`, `supercritical_steam`, `helium_3`).
+- **Power Scaling:** `16,000 mB` primary/dome gas cap; `5×5×1` `Mega Steam Turbine` rated at **`131,072 SU` @ `64 RPM`** per stage on `supercritical_steam` (3-stage stacks reach `524,288 SU`).
+- **Diagnostics & Reliability:** simultaneous `blockingReasons()` + `projectedTierLabel()` in Goggles & Display Links, opt-in `pacer.diagnosticSnapshots`, critical `ThermalAccumulator.onRemovedFromPool()` adjacent-bank data-loss fix, `OutputMode` reload preservation, schematic auto-form without `"Controller"`, and upgraded `pacer-showcase.nbt` (`55×42×54`, zero Creative Motors).
+- **21 Ponder lessons**, **19 advancements**, connected Exchanger/Accumulator/panel art, and updated [docs/PACER_V2.md](docs/PACER_V2.md) / [docs/MODPACK_API.md](docs/MODPACK_API.md) / [docs/BALANCE.md](docs/BALANCE.md).
 
-- Find Rock Salt with the Probe. Run a Cavity Dissolver with rotation and water, or dig a lined cavity. Fit 8–96 casing rings and wrench a window open to see the drop.
-- Build a sealed surface room around the controls and a Primary Heat Exchanger. The Flange takes cooled salt. The Blast Valve feeds the hot line. Use the Relief Valve, Scrubber and Create instruments to manage gas.
-- Send steam to the turbines and cool the exhaust in connected Reaction Vats. At 16 rings a bank can boil 212 mB of water per 100 mB of hot salt. At 96 rings it can boil 330 mB.
-- Run in Assisted or wire the two Manual inputs. **Wait for the seal before activating the Breech.** An early pulse or an unlinked Breech can drop a live charge.
-- Hold W on the Wellhead Flange for the new dome lesson. All eight PACER lessons and the 12-page book cover the surface design.
+[Full change history](CHANGELOG.md) · [Operator guide](docs/PACER_V2.md) · [Modpack API](docs/MODPACK_API.md) · [Showcase schematic](docs/schematics/pacer-showcase.nbt)
 
-[Build guide](docs/PACER.md) · [Tested startup sequence](docs/PACER_SELF_POWERED.md) · [Brick](docs/schematics/pacer-brick.nbt) · [Paper](docs/schematics/pacer-paper.nbt) · [Full change history](CHANGELOG.md)
-
-## Local release checks
+## Release Verification
 
 | Check | Result |
 |---|---|
-| Offline data generation and build | Passed on Java 21. The JAR excludes test classes, test structures and data caches. |
-| Create 6.0.4-73 · NeoForge 21.1.172 | 158 of 158 GameTests passed (including dome volume/overflow feedback, nozzle wall marker, and Heat Exchanger dry-port hints). Dedicated server reached `Done (0.566s)!` (`2857` recipes, `2521` advancements, zero errors). |
-| Create 6.0.10 · NeoForge 21.1.219 | All 102 imports resolved. Earlier packaged client check matched all 256 connected texture cases and loaded all 34 tooltip descriptions. |
-| Client with shaders off | All 18 Ponder scenes finished. Captured 103 keyframes and verified that the three component lessons open first. |
+| `./gradlew runData --offline` | PASS (`written: 1`, `removed stale: 0`, `297` generated files) |
+| `./gradlew build --offline` | PASS (`build/libs/modernindustry-2.1.0.jar`, `1.4M`, `974` entries) |
+| `./gradlew runGameTestServer --offline` | **183/183 required tests passed** (`1.237 min`; `PACER steady state full load 301/301`, `SU=131072+10240`, `reversals=4`, `sc=8564 mB`) |
+| `timeout 90s ./gradlew runServer --offline` | **`Done (0.786s)!`** (`2870` recipes, `2523` advancements, zero errors or client-class leaks) |
+| Create `6.0.10` / Ponder `1.0.82` import check | `Imports: 102 Missing in Create 6.0.10: []` |
+| Release JAR audit | `version = "2.1.0"`, `logo.png` present, `21` Ponder NBTs, `0` `gametest` / `structure` / `.cache` entries |
 
-**Earlier T10 checkpoint** · The previous build passed 155 packaged tests on Create 6.0.10 including two schematic replays. Both unrotated schematics started with empty tanks. After pump filling and a hand start, each ran ten pulses without Creative Motors and delivered 75,776 SU gross across the five turbines. Each retained 12,000 mB of water and 6,000 mB of salt and recovered 2,500 mB of Vent Gas. The replay used Create’s template loader in a clear test area. It did not run a survival Schematicannon.
+The SHA-256 checksum for `build/libs/modernindustry-2.1.0.jar` is `79db55d6356f3867bf7b9756bc8d90f1abf6c4ec4718d6970c409cc276883f91`.
 
-[Current verification](docs/diagnostics/foundry-review.txt) · [Earlier T10 record](docs/diagnostics/pacer-v2-release.txt) · [CurseForge kit](docs/curseforge/PUBLISH_CHECKLIST.md)
-
-The SHA-256 checksum for `build/libs/modernindustry-2.0.0.jar` is `a323beffa9bb3b7f5f44460108f6af828109f3854a525888d6d5099c76aa95b3`.
+*(Live `runClient` shader-free playback of all 21 Ponder scenes and sustained multi-pulse plant runs from Section 2B of [docs/PACER_21_REMAINING_WORK.md](docs/PACER_21_REMAINING_WORK.md) were not re-run in this release pass.)*

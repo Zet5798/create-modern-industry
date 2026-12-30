@@ -1,0 +1,23 @@
+{
+  "type": "modernindustry:vat_cooling",
+  "fluid_ingredients": [
+    {
+      "fluid": "modernindustry:pressurized_steam",
+      "amount": 1
+    }
+  ],
+  "fluid_results": [
+    {
+      "id": "modernindustry:steam",
+      "amount": 1
+    }
+  ],
+  "processing_time": 60,
+  "min_cooling_tier": "air",
+  "neoforge:conditions": [
+    {
+      "type": "modernindustry:pacer_enabled",
+      "group": "cooling"
+    }
+  ]
+}

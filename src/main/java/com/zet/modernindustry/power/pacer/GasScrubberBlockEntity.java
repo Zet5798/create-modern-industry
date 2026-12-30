@@ -22,6 +22,9 @@ public final class GasScrubberBlockEntity extends KineticBlockEntity {
     public static final int CAPACITY = 4000;
     private final PowerPort recovered = new PowerPort(CAPACITY, false,
             stack -> stack.getFluid() == ModFluids.VENT_GAS.getSource(), () -> !isRemoved(), this::changed);
+    // Dedicated DOWN-only port for Helium-3 discovery yield so single-fluid VENT_GAS pipes never mix.
+    private final PowerPort helium3 = new PowerPort(CAPACITY, false,
+            stack -> stack.getFluid() == ModFluids.HELIUM_3.getSource(), () -> !isRemoved(), this::changed);
     private final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
     private double fraction;
     private int recoveredThisSecond;
@@ -33,12 +36,15 @@ public final class GasScrubberBlockEntity extends KineticBlockEntity {
     }
 
     public int getGasAmount() { return recovered.amount(); }
+    public int getHelium3Amount() { return helium3.amount(); }
     public int getRecoveryRate() { return measuredRate; }
     public int comparator() { return recovered.comparator(); }
 
     @Nullable
     public IFluidHandler getFluidHandler(@Nullable Direction side) {
-        return side == Direction.UP ? recovered : null;
+        if (side == Direction.UP) return recovered;
+        if (side == Direction.DOWN) return helium3;
+        return null;
     }
 
     @Nullable
@@ -64,7 +70,7 @@ public final class GasScrubberBlockEntity extends KineticBlockEntity {
         if (level == null || level.isClientSide)
             return;
         float speed = Math.min(256, Math.abs(getSpeed()));
-        if (speed > 0 && recovered.space() > 0) {
+        if (speed > 0 && (recovered.space() > 0 || helium3.space() > 0)) {
             var console = console();
             if (console != null) {
                 // Fractional throughput carries at low RPM. Unused whole units
@@ -76,11 +82,22 @@ public final class GasScrubberBlockEntity extends KineticBlockEntity {
                     level.blockEntityChanged(worldPosition);
                 }
                 if (whole > 0) {
-                    int moved = console.recoverGas(worldPosition, Math.min(whole, recovered.space()));
-                    if (moved > 0) {
-                        recovered.credit(ModFluids.VENT_GAS.getSource(), moved);
-                        recoveredThisSecond += moved;
-                        changed();
+                    int budget = whole;
+                    if (recovered.space() > 0) {
+                        int moved = console.recoverGas(worldPosition, Math.min(budget, recovered.space()));
+                        if (moved > 0) {
+                            recovered.credit(ModFluids.VENT_GAS.getSource(), moved);
+                            recoveredThisSecond += moved;
+                            budget -= moved;
+                            changed();
+                        }
+                    }
+                    if (budget > 0 && helium3.space() > 0) {
+                        int heMoved = console.recoverHelium3(worldPosition, Math.min(budget, helium3.space()));
+                        if (heMoved > 0) {
+                            helium3.credit(ModFluids.HELIUM_3.getSource(), heMoved);
+                            changed();
+                        }
                     }
                 }
             }
@@ -102,6 +119,8 @@ public final class GasScrubberBlockEntity extends KineticBlockEntity {
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         super.addToGoggleTooltip(tooltip, sneaking);
         tooltip.add(Component.translatable("modernindustry.pacer.scrubber.gas", getGasAmount(), CAPACITY, getRecoveryRate()));
+        if (getHelium3Amount() > 0)
+            tooltip.add(Component.translatable("modernindustry.pacer.scrubber.helium3", getHelium3Amount(), CAPACITY));
         var console = console();
         if (console == null)
             tooltip.add(Component.translatable("modernindustry.pacer.scrubber.mount"));
@@ -114,6 +133,7 @@ public final class GasScrubberBlockEntity extends KineticBlockEntity {
     protected void write(CompoundTag tag, HolderLookup.Provider registry, boolean clientPacket) {
         super.write(tag, registry, clientPacket);
         recovered.write(tag, "Recovered", registry);
+        helium3.write(tag, "Helium3", registry);
         tag.putDouble("Fraction", fraction);
         if (clientPacket)
             tag.putInt("Rate", measuredRate);
@@ -123,6 +143,7 @@ public final class GasScrubberBlockEntity extends KineticBlockEntity {
     protected void read(CompoundTag tag, HolderLookup.Provider registry, boolean clientPacket) {
         super.read(tag, registry, clientPacket);
         recovered.read(tag, "Recovered", registry);
+        helium3.read(tag, "Helium3", registry);
         double value = tag.getDouble("Fraction");
         fraction = value >= 0 && value < 1 ? value : 0;
         measuredRate = clientPacket ? Math.max(0, tag.getInt("Rate")) : 0;

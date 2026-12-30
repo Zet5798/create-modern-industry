@@ -12,11 +12,13 @@ import com.zet.modernindustry.power.FuelBurnerBlockEntity;
 import com.zet.modernindustry.power.FuelEngineBlockEntity;
 import com.zet.modernindustry.power.IndustrialTurbineBlockEntity;
 import com.zet.modernindustry.power.ReactionVatBlockEntity;
+import com.zet.modernindustry.power.pacer.FlashExchangerBlockEntity;
 import com.zet.modernindustry.power.pacer.GasScrubberBlockEntity;
 import com.zet.modernindustry.power.pacer.HeatExchangerBlockEntity;
 import com.zet.modernindustry.power.pacer.MegaTurbineBlockEntity;
 import com.zet.modernindustry.power.pacer.PacerConsoleBlockEntity;
 import com.zet.modernindustry.power.pacer.PressureReliefValveBlockEntity;
+import com.zet.modernindustry.power.pacer.ThermalAccumulatorBlockEntity;
 import com.zet.modernindustry.power.pacer.WellheadFlangeBlockEntity;
 import com.zet.modernindustry.registry.ModBlocks;
 import com.zet.modernindustry.registry.PacerBlocks;
@@ -58,6 +60,8 @@ public final class ModDisplaySources {
         DisplaySource.BY_BLOCK.add(PacerBlocks.WELLHEAD_FLANGE.get(), PACER.get());
         DisplaySource.BY_BLOCK.add(PacerBlocks.PRESSURE_RELIEF_VALVE.get(), PACER.get());
         DisplaySource.BY_BLOCK.add(PacerBlocks.HEAT_EXCHANGER.get(), PACER.get());
+        DisplaySource.BY_BLOCK.add(PacerBlocks.FLASH_EXCHANGER.get(), PACER.get());
+        DisplaySource.BY_BLOCK.add(PacerBlocks.THERMAL_ACCUMULATOR.get(), PACER.get());
         DisplaySource.BY_BLOCK.add(PacerBlocks.MEGA_TURBINE.get(), PACER.get());
         DisplaySource.BY_BLOCK.add(PacerBlocks.GAS_SCRUBBER.get(), PACER.get());
         DisplaySource.BY_BLOCK.add(ModBlocks.REACTION_VAT.get(), REACTION_VAT.get());
@@ -91,25 +95,98 @@ public final class ModDisplaySources {
             return switch (context.getSourceBlockEntity()) {
                 case WellheadFlangeBlockEntity head -> {
                     var c = head.displayConsole();
-                    yield c == null ? List.of(Component.translatable("modernindustry.pacer.wellhead.unlinked"))
-                            : List.of(c.domeLabel(), c.riserLabel(), c.status().copy(), c.modeLabel().copy());
+                    if (c == null) yield List.of(Component.translatable("modernindustry.pacer.wellhead.unlinked"));
+                    var rows = new java.util.ArrayList<MutableComponent>();
+                    rows.add(c.domeLabel());
+                    rows.add(c.riserLabel());
+                    rows.add(c.status().copy());
+                    rows.add(c.modeLabel().copy());
+                    rows.add(c.thermalLabel());
+                    if (c.phase() == PacerConsoleBlockEntity.Phase.IDLE) {
+                        var blockers = c.blockingReasons();
+                        for (int i = 1; i < blockers.size(); i++) rows.add(blockers.get(i).copy());
+                    }
+                    yield rows;
                 }
                 case PressureReliefValveBlockEntity valve -> List.of(valve.sealLabel(), valve.pressureLabel());
-                case PacerConsoleBlockEntity c -> List.of(c.modeLabel().copy(), c.status().copy(),
-                        c.domeLabel(), c.riserLabel(),
-                        Component.literal("Cold " + c.coldSalt() + " / hot " + c.hotSalt() + " mB"),
-                        Component.literal("Gas " + c.gas() + " mB · " + c.chargeCount() + " charges"), c.driveLabel().copy());
-                case HeatExchangerBlockEntity e -> List.of(Component.literal(e.getSteamRate() + " mB/s steam"),
-                        Component.literal("Hot " + e.getHotAmount() + " / water " + e.getWaterAmount() + " mB"));
+                case PacerConsoleBlockEntity c -> {
+                    var rows = new java.util.ArrayList<MutableComponent>();
+                    rows.add(c.modeLabel().copy());
+                    rows.add(c.status().copy());
+                    if (c.phase() == PacerConsoleBlockEntity.Phase.IDLE) {
+                        var blockers = c.blockingReasons();
+                        for (int i = 1; i < blockers.size(); i++) rows.add(blockers.get(i).copy());
+                    }
+                    rows.add(c.domeLabel());
+                    rows.add(c.thermalLabel());
+                    var projected = c.projectedTierLabel();
+                    if (projected != null) rows.add(projected);
+                    rows.add(c.riserLabel());
+                    rows.add(Component.translatable("modernindustry.pacer.salt",
+                            c.coldSalt(), c.hotSalt(), PacerConsoleBlockEntity.SALT_CAPACITY));
+                    rows.add(Component.translatable("modernindustry.pacer.buffer",
+                            c.gas(), PacerConsoleBlockEntity.gasCapacity(), c.chargeCount()));
+                    if (c.helium3() > 0)
+                        rows.add(Component.translatable("modernindustry.pacer.scrubber.helium3",
+                                c.helium3(), GasScrubberBlockEntity.CAPACITY));
+                    yield rows;
+                }
+                case HeatExchangerBlockEntity e -> List.of(
+                        Component.translatable("modernindustry.pacer.hx.mode."
+                                + (e.getOutputMode() == HeatExchangerBlockEntity.OutputMode.SUPERCRITICAL_STEAM
+                                        ? "supercritical" : "steam")),
+                        Component.translatable("modernindustry.pacer.hx.rate", e.getSteamRate()),
+                        Component.translatable("modernindustry.pacer.hx.salt", e.getHotAmount(), e.getColdAmount()),
+                        Component.translatable("modernindustry.pacer.hx.water", e.getWaterAmount(), e.getSteamAmount()));
                 case GasScrubberBlockEntity s -> {
                     var c = s.console();
-                    var gas = Component.literal("Vent Gas " + s.getGasAmount() + " mB");
-                    var rate = Component.literal(s.getRecoveryRate() + " mB/s");
-                    yield c == null ? List.of(gas, rate) : List.of(gas, rate, c.modeLabel().copy(),
-                            c.status().copy(), c.domeLabel(), c.riserLabel(), c.driveLabel().copy());
+                    var rows = new java.util.ArrayList<MutableComponent>();
+                    rows.add(Component.translatable("modernindustry.pacer.scrubber.gas",
+                            s.getGasAmount(), GasScrubberBlockEntity.CAPACITY, s.getRecoveryRate()));
+                    if (s.getHelium3Amount() > 0)
+                        rows.add(Component.translatable("modernindustry.pacer.scrubber.helium3",
+                                s.getHelium3Amount(), GasScrubberBlockEntity.CAPACITY));
+                    if (c == null) {
+                        rows.add(Component.translatable("modernindustry.pacer.scrubber.mount"));
+                    } else {
+                        rows.add(c.modeLabel().copy());
+                        rows.add(c.status().copy());
+                        rows.add(c.domeLabel());
+                        rows.add(c.thermalLabel());
+                        rows.add(c.riserLabel());
+                        rows.add(c.driveLabel().copy());
+                    }
+                    yield rows;
                 }
-                case MegaTurbineBlockEntity m -> List.of(Component.literal((int) m.getAllocatedSu() + " SU"),
-                        Component.literal("Steam " + m.getSteamAmount() + " / spent " + m.getExhaustAmount() + " mB"));
+                case FlashExchangerBlockEntity f -> {
+                    if (!f.isControllerLoaded())
+                        yield List.of(Component.translatable("modernindustry.pacer.unloaded"));
+                    var rows = new java.util.ArrayList<MutableComponent>();
+                    rows.add(Component.translatable("modernindustry.pacer.flash.mode." + f.getOutputMode().key));
+                    rows.add(Component.translatable("modernindustry.pacer.flash.pool", f.getPoolSize(), f.getSteamRate()));
+                    rows.add(Component.translatable("modernindustry.pacer.hx.salt", f.getHotAmount(), f.getColdAmount()));
+                    rows.add(Component.translatable("modernindustry.pacer.hx.water", f.getWaterAmount(), f.getSteamAmount()));
+                    if (f.isUnavailable())
+                        rows.add(Component.translatable("modernindustry.pacer.flash.unavailable"));
+                    else if (f.isPausedThreshold())
+                        rows.add(Component.translatable("modernindustry.pacer.flash.threshold",
+                                f.getOutputMode().minHeatPercent));
+                    yield rows;
+                }
+                case ThermalAccumulatorBlockEntity a -> !a.isControllerLoaded()
+                        ? List.of(Component.translatable("modernindustry.pacer.unloaded"))
+                        : List.of(
+                                Component.translatable("modernindustry.pacer.accumulator.header",
+                                        a.getPoolSize(), a.heatPercent()),
+                                Component.translatable("modernindustry.pacer.accumulator.heat",
+                                        a.coreTempK(), a.getHeatStore(), a.getMaxHeatStore()),
+                                Component.translatable("modernindustry.pacer.accumulator.salt",
+                                        a.getColdSalt(), a.getHotSalt(), a.getSaltCapacity()));
+                case MegaTurbineBlockEntity m -> List.of(
+                        Component.translatable("modernindustry.pacer.mega.output",
+                                Math.round(m.getAllocatedSu()), (int) m.getGeneratedSpeed()),
+                        Component.translatable("modernindustry.pacer.mega.steam",
+                                m.getSteamAmount(), m.getExhaustAmount()));
                 case null, default -> EMPTY;
             };
         }

@@ -56,6 +56,22 @@ public final class ModItems {
     public static final ItemEntry<SequencedAssemblyItem> INCOMPLETE_FUSION_CAPSULE =
             ModernIndustry.REGISTRATE.item("incomplete_fusion_capsule", SequencedAssemblyItem::new).register();
 
+    // PACER 2.1 Phase 3 detonation residue & catalytic aneutronic capsule.
+    public static final ItemEntry<Item> IRRADIATED_SALT =
+            ModernIndustry.REGISTRATE.item("irradiated_salt", Item::new).register();
+
+    public static final ItemEntry<Item> IRRADIATED_ASH =
+            ModernIndustry.REGISTRATE.item("irradiated_ash", Item::new).register();
+
+    public static final ItemEntry<Item> FUSED_SALT_CRYSTAL =
+            ModernIndustry.REGISTRATE.item("fused_salt_crystal", Item::new).register();
+
+    public static final ItemEntry<Item> CATALYTIC_FUSION_CAPSULE =
+            ModernIndustry.REGISTRATE.item("catalytic_fusion_capsule", Item::new).properties(p -> p.stacksTo(8)).register();
+
+    public static final ItemEntry<SequencedAssemblyItem> INCOMPLETE_CATALYTIC_CAPSULE =
+            ModernIndustry.REGISTRATE.item("incomplete_catalytic_capsule", SequencedAssemblyItem::new).register();
+
     /** Prospects already-loaded chunks for subterranean Rock Salt domes without forcing chunk gen. */
     public static final ItemEntry<com.zet.modernindustry.power.pacer.SaltDomeProbeItem> SALT_DOME_PROBE =
             ModernIndustry.REGISTRATE.item("salt_dome_probe", com.zet.modernindustry.power.pacer.SaltDomeProbeItem::new)

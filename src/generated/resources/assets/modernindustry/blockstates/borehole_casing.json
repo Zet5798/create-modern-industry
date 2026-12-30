@@ -1,16 +1,85 @@
 {
-  "variants": {
-    "assembled=false,windowed=false": {
-      "model": "modernindustry:block/borehole_casing"
+  "multipart": [
+    {
+      "apply": {
+        "model": "modernindustry:block/borehole_casing"
+      },
+      "when": {
+        "assembled": "false",
+        "windowed": "false"
+      }
     },
-    "assembled=false,windowed=true": {
-      "model": "modernindustry:block/borehole_casing_windowed"
+    {
+      "apply": {
+        "model": "modernindustry:block/borehole_casing_assembled"
+      },
+      "when": {
+        "assembled": "true",
+        "windowed": "false"
+      }
     },
-    "assembled=true,windowed=false": {
-      "model": "modernindustry:block/borehole_casing_assembled"
+    {
+      "apply": {
+        "model": "modernindustry:block/borehole_casing_windowed"
+      },
+      "when": {
+        "assembled": "false",
+        "windowed": "true"
+      }
     },
-    "assembled=true,windowed=true": {
-      "model": "modernindustry:block/borehole_casing_windowed_assembled"
+    {
+      "apply": {
+        "model": "modernindustry:block/borehole_casing_windowed_assembled"
+      },
+      "when": {
+        "assembled": "true",
+        "windowed": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/casing_heat_0"
+      },
+      "when": {
+        "assembled": "true",
+        "heat_level": "0"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/casing_heat_1"
+      },
+      "when": {
+        "assembled": "true",
+        "heat_level": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/casing_heat_2"
+      },
+      "when": {
+        "assembled": "true",
+        "heat_level": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/casing_heat_3"
+      },
+      "when": {
+        "assembled": "true",
+        "heat_level": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "modernindustry:block/casing_heat_4"
+      },
+      "when": {
+        "assembled": "true",
+        "heat_level": "4"
+      }
     }
-  }
+  ]
 }

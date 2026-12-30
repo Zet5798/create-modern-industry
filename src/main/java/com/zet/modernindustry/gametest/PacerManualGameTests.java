@@ -85,9 +85,13 @@ public final class PacerManualGameTests {
                 h.assertTrue(!visible.isBlank() && visible.length() <= 260 && !visible.contains("%"),
                         "Invalid manual page text for " + key + " (len=" + visible.length() + ")");
             }
-            var chapters = Map.of("pacer_cavity", 8, "pacer_dome", 10, "pacer_power", 9,
-                    "pacer_manual", 10, "pacer_mega", 6, "cavity_dissolver", 6,
-                    "drop_breech", 5, "pressure_relief_valve", 5);
+            var chapters = Map.ofEntries(
+                    Map.entry("pacer_cavity", 8), Map.entry("pacer_dome", 10),
+                    Map.entry("pacer_power", 9), Map.entry("pacer_manual", 10),
+                    Map.entry("pacer_mega", 6), Map.entry("cavity_dissolver", 6),
+                    Map.entry("drop_breech", 5), Map.entry("pressure_relief_valve", 5),
+                    Map.entry("flash_exchanger", 4), Map.entry("thermal_accumulator", 4),
+                    Map.entry("pacer_byproducts", 5));
             for (var entry : chapters.entrySet()) {
                 String id = entry.getKey();
                 String prefix = "modernindustry.ponder." + id + ".";

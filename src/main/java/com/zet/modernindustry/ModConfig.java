@@ -100,6 +100,23 @@ public final class ModConfig {
     public static final ModConfigSpec.DoubleValue PACER_DISSOLVER_STRESS_IMPACT;
     public static final ModConfigSpec.IntValue PACER_DISSOLVER_WATER_PER_BLOCK;
     public static final ModConfigSpec.IntValue PACER_DISSOLVER_SALT_YIELD;
+    // PACER 2.1 versioned keys (keeps existing 2.0 TOML files predictable while delivering 1-day bomb energy).
+    public static final ModConfigSpec.IntValue PACER_CAVITY_HEAT_PER_STANDARD_CHARGE;
+    public static final ModConfigSpec.DoubleValue PACER_CAVITY_HEAT_MAX_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue PACER_CAVITY_HEAT_AMBIENT_LOSS_PER_DAY;
+    public static final ModConfigSpec.DoubleValue PACER_NATURAL_DOME_BONUS_MULTIPLIER;
+    public static final ModConfigSpec.IntValue PACER_EXCHANGER_MAX_SALT_PER_SEC;
+    public static final ModConfigSpec.IntValue PACER_EXCHANGER_BASE_STEAM_PER_HUNDRED;
+    public static final ModConfigSpec.IntValue PACER_GAS_CAPACITY_MB;
+    public static final ModConfigSpec.DoubleValue PACER_MEGA_TURBINE_TIER1_SU;
+    public static final ModConfigSpec.IntValue PACER_MEGA_TURBINE_TIER1_DRAIN_PER_TICK;
+    // PACER 2.1 Phase 2 keys: Flash Exchanger, Thermal Accumulator, compound Mega Turbine & multi-stage bonus.
+    public static final ModConfigSpec.IntValue PACER_FLASH_EXCHANGER_SALT_PER_BLOCK_PER_SEC;
+    public static final ModConfigSpec.IntValue PACER_THERMAL_ACCUMULATOR_CAPACITY_PER_BLOCK;
+    public static final ModConfigSpec.DoubleValue PACER_THERMAL_ACCUMULATOR_LOSS_PER_DAY;
+    public static final ModConfigSpec.DoubleValue PACER_MEGA_TURBINE_TIER2_SU;
+    public static final ModConfigSpec.DoubleValue PACER_MEGA_TURBINE_STAGE_BONUS;
+    public static final ModConfigSpec.BooleanValue PACER_DIAGNOSTIC_SNAPSHOTS;
     public static final ModConfigSpec.BooleanValue RECIPE_PACER_SALT;
     public static final ModConfigSpec.BooleanValue RECIPE_PACER_STANDARD;
     public static final ModConfigSpec.BooleanValue RECIPE_PACER_CAPSULE;
@@ -249,8 +266,11 @@ public final class ModConfig {
         PACER_CONCRETE_BACKING_MULTIPLIER = builder.defineInRange("concreteBackingMultiplier", 1.15, 1.0, 2.0);
         PACER_PULSE_COOLDOWN_TICKS = builder.defineInRange("pulseCooldownTicks", 200, 40, 1200);
         PACER_BLAST_VALVE_CLOSE_TICKS = builder.defineInRange("blastValveCloseTicks", 45, 10, 200);
-        PACER_MEGA_TURBINE_MAX_SU = builder.defineInRange("megaTurbineMaxSu", 65536.0, 1024.0, 262144.0);
-        PACER_MEGA_TURBINE_STEAM_DRAIN_PER_TICK = builder.defineInRange("megaTurbineSteamDrainPerTick", 8, 1, 200);
+        // DEPRECATED v2.0 keys retained for existing TOML compatibility; accessors now read megaTurbineTier1*.
+        PACER_MEGA_TURBINE_MAX_SU = builder.comment("DEPRECATED (v2.0): unused; see megaTurbineTier1Su.")
+                .defineInRange("megaTurbineMaxSu", 65536.0, 1024.0, 262144.0);
+        PACER_MEGA_TURBINE_STEAM_DRAIN_PER_TICK = builder.comment("DEPRECATED (v2.0): unused; see megaTurbineTier1DrainPerTick.")
+                .defineInRange("megaTurbineSteamDrainPerTick", 8, 1, 200);
         PACER_GAS_SCRUBBER_STRESS_IMPACT = builder.defineInRange("gasScrubberStressImpact", 8.0, 0.0, 256.0);
         PACER_GAS_SCRUBBER_RATE = builder.defineInRange("gasScrubberRate", 10, 1, 1000);
         PACER_SHAKE = builder.define("shake", true);
@@ -277,6 +297,51 @@ public final class ModConfig {
         PACER_DISSOLVER_SALT_YIELD = builder
                 .comment("Salt items yielded per Rock Salt block dissolved by the Cavity Dissolver.")
                 .defineInRange("dissolverSaltYield", 4, 1, 4);
+        PACER_CAVITY_HEAT_PER_STANDARD_CHARGE = builder
+                .comment("PACER 2.1: cavity thermal charge (heat-eq units) injected by one unbacked 7x7x7 Standard charge.")
+                .defineInRange("cavityHeatPerStandardCharge", 30000, 1000, 500000);
+        PACER_CAVITY_HEAT_MAX_MULTIPLIER = builder
+                .comment("PACER 2.1: maximum cavity heat capacity as a multiple of one High-Yield pulse.")
+                .defineInRange("cavityHeatMaxMultiplier", 4.0, 1.0, 16.0);
+        PACER_CAVITY_HEAT_AMBIENT_LOSS_PER_DAY = builder
+                .comment("PACER 2.1: fraction of cavity heat lost per Minecraft day (24,000 ticks) while loaded. 0 disables loss.")
+                .defineInRange("cavityHeatAmbientLossPerDay", 0.10, 0.0, 0.50);
+        PACER_NATURAL_DOME_BONUS_MULTIPLIER = builder
+                .comment("PACER 2.1: thermal multiplier for unlined natural Rock Salt cavities.")
+                .defineInRange("naturalDomeBonusMultiplier", 1.35, 1.0, 3.0);
+        PACER_EXCHANGER_MAX_SALT_PER_SEC = builder
+                .comment("PACER 2.1: Heat Exchanger salt throughput (mB/s) at full supply.")
+                .defineInRange("exchangerMaxSaltPerSec", 200, 100, 800);
+        PACER_EXCHANGER_BASE_STEAM_PER_HUNDRED = builder
+                .comment("PACER 2.1: ordinary steam equivalent (mB) per 100 salt-eq before depth bonus (supercritical = 1/20th).")
+                .defineInRange("exchangerBaseSteamPerHundred", 400, 100, 1000);
+        PACER_GAS_CAPACITY_MB = builder
+                .comment("PACER 2.1: primary Vent Gas and dome pressure capacity (mB).")
+                .defineInRange("gasCapacityMb", 16000, 4000, 64000);
+        PACER_MEGA_TURBINE_TIER1_SU = builder
+                .comment("PACER 2.1: rated Mega Steam Turbine output (SU at 64 RPM).")
+                .defineInRange("megaTurbineTier1Su", 131072.0, 1024.0, 262144.0);
+        PACER_MEGA_TURBINE_TIER1_DRAIN_PER_TICK = builder
+                .comment("PACER 2.1: ordinary steam drain per tick at rated Mega output (capped at 128 = 1x 256 RPM Create pump).")
+                .defineInRange("megaTurbineTier1DrainPerTick", 16, 1, 128);
+        PACER_FLASH_EXCHANGER_SALT_PER_BLOCK_PER_SEC = builder
+                .comment("PACER 2.1 Phase 2: salt throughput (mB/s) per block in a Flash Exchanger multiblock.")
+                .defineInRange("flashExchangerSaltPerBlockPerSec", 400, 100, 1600);
+        PACER_THERMAL_ACCUMULATOR_CAPACITY_PER_BLOCK = builder
+                .comment("PACER 2.1 Phase 2: cavity heat-eq capacity per block in a Thermal Accumulator multiblock.")
+                .defineInRange("thermalAccumulatorCapacityPerBlock", 60000, 10000, 500000);
+        PACER_THERMAL_ACCUMULATOR_LOSS_PER_DAY = builder
+                .comment("PACER 2.1 Phase 2: fraction of stored heat lost per Minecraft day (24,000 ticks) in a Thermal Accumulator.")
+                .defineInRange("thermalAccumulatorLossPerDay", 0.02, 0.0, 0.25);
+        PACER_MEGA_TURBINE_TIER2_SU = builder
+                .comment("PACER 2.1 Phase 2: rated single-ring Mega Steam Turbine output (SU at 64 RPM) on supercritical steam (8 mB / 5t).")
+                .defineInRange("megaTurbineTier2Su", 262144.0, 1024.0, 524288.0);
+        PACER_MEGA_TURBINE_STAGE_BONUS = builder
+                .comment("PACER 2.1 Phase 2: fractional SU bonus per extra stacked rear turbine ring (up to 2 extra rings).")
+                .defineInRange("megaTurbineStageBonus", 0.50, 0.0, 1.0);
+        PACER_DIAGNOSTIC_SNAPSHOTS = builder
+                .comment("Opt-in structured log snapshot at each PACER pulse, phase transition, and waiting-reason change. Quiet during routine ticks.")
+                .define("diagnosticSnapshots", false);
         builder.pop();
 
         builder.push("recipes");
@@ -465,8 +530,21 @@ public final class ModConfig {
     public static double pacerConcreteBackingMultiplier() { return Math.clamp(PACER_CONCRETE_BACKING_MULTIPLIER.get(), 1.0, 2.0); }
     public static int pacerPulseCooldownTicks() { return Math.clamp(PACER_PULSE_COOLDOWN_TICKS.get(), 40, 1200); }
     public static int pacerBlastValveCloseTicks() { return Math.clamp(PACER_BLAST_VALVE_CLOSE_TICKS.get(), 10, 200); }
-    public static double megaTurbineMaxSu() { return Math.clamp(PACER_MEGA_TURBINE_MAX_SU.get(), 1024.0, 262144.0); }
-    public static int megaTurbineSteamDrainPerTick() { return Math.clamp(PACER_MEGA_TURBINE_STEAM_DRAIN_PER_TICK.get(), 1, 200); }
+    public static double megaTurbineMaxSu() { return Math.clamp(PACER_MEGA_TURBINE_TIER1_SU.get(), 1024.0, 262144.0); }
+    public static int megaTurbineSteamDrainPerTick() { return Math.clamp(PACER_MEGA_TURBINE_TIER1_DRAIN_PER_TICK.get(), 1, 128); }
+    public static int pacerFlashExchangerSaltPerBlockPerSec() { return Math.clamp(PACER_FLASH_EXCHANGER_SALT_PER_BLOCK_PER_SEC.get(), 100, 1600); }
+    public static int pacerThermalAccumulatorCapacityPerBlock() { return Math.clamp(PACER_THERMAL_ACCUMULATOR_CAPACITY_PER_BLOCK.get(), 10000, 500000); }
+    public static double pacerThermalAccumulatorLossPerDay() { return Math.clamp(PACER_THERMAL_ACCUMULATOR_LOSS_PER_DAY.get(), 0.0, 0.25); }
+    public static double megaTurbineTier2Su() { return Math.clamp(PACER_MEGA_TURBINE_TIER2_SU.get(), 1024.0, 524288.0); }
+    public static double megaTurbineStageBonus() { return Math.clamp(PACER_MEGA_TURBINE_STAGE_BONUS.get(), 0.0, 1.0); }
+    public static boolean pacerDiagnosticSnapshots() { return PACER_DIAGNOSTIC_SNAPSHOTS.get(); }
+    public static int pacerCavityHeatPerStandardCharge() { return Math.clamp(PACER_CAVITY_HEAT_PER_STANDARD_CHARGE.get(), 1000, 500000); }
+    public static double pacerCavityHeatMaxMultiplier() { return Math.clamp(PACER_CAVITY_HEAT_MAX_MULTIPLIER.get(), 1.0, 16.0); }
+    public static double pacerCavityAmbientLossPerDay() { return Math.clamp(PACER_CAVITY_HEAT_AMBIENT_LOSS_PER_DAY.get(), 0.0, 0.50); }
+    public static double pacerNaturalDomeBonusMultiplier() { return Math.clamp(PACER_NATURAL_DOME_BONUS_MULTIPLIER.get(), 1.0, 3.0); }
+    public static int pacerExchangerMaxSaltPerSec() { return Math.clamp(PACER_EXCHANGER_MAX_SALT_PER_SEC.get(), 100, 800); }
+    public static int pacerExchangerBaseSteamPerHundred() { return Math.clamp(PACER_EXCHANGER_BASE_STEAM_PER_HUNDRED.get(), 100, 1000); }
+    public static int pacerGasCapacityMb() { return Math.clamp(PACER_GAS_CAPACITY_MB.get(), 4000, 64000); }
     public static double pacerGasScrubberStressImpact() { return Math.clamp(PACER_GAS_SCRUBBER_STRESS_IMPACT.get(), 0.0, 256.0); }
     public static int pacerGasScrubberRate() { return Math.clamp(PACER_GAS_SCRUBBER_RATE.get(), 1, 1000); }
     public static boolean pacerShake() { return PACER_SHAKE.get(); }

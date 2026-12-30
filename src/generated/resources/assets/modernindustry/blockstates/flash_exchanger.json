@@ -1,0 +1,23 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "modernindustry:block/flash_exchanger",
+      "uvlock": true,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "modernindustry:block/flash_exchanger",
+      "uvlock": true
+    },
+    "facing=south": {
+      "model": "modernindustry:block/flash_exchanger",
+      "uvlock": true,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "modernindustry:block/flash_exchanger",
+      "uvlock": true,
+      "y": 270
+    }
+  }
+}

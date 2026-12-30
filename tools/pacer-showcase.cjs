@@ -1,19 +1,30 @@
-// Generate docs/schematics/pacer-showcase.nbt — a spacious, museum-grade, 100% self-powered
-// CurseForge showcase campus featuring:
-//   - Center North: 7x7x7 Rock Salt Cavity (87.7% backing, North/West Armored Viewport cutouts),
-//     16-ring windowed Borehole, and massive 17x15x9 glass Containment Dome atrium with Iron Door airlock,
-//     Wellhead Flange, Drop Breech, Console, Gas Scrubber + roof Vent Gas tank, Blast Valve,
-//     Fluid Valve + Gearshift + paired Redstone Links, 2 Pressure Relief Valves, and 2 Heat Exchangers.
-//   - West Wing: Stage 0 Cavity Dissolver diorama, 2x2 infinite Water pool, Brine Electrolyzer
-//     (Salt + Water -> H2 + Cl2 + Caustic Solution), Water Electrolyzer (Water -> H2 + O2),
-//     Fuel-Burner-heated Volatile Electrolyte Mixer, Reaction Vat #2 (Synthetic Fuel),
-//     and Synthetic Fuel tank auto-feeding the Fuel Engine and all 3 Fuel Burners!
-//   - East Wing: SEETHING Fuel-Burner 2x2x2 Create Steam Boiler + Steam Whistle + mounted Industrial Turbine,
-//     plus a SEETHING Fuel-Burner Steam Mixer still (500 mB Water -> 500 mB Steam) + Aux Steam Tank.
-//   - Center South: Unobstructed centerpiece Mega Steam Turbine (65,536 SU @ 64 RPM) + Speedometer/Stressometer,
-//     West starter-backup Industrial Turbine, auto-fueled Fuel Engine (2 opposed cylinders), and
-//     4x3 Reaction Vat #1 condenser pool with 4 Encased Fans over Packed Ice (FROST, 2,000 mB/s).
-//   - All main/starter shafts tucked neatly under the y=22 campus deck (zero shafts poking past the rim!).
+// Generate docs/schematics/pacer-showcase.nbt — PACER 2.1 Showcase Campus (v3)
+// Spacious, museum-grade, 100% self-powered CurseForge showcase featuring ALL PACER 2.1 systems:
+//   - Center North (Dome 17x15x9 + 7x7x7 Rock Salt Cavity, 16-ring windowed borehole, HEAT_LEVEL 0..4):
+//       * Residue Sump Drain -> Hopper -> Barrel directly underneath the cavern floor (cutaway visible!)
+//       * Wellhead Flange, Drop Breech, PACER Console, Gas Scrubber (UP -> Vent Gas roof tank, DOWN -> He-3 tank!)
+//       * Blast Valve + vertical Fluid Valve + Gearshift + paired Redstone Links + 2 Pressure Relief Valves
+//       * Primary Heat Exchanger (locked SUPERCRITICAL_STEAM, continuous drain from superheated HotSaltTank)
+//       * 3x2x1 Flash Exchanger bank (locked SUPERCRITICAL_STEAM, filtered CRITICAL_MOLTEN_SALT 1.5x from Wellhead.EAST!)
+//   - Dome East Apron:
+//       * 2x2x3 Thermal Accumulator (12 blocks, 720,000 heat-eq) + Create Threshold Switch
+//       * 1-block Flash Exchanger (locked PRESSURIZED_STEAM) converting accumulator heat -> Pressurized Steam!
+//   - Center South (Hero 3-Tier Compound Turbine Hall, zero Creative Motors):
+//       * Mega Steam Turbine #0 (3-stage compound ring! 524,288 SU @ 64 RPM): SC steam -> Pressurized Steam
+//       * Mega Steam Turbine #1 (1-stage, 131,072 SU @ 64 RPM): Pressurized Steam -> ordinary Steam
+//       * Industrial Turbine #0 (2,560 SU @ 32 RPM, starter backup): Steam -> Spent Steam
+//       * Auto-fueled Fuel Engine (2 opposed cylinders = 3,584 SU @ 32 RPM)
+//       * 4x3 Reaction Vat #1 (Spent Steam -> Water, FROST) + 2x2 Reaction Vat #3 (excess Steam -> Water, FROST)
+//   - West Wing: Stage 0 Cavity Dissolver diorama, 2x2 infinite Water pool, Brine & Water Electrolyzers,
+//     SEETHING Volatile Electrolyte Mixer -> Vat #2 (FROST) -> SynFuelTank auto-feeding Engine & all 3 Burners.
+//   - North-East Wing: 2x2 infinite Water pool, SEETHING 2x2x2 Create Steam Boiler + Whistle + Ind #1,
+//     and SEETHING Steam Mixer still -> AuxSteamTank.
+//   - South-East Wing (PACER 2.1 Phase 3 Byproducts & Helium-3 Wing):
+//       * Centrifuge #1 (vent_gas + water -> helium_3 + H2 + 50% irradiated_ash)
+//       * Centrifuge #2 (irradiated_salt + water -> salt + 20% fused_salt_crystal + heavy_water)
+//       * Heavy Water Electrolyzer (heavy_water -> H2 + O2)
+//       * Electrorefining Cell (irradiated_ash + caustic_solution -> nuggets + redstone)
+//       * Helium-3 shielded Hydraulic Press (raw_iron + helium_3 -> 2 iron ingots)
 //
 // Run: node tools/pacer-showcase.cjs
 
@@ -36,6 +47,18 @@ const compound = (...entries) => join(...entries, num(0, 1));
 const list = (name, type, entries) => tag(name, 9, join(num(type, 1), num(entries.length), ...entries));
 const vec = (name, xyz) => list(name, 3, xyz.map(n => num(n)));
 const itemStackTag = (key, id) => tag(key, 10, compound(tag('id', 8, str(id)), tag('count', 3, num(1))));
+// Minecraft BlockPos.asLong(x, y, z): ((x & 0x3FFFFFF) << 38) | ((z & 0x3FFFFFF) << 12) | (y & 0xFFF)
+function packPos(x, y, z) {
+    const bx = BigInt(x) & 0x3FFFFFFn;
+    const bz = BigInt(z) & 0x3FFFFFFn;
+    const by = BigInt(y) & 0xFFFn;
+    return BigInt.asIntN(64, (bx << 38n) | (bz << 12n) | by);
+}
+function longTag(name, bigVal) {
+    const b = Buffer.alloc(8);
+    b.writeBigInt64BE(BigInt(bigVal), 0);
+    return tag(name, 4, b);
+}
 
 function barrelNbt(itemId) {
     const slots = [];
@@ -49,24 +72,40 @@ function barrelNbt(itemId) {
     return list('Items', 10, slots);
 }
 
-function linkNbt(transmitter, secondItem) {
+function thresholdNbt(onAbove, offBelow, inverted = false) {
+    return join(
+        tag('OnAboveAmount', 3, num(onAbove)),
+        tag('OffBelowAmount', 3, num(offBelow)),
+        tag('Inverted', 1, num(inverted ? 1 : 0, 1)),
+    );
+}
+
+function linkNbt(transmitter, secondItem, firstItem = 'modernindustry:rock_salt') {
     return join(
         tag('Transmitter', 1, num(transmitter ? 1 : 0, 1)),
-        itemStackTag('FrequencyFirst', 'modernindustry:rock_salt'),
+        itemStackTag('FrequencyFirst', firstItem),
         itemStackTag('FrequencyLast', secondItem),
     );
 }
 
-function smartPipe(x, y, z, axis, bucketId, net = '') {
+function outputModeNbt(mode) {
+    return tag('OutputMode', 8, str(mode));
+}
+
+function poolNbt(_ctrlX, _ctrlY, _ctrlZ, poolSize, extra = null) {
+    // Omit absolute Controller coordinates so schematics auto-form pools cleanly at any world offset!
+    const parts = [tag('PoolSize', 3, num(poolSize))];
+    if (extra) parts.push(extra);
+    return join(...parts);
+}
+
+function smartPipe(x, y, z, axis, bucketId) {
     const props = axis === 'y'
         ? { face: 'wall', facing: 'north', waterlogged: false }
         : axis === 'x'
             ? { face: 'floor', facing: 'east', waterlogged: false }
             : { face: 'floor', facing: 'north', waterlogged: false };
-    const nbt = itemStackTag('Filter', bucketId);
-    place(x, y, z, 'create:smart_fluid_pipe', props, nbt);
-    // Keep track in a dummy guard so nothing overwrites it
-    void net;
+    place(x, y, z, 'create:smart_fluid_pipe', props, itemStackTag('Filter', bucketId));
 }
 
 const DIRS = {
@@ -84,12 +123,13 @@ const THIRD_AXIS = (a, b) => ['x', 'y', 'z'].find(c => c !== a && c !== b);
 const POS_DIRS = { x: 'east', y: 'up', z: 'south' };
 const dirSign = d => (d === 'east' || d === 'up' || d === 'south') ? 1 : -1;
 
-// ---------- Canvas ----------
-const W = 45; // x: 0..44 (deck 2..42)
-const H = 38; // y: 0..37 (deck y=22)
-const D = 50; // z: 0..49 (deck 2..47)
-const CX = 21;
+// ---------- Canvas (shifted +4 X, +2 Y from v2, expanded East/South for 2.1 wings) ----------
+const W = 55; // x: 0..54 (deck 2..52)
+const H = 42; // y: 0..41 (deck y=24)
+const D = 54; // z: 0..53 (deck 2..51)
+const CX = 25;
 const CZ = 13;
+const DECK_Y = 24;
 
 const grid = new Map();
 const keyOf = (x, y, z) => `${x},${y},${z}`;
@@ -178,7 +218,9 @@ function clearAndPipeLine(pts, style, net) {
         let [x, y, z] = [x1, y1, z1];
         while (true) {
             const c = get(x, y, z);
-            if (c && (c.id === 'minecraft:polished_deepslate' || c.id === 'minecraft:stone_bricks' || c.id === 'create:industrial_iron_block' || c.id === 'create:framed_glass')) clear(x, y, z);
+            if (c && (c.id === 'minecraft:polished_deepslate' || c.id === 'minecraft:stone_bricks'
+                || c.id === 'create:industrial_iron_block' || c.id === 'create:framed_glass'
+                || c.id === 'create:copper_casing')) clear(x, y, z);
             if (x === x2 && y === y2 && z === z2) break;
             x += dx; y += dy; z += dz;
         }
@@ -194,155 +236,169 @@ function tankBox(x1, y1, z1, x2, y2, z2) {
 }
 
 // =========================================================================
-// 0. SPACIOUS CAMPUS DECK (y=22, x=2..42, z=2..47) — polished deepslate + brass trim
+// 0. SPACIOUS CAMPUS DECK (y=24, x=2..52, z=2..51)
 // =========================================================================
-for (let x = 2; x <= 42; x++) {
-    for (let z = 2; z <= 47; z++) {
-        const isRim = x === 2 || x === 42 || z === 2 || z === 47;
-        const isBoulevard = x === 12 || x === 31 || z === 21 || z === 35;
+for (let x = 2; x <= 52; x++) {
+    for (let z = 2; z <= 51; z++) {
+        const isRim = x === 2 || x === 52 || z === 2 || z === 51;
+        const isBoulevard = x === 16 || x === 35 || z === 21 || z === 35;
         const id = isRim ? 'create:brass_casing' : isBoulevard ? 'create:copper_casing' : 'minecraft:polished_deepslate';
-        place(x, 22, z, id);
+        place(x, DECK_Y, z, id);
     }
 }
-// Open cutaway shaft well under the Dome so you can look down from the front walkway to the 7x7x7 cavern!
-for (let x = 16; x <= 26; x++) for (let z = 2; z <= 5; z++) clear(x, 22, z);
+// Open cutaway shaft well under Dome North side so players see cavern + glowing heat_level + sump hopper!
+for (let x = 20; x <= 30; x++) for (let z = 2; z <= 5; z++) clear(x, DECK_Y, z);
 
 // =========================================================================
-// 1. UNDERGROUND 7x7x7 ROCK SALT CAVITY & 16-RING WINDOWED BOREHOLE (CX=21, CZ=13)
+// 1. UNDERGROUND 7x7x7 ROCK SALT CAVITY (y=2..10, CX=25, CZ=13) + RESIDUE SUMP DRAIN HOPPER
 // =========================================================================
-for (let x = 17; x <= 25; x++) {
-    for (let y = 0; y <= 8; y++) {
+for (let x = 21; x <= 29; x++) {
+    for (let y = 2; y <= 10; y++) {
         for (let z = 9; z <= 17; z++) {
-            const onOuter = x === 17 || x === 25 || y === 0 || y === 8 || z === 9 || z === 17;
+            const onOuter = x === 21 || x === 29 || y === 2 || y === 10 || z === 9 || z === 17;
             if (onOuter) {
-                if (x === CX && z === CZ && y === 8) continue;
-                const northCut = z === 9 && x >= 20 && x <= 22 && y >= 3 && y <= 5;
-                const westCut = x === 17 && z >= 12 && z <= 14 && y >= 3 && y <= 5;
+                if (x === CX && z === CZ && y === 10) continue;
+                const northCut = z === 9 && x >= 24 && x <= 26 && y >= 5 && y <= 7;
+                const westCut = x === 21 && z >= 12 && z <= 14 && y >= 5 && y <= 7;
                 if (northCut || westCut) continue;
                 place(x, y, z, 'rock_salt');
                 continue;
             }
-            const onShell = x === 18 || x === 24 || y === 1 || y === 7 || z === 10 || z === 16;
+            const onShell = x === 22 || x === 28 || y === 3 || y === 9 || z === 10 || z === 16;
             if (!onShell) continue;
-            const win = (z === 10 || z === 16) && x >= 20 && x <= 22 && y >= 3 && y <= 5
-                || (x === 18 || x === 24) && z >= 12 && z <= 14 && y >= 3 && y <= 5;
-            place(x, y, z, win ? 'armored_viewport' : 'cavity_liner', { assembled: false });
+            const win = (z === 10 || z === 16) && x >= 24 && x <= 26 && y >= 5 && y <= 7
+                || (x === 22 || x === 28) && z >= 12 && z <= 14 && y >= 5 && y <= 7;
+            place(x, y, z, win ? 'armored_viewport' : 'cavity_liner', { assembled: false, ...(win ? { heat_level: 0 } : {}) });
         }
     }
 }
-place(CX, 1, CZ, 'sump_drain', {}, null, true);
-place(18, 6, CZ, 'spray_nozzle', { facing: 'east' }, null, true);
-place(24, 6, CZ, 'spray_nozzle', { facing: 'west' }, null, true);
-for (let y = 7; y <= 22; y++) {
-    const windowed = y >= 9 && y <= 21 && (y % 2 === 1);
-    place(CX, y, CZ, 'borehole_casing', { assembled: false, windowed }, null, y >= 7);
+// Residue Sump Drain (keeps ID modernindustry:sump_drain) -> Hopper -> Barrel directly underneath!
+place(CX, 3, CZ, 'sump_drain', {}, null, true);
+place(CX, 2, CZ, 'minecraft:hopper', { facing: 'down', enabled: true }, null, true);
+place(CX, 1, CZ, 'minecraft:barrel', { facing: 'up', open: false }, null, true);
+place(22, 8, CZ, 'spray_nozzle', { facing: 'east' }, null, true);
+place(28, 8, CZ, 'spray_nozzle', { facing: 'west' }, null, true);
+for (let y = 9; y <= 24; y++) {
+    const windowed = y >= 11 && y <= 23 && (y % 2 === 1);
+    place(CX, y, CZ, 'borehole_casing', { assembled: false, windowed, heat_level: 0 }, null, true);
 }
-for (const px of [17, 25]) for (const pz of [9, 17]) {
-    for (let y = 9; y <= 21; y++) place(px, y, pz, 'create:industrial_iron_block');
+for (const px of [21, 29]) for (const pz of [9, 17]) {
+    for (let y = 11; y <= 23; y++) place(px, y, pz, 'create:industrial_iron_block');
 }
 
 // =========================================================================
-// 2. SPACIOUS CONTAINMENT DOME ATRIUM (17x15x9, x=13..29, z=6..20, y=22..30)
+// 2. CONTAINMENT DOME ATRIUM (17x15x9, x=17..33, z=6..20, y=24..32)
 // =========================================================================
-const DOME_X1 = 13, DOME_X2 = 29, DOME_Z1 = 6, DOME_Z2 = 20, DOME_Y1 = 22, DOME_Y2 = 30;
-// Clean stone_brick dome floor
+const DOME_X1 = 17, DOME_X2 = 33, DOME_Z1 = 6, DOME_Z2 = 20, DOME_Y1 = 24, DOME_Y2 = 32;
 for (let x = DOME_X1; x <= DOME_X2; x++) {
     for (let z = DOME_Z1; z <= DOME_Z2; z++) {
         if (x === CX && z === CZ) continue;
-        place(x, DOME_Y1, z, (x === DOME_X1 || x === DOME_X2 || z === DOME_Z1 || z === DOME_Z2) ? 'minecraft:polished_deepslate' : 'minecraft:stone_bricks', {}, null, true);
+        place(x, DOME_Y1, z, (x === DOME_X1 || x === DOME_X2 || z === DOME_Z1 || z === DOME_Z2)
+            ? 'minecraft:polished_deepslate' : 'minecraft:stone_bricks', {}, null, true);
     }
 }
-place(CX, 23, CZ, 'wellhead_flange', { assembled: false });
-place(CX, 24, CZ, 'drop_breech');
-place(CX, 23, CZ - 1, 'pacer_console', { facing: 'north' });
-place(CX, 23, CZ - 2, 'gas_scrubber', { facing: 'south' });
-place(CX, 23, CZ + 1, 'blast_valve');
-place(CX, 22, CZ + 1, 'create:fluid_valve', { facing: 'north', axis_along_first: true, enabled: false, waterlogged: false }, null, true);
-place(CX - 1, 22, CZ + 1, 'create:gearshift', { axis: 'x', powered: false }, null, true);
-place(CX - 1, 22, CZ, 'create:redstone_link', { facing: 'north', receiver: true, powered: false }, linkNbt(false, 'minecraft:gold_ingot'), true);
-placeIfEmpty(CX - 1, 21, CZ + 1, 'minecraft:stone_bricks');
-placeIfEmpty(CX - 1, 21, CZ, 'minecraft:stone_bricks');
-placeIfEmpty(CX - 2, 22, CZ, 'minecraft:stone_bricks');
-placeIfEmpty(CX - 1, 22, CZ - 1, 'minecraft:stone_bricks');
-placeIfEmpty(CX, 21, CZ, 'minecraft:stone_bricks');
-place(CX, 23, CZ - 3, 'create:redstone_link', { facing: 'north', receiver: false, powered: false }, linkNbt(true, 'minecraft:gold_ingot'));
+place(CX, 25, CZ, 'wellhead_flange', { assembled: false });
+place(CX, 26, CZ, 'drop_breech');
+place(CX, 25, CZ - 1, 'pacer_console', { facing: 'north' });
+place(CX, 25, CZ - 2, 'gas_scrubber', { facing: 'south' });
+place(CX, 25, CZ + 1, 'blast_valve');
+place(CX, 24, CZ + 1, 'create:fluid_valve', { facing: 'north', axis_along_first: true, enabled: false, waterlogged: false }, null, true);
+place(CX - 1, 24, CZ + 1, 'create:gearshift', { axis: 'x', powered: false }, null, true);
+place(CX - 1, 24, CZ, 'create:redstone_link', { facing: 'north', receiver: true, powered: false }, linkNbt(false, 'minecraft:gold_ingot'), true);
+placeIfEmpty(CX - 1, 23, CZ + 1, 'minecraft:stone_bricks');
+placeIfEmpty(CX - 1, 23, CZ, 'minecraft:stone_bricks');
+placeIfEmpty(CX - 2, 24, CZ, 'minecraft:stone_bricks');
+placeIfEmpty(CX - 1, 24, CZ - 1, 'minecraft:stone_bricks');
+placeIfEmpty(CX, 23, CZ, 'minecraft:stone_bricks');
+place(CX, 25, CZ - 3, 'create:redstone_link', { facing: 'north', receiver: false, powered: false }, linkNbt(true, 'minecraft:gold_ingot'));
 
-pipeLine([[CX, 24, CZ - 2], [CX, 31, CZ - 2]], 'glass', 'vent_gas');
-addPipeConn(CX, 24, CZ - 2, 'down', 'glass', 'vent_gas');
-addPipeConn(CX, 31, CZ - 2, 'up', 'glass', 'vent_gas');
-tankBox(CX, 32, CZ - 2, CX, 33, CZ - 2);
+// Gas Scrubber UP -> roof VentGasTank (25, 34..35, 11)
+pipeLine([[CX, 26, CZ - 2], [CX, 33, CZ - 2]], 'glass', 'vent_gas');
+addPipeConn(CX, 26, CZ - 2, 'down', 'glass', 'vent_gas');
+addPipeConn(CX, 33, CZ - 2, 'up', 'glass', 'vent_gas');
+pump(CX, 26, CZ - 2, 'up', 'vent_gas');
+tankBox(CX, 34, CZ - 2, CX, 35, CZ - 2);
 
-place(DOME_X1, 25, CZ, 'pressure_relief_valve', { facing: 'west', venting: false });
-place(DOME_X2, 25, CZ, 'pressure_relief_valve', { facing: 'east', venting: false });
+// Gas Scrubber DOWN -> Helium-3 Tank (25, 20..22, 11) — strictly isolated from UP VENT_GAS!
+clear(CX, 24, CZ - 2);
+pump(CX, 24, CZ - 2, 'down', 'he3_scrub');
+pipe(CX, 23, CZ - 2, ['up', 'down'], 'glass', 'he3_scrub');
+tankBox(CX, 20, CZ - 2, CX, 22, CZ - 2);
+
+place(DOME_X1, 27, CZ, 'pressure_relief_valve', { facing: 'west', venting: false });
+place(DOME_X2, 27, CZ, 'pressure_relief_valve', { facing: 'east', venting: false });
 
 // Walk-in Iron Door airlock on WEST dome wall (z=15)
-place(DOME_X1, 23, 15, 'minecraft:iron_door', { facing: 'east', half: 'lower', hinge: 'left', open: false, powered: false });
-place(DOME_X1, 24, 15, 'minecraft:iron_door', { facing: 'east', half: 'upper', hinge: 'left', open: false, powered: false });
-place(DOME_X1 - 1, 24, 14, 'minecraft:stone_button', { face: 'wall', facing: 'west', powered: false });
-place(DOME_X1 + 1, 24, 14, 'minecraft:stone_button', { face: 'wall', facing: 'east', powered: false });
+place(DOME_X1, 25, 15, 'minecraft:iron_door', { facing: 'east', half: 'lower', hinge: 'left', open: false, powered: false });
+place(DOME_X1, 26, 15, 'minecraft:iron_door', { facing: 'east', half: 'upper', hinge: 'left', open: false, powered: false });
+place(DOME_X1 - 1, 26, 14, 'minecraft:stone_button', { face: 'wall', facing: 'west', powered: false });
+place(DOME_X1 + 1, 26, 14, 'minecraft:stone_button', { face: 'wall', facing: 'east', powered: false });
 
-// 2 spacious Primary Heat Exchangers inside the dome (9 blocks apart!)
-place(16, 23, 17, 'heat_exchanger', { facing: 'south' });
-place(26, 23, 17, 'heat_exchanger', { facing: 'south' });
+// Primary Heat Exchanger (locked SUPERCRITICAL_STEAM) — continuous drain down to 0% heat!
+place(20, 25, 17, 'heat_exchanger', { facing: 'south' }, outputModeNbt('SUPERCRITICAL_STEAM'));
+
+// Flash Exchanger 3x2x1 multiblock (locked SUPERCRITICAL_STEAM) — critical_molten_salt 1.5x burst bank!
+for (let x = 29; x <= 31; x++) for (let y = 25; y <= 26; y++) {
+    place(x, y, 17, 'flash_exchanger', { facing: 'south' }, poolNbt(29, 25, 17, 6, outputModeNbt('SUPERCRITICAL_STEAM')));
+}
 
 // Under-floor salt buffers
-tankBox(16, 19, 14, 17, 20, 15); // HotSaltTank (64,000 mB)
-tankBox(25, 19, 14, 26, 20, 15); // ColdSaltTank (64,000 mB)
+tankBox(20, 21, 14, 21, 22, 15); // HotSaltTank (64,000 mB, strictly superheated_molten_salt!)
+tankBox(29, 21, 14, 30, 22, 15); // ColdSaltTank (64,000 mB)
 
-// Hot salt extraction: BlastValve.DOWN + Wellhead.WEST + Wellhead.EAST -> HotSaltTank
-pump(21, 21, 14, 'down', 'hot_salt');
-pipeLine([[21, 20, 14], [18, 20, 14]], 'glass', 'hot_salt');
-addPipeConn(21, 20, 14, 'up', 'glass', 'hot_salt');
-addPipeConn(18, 20, 14, 'west', 'glass', 'hot_salt');
+// Hot salt extraction: BlastValve.DOWN + Wellhead.WEST -> HotSaltTank (superheated_molten_salt)
+pump(CX, 23, 14, 'down', 'hot_salt');
+pipeLine([[CX, 22, 14], [22, 22, 14]], 'glass', 'hot_salt');
+addPipeConn(CX, 22, 14, 'up', 'glass', 'hot_salt');
+addPipeConn(22, 22, 14, 'west', 'glass', 'hot_salt');
 
-pump(20, 23, 13, 'west', 'hot_salt_w');
-clearAndPipeLine([[19, 23, 13], [17, 23, 13], [17, 21, 13], [17, 21, 14]], 'glass', 'hot_salt_w');
-addPipeConn(19, 23, 13, 'east', 'glass', 'hot_salt_w');
-addPipeConn(17, 21, 14, 'down', 'glass', 'hot_salt_w');
+pump(24, 25, 13, 'west', 'hot_salt_w');
+clearAndPipeLine([[23, 25, 13], [21, 25, 13], [21, 23, 13], [21, 23, 14]], 'glass', 'hot_salt_w');
+addPipeConn(23, 25, 13, 'east', 'glass', 'hot_salt_w');
+addPipeConn(21, 23, 14, 'down', 'glass', 'hot_salt_w');
 
-pump(22, 23, 13, 'east', 'hot_salt_e');
-clearAndPipeLine([[23, 23, 13], [23, 19, 13], [23, 19, 12], [18, 19, 12], [18, 19, 14]], 'glass', 'hot_salt_e');
-addPipeConn(23, 23, 13, 'west', 'glass', 'hot_salt_e');
-addPipeConn(18, 19, 14, 'west', 'glass', 'hot_salt_e');
+// Wellhead.EAST -> Smart Fluid Pipe (critical_molten_salt_bucket) -> Flash Exchanger (29,25,17) NORTH!
+smartPipe(26, 25, 13, 'x', 'modernindustry:critical_molten_salt_bucket');
+pump(27, 25, 13, 'east', 'crit_salt');
+pipeLine([[28, 25, 13], [29, 25, 13], [29, 25, 16]], 'glass', 'crit_salt');
+addPipeConn(28, 25, 13, 'west', 'glass', 'crit_salt');
+addPipeConn(29, 25, 16, 'south', 'glass', 'crit_salt');
 
-// Hot salt -> BOTH Heat Exchangers NORTH face (z=16, y=23)
-pipe(17, 20, 16, ['north', 'up'], 'glass', 'hot_hx');
-pump(17, 21, 16, 'up', 'hot_hx');
-clearAndPipeLine([[17, 22, 16], [17, 23, 16], [16, 23, 16]], 'glass', 'hot_hx');
-addPipeConn(17, 22, 16, 'down', 'glass', 'hot_hx');
-addPipeConn(16, 23, 16, 'south', 'glass', 'hot_hx'); // HX West
-pipeLine([[17, 23, 16], [26, 23, 16]], 'glass', 'hot_hx');
-addPipeConn(17, 23, 16, 'east', 'glass', 'hot_hx');
-addPipeConn(26, 23, 16, 'south', 'glass', 'hot_hx'); // HX East
+// HotSaltTank -> Primary Heat Exchanger (20,25,17) NORTH face
+pipe(21, 22, 16, ['north', 'up'], 'glass', 'hot_hx');
+pump(21, 23, 16, 'up', 'hot_hx');
+clearAndPipeLine([[21, 24, 16], [21, 25, 16], [20, 25, 16]], 'glass', 'hot_hx');
+addPipeConn(21, 24, 16, 'down', 'glass', 'hot_hx');
+addPipeConn(20, 25, 16, 'south', 'glass', 'hot_hx');
 
-// Cold salt return: BOTH HX bottom -> ColdSaltTank (25..26, 19..20, 14..15)
-clearAndPipeLine([[16, 22, 17], [16, 21, 17], [26, 21, 17], [26, 22, 17]], 'glass', 'cold_hx');
-addPipeConn(16, 22, 17, 'up', 'glass', 'cold_hx');
-addPipeConn(26, 22, 17, 'up', 'glass', 'cold_hx');
-addPipeConn(26, 21, 17, 'north', 'glass', 'cold_hx');
-pump(26, 21, 16, 'north', 'cold_hx');
-pipe(26, 21, 15, ['south', 'down'], 'glass', 'cold_hx');
+// Cold salt return: BOTH Primary HX (20,25,17) DOWN & Flash Exchanger (30,25,17) DOWN -> ColdSaltTank (29..30,21..22,14..15)
+clearAndPipeLine([[20, 24, 17], [20, 23, 17], [30, 23, 17], [30, 24, 17]], 'glass', 'cold_hx');
+addPipeConn(20, 24, 17, 'up', 'glass', 'cold_hx');
+addPipeConn(30, 24, 17, 'up', 'glass', 'cold_hx');
+addPipeConn(30, 23, 17, 'north', 'glass', 'cold_hx');
+pump(30, 23, 16, 'north', 'cold_hx');
+pipe(30, 23, 15, ['south', 'down'], 'glass', 'cold_hx');
 
-// Cold salt drop to BOTH Spray Nozzles (24,6,13 west & 18,6,13 east), all legs <= 13 blocks!
-clear(25, 6, 13); clear(17, 6, 13);
-pump(27, 20, 14, 'east', 'cold_drop_a');
-pipeLine([[28, 20, 14], [28, 20, 13], [28, 11, 13]], 'glass', 'cold_drop_a');
-addPipeConn(28, 20, 14, 'west', 'glass', 'cold_drop_a');
-addPipeConn(28, 11, 13, 'down', 'glass', 'cold_drop_a');
-tankBox(28, 10, 13, 28, 10, 13);
-pump(28, 9, 13, 'down', 'cold_drop_b');
-pipeLine([[28, 8, 13], [28, 6, 13], [25, 6, 13]], 'glass', 'cold_drop_b');
-addPipeConn(28, 8, 13, 'up', 'glass', 'cold_drop_b');
-addPipeConn(25, 6, 13, 'west', 'glass', 'cold_drop_b');
-pipeLine([[28, 6, 14], [28, 6, 18], [22, 6, 18]], 'glass', 'cold_drop_b');
-addPipeConn(28, 6, 13, 'south', 'glass', 'cold_drop_b');
-addPipeConn(28, 6, 14, 'north', 'glass', 'cold_drop_b');
-addPipeConn(22, 6, 18, 'west', 'glass', 'cold_drop_b');
-tankBox(21, 6, 18, 21, 6, 18);
-pump(20, 6, 18, 'west', 'cold_drop_c');
-pipeLine([[19, 6, 18], [16, 6, 18], [16, 6, 13], [17, 6, 13]], 'glass', 'cold_drop_c');
-addPipeConn(19, 6, 18, 'east', 'glass', 'cold_drop_c');
-addPipeConn(17, 6, 13, 'east', 'glass', 'cold_drop_c');
+// Cold salt drop -> BOTH Spray Nozzles (28,8,13 west & 22,8,13 east), all legs <= 13 blocks!
+clear(29, 8, 13); clear(21, 8, 13);
+pump(31, 22, 14, 'east', 'cold_drop_a');
+pipeLine([[32, 22, 14], [32, 22, 13], [32, 13, 13]], 'glass', 'cold_drop_a');
+addPipeConn(32, 22, 14, 'west', 'glass', 'cold_drop_a');
+addPipeConn(32, 13, 13, 'down', 'glass', 'cold_drop_a');
+tankBox(32, 12, 13, 32, 12, 13);
+pump(32, 11, 13, 'down', 'cold_drop_b');
+pipeLine([[32, 10, 13], [32, 8, 13], [29, 8, 13]], 'glass', 'cold_drop_b');
+addPipeConn(32, 10, 13, 'up', 'glass', 'cold_drop_b');
+addPipeConn(29, 8, 13, 'west', 'glass', 'cold_drop_b');
+pipeLine([[32, 8, 14], [32, 8, 18], [26, 8, 18]], 'glass', 'cold_drop_b');
+addPipeConn(32, 8, 13, 'south', 'glass', 'cold_drop_b');
+addPipeConn(32, 8, 14, 'north', 'glass', 'cold_drop_b');
+addPipeConn(26, 8, 18, 'west', 'glass', 'cold_drop_b');
+tankBox(25, 8, 18, 25, 8, 18);
+pump(24, 8, 18, 'west', 'cold_drop_c');
+pipeLine([[23, 8, 18], [20, 8, 18], [20, 8, 13], [21, 8, 13]], 'glass', 'cold_drop_c');
+addPipeConn(23, 8, 18, 'east', 'glass', 'cold_drop_c');
+addPipeConn(21, 8, 13, 'east', 'glass', 'cold_drop_c');
 
 // Dome walls & skylight roof
 for (let x = DOME_X1; x <= DOME_X2; x++) {
@@ -359,370 +415,583 @@ for (let x = DOME_X1; x <= DOME_X2; x++) {
 }
 
 // =========================================================================
-// 3. CENTRAL BUFFER TANKS & WATER SUPPLY (infinite 2x2 pool!)
+// 2b. DOME EAST APRON: 2x2x3 THERMAL ACCUMULATOR + HP FLASH EXCHANGER + THRESHOLD SWITCH
 // =========================================================================
-// Central WaterTank (2x2x3 = 96,000 mB) between Chemistry Wing & Dome West wall!
-tankBox(9, 23, 17, 10, 25, 18); // y=23..25 sits right on deck y=22!
-// SteamTank (2x2x4 = 128,000 mB) between Dome & Mega Turbine
-tankBox(20, 23, 23, 21, 26, 24);
-// ExhaustTank (2x2x3 = 96,000 mB) between Mega Turbine & Reaction Vat #1
-for (let x = 20; x <= 21; x++) for (let z = 32; z <= 33; z++) clear(x, 22, z);
-tankBox(20, 20, 32, 21, 22, 33);
-
-// Infinite 2x2 Water pool recessed flush in the West Wing deck (x=4..5, z=14..15, y=21)
-for (let x = 3; x <= 6; x++) for (let z = 13; z <= 16; z++) {
-    place(x, 20, z, 'minecraft:stone_bricks');
-    if (x === 3 || x === 6 || z === 13 || z === 16) place(x, 21, z, 'minecraft:stone_bricks');
-    else { clear(x, 22, z); place(x, 21, z, 'minecraft:water', { level: 0 }); }
+for (let x = 36; x <= 37; x++) for (let y = 25; y <= 27; y++) for (let z = 13; z <= 14; z++) {
+    place(x, y, z, 'thermal_accumulator', {}, poolNbt(36, 25, 13, 12));
 }
-// Infinite Water Pump -> Central WaterTank (9,23,17)
-pipe(5, 22, 14, ['down', 'up'], 'glass', 'inf_water_main');
-pump(5, 23, 14, 'up', 'inf_water_main');
-pipeLine([[5, 24, 14], [9, 24, 14], [9, 24, 16]], 'glass', 'inf_water_main');
-addPipeConn(5, 24, 14, 'down', 'glass', 'inf_water_main');
-addPipeConn(9, 24, 16, 'south', 'glass', 'inf_water_main');
+// Create Threshold Switch reading Core Heat % (0..100%) on Thermal Accumulator east face!
+place(38, 25, 13, 'create:threshold_switch', { facing: 'west' });
 
-// Water -> BOTH PACER Heat Exchangers (16,23,17 west & 26,23,17 west)
-pump(11, 23, 17, 'east', 'water_hx_w');
-clearAndPipeLine([[12, 23, 17], [15, 23, 17]], 'glass', 'water_hx_w');
-addPipeConn(12, 23, 17, 'west', 'glass', 'water_hx_w');
-addPipeConn(15, 23, 17, 'east', 'glass', 'water_hx_w');
+// Superheated salt charge: HotSaltTank (21,21,14) under dome -> ThermalAccumulator UP (36,27,13)
+pipe(21, 20, 14, ['up', 'down'], 'glass', 'acc_hot_a');
+pipe(21, 19, 14, ['up', 'east'], 'glass', 'acc_hot_a');
+pump(22, 19, 14, 'east', 'acc_hot_a');
+pipeLine([[23, 19, 14], [34, 19, 14], [35, 19, 14]], 'glass', 'acc_hot_a');
+addPipeConn(23, 19, 14, 'west', 'glass', 'acc_hot_a');
+addPipeConn(35, 19, 14, 'up', 'glass', 'acc_hot_a');
+tankBox(35, 20, 14, 35, 20, 14);
+pipe(35, 21, 14, ['down', 'up'], 'glass', 'acc_hot_b');
+pump(35, 22, 14, 'up', 'acc_hot_b');
+clearAndPipeLine([[35, 23, 14], [35, 28, 14], [35, 28, 13], [36, 28, 13]], 'glass', 'acc_hot_b');
+addPipeConn(35, 23, 14, 'down', 'glass', 'acc_hot_b');
+addPipeConn(36, 28, 13, 'down', 'glass', 'acc_hot_b');
 
-clear(10, 22, 18); pipe(10, 22, 18, ['up', 'down'], 'glass', 'water_hx_e');
-pipe(10, 21, 18, ['up', 'east'], 'glass', 'water_hx_e');
-pump(11, 21, 18, 'east', 'water_hx_e');
-pipeLine([[12, 21, 18], [16, 21, 18]], 'glass', 'water_hx_e');
-addPipeConn(12, 21, 18, 'west', 'glass', 'water_hx_e');
-addPipeConn(16, 21, 18, 'east', 'glass', 'water_hx_e');
-// Relay tank at (17,21,18) keeps pull & push <= 11 blocks!
-tankBox(17, 21, 18, 17, 21, 18);
-pump(18, 21, 18, 'east', 'water_hx_eb');
-clearAndPipeLine([[19, 21, 18], [25, 21, 18], [25, 23, 18], [25, 23, 17]], 'glass', 'water_hx_eb');
-addPipeConn(19, 21, 18, 'west', 'glass', 'water_hx_eb');
-addPipeConn(25, 23, 17, 'east', 'glass', 'water_hx_eb');
+// Cold salt carrier loop: ColdSaltTank (30,21,14) -> ThermalAccumulator WEST (36,25,14)
+pipe(30, 20, 14, ['up', 'east'], 'glass', 'acc_cold_in');
+pump(31, 20, 14, 'east', 'acc_cold_in');
+clearAndPipeLine([[32, 20, 14], [33, 20, 14], [33, 20, 12], [35, 20, 12], [35, 25, 12], [35, 25, 13]], 'glass', 'acc_cold_in');
+addPipeConn(32, 20, 14, 'west', 'glass', 'acc_cold_in');
+addPipeConn(35, 25, 13, 'east', 'glass', 'acc_cold_in'); // WEST face of (36,25,13)!
 
-// Steam -> Central SteamTank (20..21, 23..26, 23..24) from BOTH Heat Exchangers
-pump(16, 24, 17, 'up', 'steam_hx_w');
-clearAndPipeLine([[16, 25, 17], [20, 25, 17], [20, 25, 22]], 'glass', 'steam_hx_w');
-addPipeConn(16, 25, 17, 'down', 'glass', 'steam_hx_w');
-addPipeConn(20, 25, 22, 'south', 'glass', 'steam_hx_w');
+// ThermalAccumulator DOWN (36,25,13) -> cold molten_salt return to ColdSaltTank (30,22,15)
+clear(36, 24, 13);
+pipe(36, 24, 13, ['up', 'down'], 'glass', 'acc_cold_out');
+pump(36, 23, 13, 'down', 'acc_cold_out');
+pipeLine([[36, 22, 13], [36, 22, 15], [31, 22, 15]], 'glass', 'acc_cold_out');
+addPipeConn(36, 22, 13, 'up', 'glass', 'acc_cold_out');
+addPipeConn(31, 22, 15, 'west', 'glass', 'acc_cold_out');
 
-pump(26, 24, 17, 'up', 'steam_hx_e');
-clearAndPipeLine([[26, 25, 17], [21, 25, 17], [21, 25, 22]], 'glass', 'steam_hx_e');
-addPipeConn(26, 25, 17, 'down', 'glass', 'steam_hx_e');
-addPipeConn(21, 25, 22, 'south', 'glass', 'steam_hx_e');
+// 1-block HP Flash Exchanger (locked PRESSURIZED_STEAM) fed by ThermalAccumulator SOUTH (36,25,14)!
+place(36, 25, 17, 'flash_exchanger', { facing: 'south' }, poolNbt(36, 25, 17, 1, outputModeNbt('PRESSURIZED_STEAM')));
+pump(36, 25, 15, 'south', 'acc_dis');
+pipe(36, 25, 16, ['north', 'south'], 'glass', 'acc_dis');
+// HP Flash Exchanger DOWN -> ColdSaltTank (30,21,15)
+clear(36, 24, 17);
+pipe(36, 24, 17, ['up', 'down'], 'glass', 'hp_cold');
+pump(36, 23, 17, 'down', 'hp_cold');
+pipeLine([[36, 22, 17], [36, 22, 16], [31, 22, 16], [31, 21, 16], [30, 21, 16]], 'glass', 'hp_cold');
+addPipeConn(36, 22, 17, 'up', 'glass', 'hp_cold');
+addPipeConn(30, 21, 16, 'north', 'glass', 'hp_cold');
+
+// =========================================================================
+// 3. CENTRAL BUFFER TANKS & WATER SUPPLY
+// =========================================================================
+// Central WaterTank (2x2x3 = 96,000 mB)
+tankBox(13, 25, 17, 14, 27, 18);
+// SupercriticalSteamTank (2x2x4 = 128,000 mB — > 6 MC days of 10 Presses!)
+tankBox(24, 25, 23, 25, 28, 24);
+// PressurizedSteamTank (2x2x3 = 96,000 mB) flush in deck between Mega #0 and Mega #1!
+for (let x = 28; x <= 29; x++) for (let z = 34; z <= 35; z++) clear(x, DECK_Y, z);
+tankBox(28, 22, 34, 29, 24, 35);
+// SteamTank (2x2x3 = 96,000 mB) flush in deck behind Mega #1!
+for (let x = 32; x <= 33; x++) for (let z = 34; z <= 35; z++) clear(x, DECK_Y, z);
+tankBox(32, 22, 34, 33, 24, 35);
+// ExhaustTank (2x2x3 = 96,000 mB) flush in deck between Ind #0 and Vat #1!
+for (let x = 20; x <= 21; x++) for (let z = 34; z <= 35; z++) clear(x, DECK_Y, z);
+tankBox(20, 22, 34, 21, 24, 35);
+
+// Infinite 2x2 Water pool recessed flush in West Wing deck (x=8..9, z=14..15, y=23)
+for (let x = 7; x <= 10; x++) for (let z = 13; z <= 16; z++) {
+    place(x, 22, z, 'minecraft:stone_bricks');
+    if (x === 7 || x === 10 || z === 13 || z === 16) place(x, 23, z, 'minecraft:stone_bricks');
+    else { clear(x, 24, z); place(x, 23, z, 'minecraft:water', { level: 0 }); }
+}
+pipe(9, 24, 14, ['down', 'up'], 'glass', 'inf_water_main');
+pump(9, 25, 14, 'up', 'inf_water_main');
+pipeLine([[9, 26, 14], [13, 26, 14], [13, 26, 16]], 'glass', 'inf_water_main');
+addPipeConn(9, 26, 14, 'down', 'glass', 'inf_water_main');
+addPipeConn(13, 26, 16, 'south', 'glass', 'inf_water_main');
+
+// Water -> Primary HX (20,25,17 west)
+pump(15, 25, 17, 'east', 'water_hx_w');
+clearAndPipeLine([[16, 25, 17], [19, 25, 17]], 'glass', 'water_hx_w');
+addPipeConn(16, 25, 17, 'west', 'glass', 'water_hx_w');
+addPipeConn(19, 25, 17, 'east', 'glass', 'water_hx_w');
+
+// Water -> Flash Exchanger 3x2x1 (29,25,17 west) via relay tank at (21,23,18)
+clear(14, 24, 18); pipe(14, 24, 18, ['up', 'down'], 'glass', 'water_fx_a');
+pipe(14, 23, 18, ['up', 'east'], 'glass', 'water_fx_a');
+pump(15, 23, 18, 'east', 'water_fx_a');
+pipeLine([[16, 23, 18], [20, 23, 18]], 'glass', 'water_fx_a');
+addPipeConn(16, 23, 18, 'west', 'glass', 'water_fx_a');
+addPipeConn(20, 23, 18, 'east', 'glass', 'water_fx_a');
+tankBox(21, 23, 18, 21, 23, 18);
+pump(22, 23, 18, 'east', 'water_fx_b');
+clearAndPipeLine([[23, 23, 18], [28, 23, 18], [28, 25, 18], [28, 25, 17]], 'glass', 'water_fx_b');
+addPipeConn(23, 23, 18, 'west', 'glass', 'water_fx_b');
+addPipeConn(28, 25, 17, 'east', 'glass', 'water_fx_b');
+
+// Supercritical Steam -> Central SupercriticalSteamTank (24..25, 25..28, 23..24)
+pump(20, 26, 17, 'up', 'sc_hx_w');
+clearAndPipeLine([[20, 27, 17], [24, 27, 17], [24, 27, 22]], 'glass', 'sc_hx_w');
+addPipeConn(20, 27, 17, 'down', 'glass', 'sc_hx_w');
+addPipeConn(24, 27, 22, 'south', 'glass', 'sc_hx_w');
+
+pump(30, 27, 17, 'up', 'sc_fx_e');
+clearAndPipeLine([[30, 28, 17], [25, 28, 17], [25, 28, 22]], 'glass', 'sc_fx_e');
+addPipeConn(30, 28, 17, 'down', 'glass', 'sc_fx_e');
+addPipeConn(25, 28, 22, 'south', 'glass', 'sc_fx_e');
 
 // =========================================================================
 // 4. WEST WING: STAGE 0 DIORAMA + ELECTROLYZERS + SYNTHETIC FUEL AUTOMATION
 // =========================================================================
-// 4a. Stage 0 Solution Mining Diorama (x=4..8, z=6..9)
-for (let x = 5; x <= 7; x++) for (let z = 7; z <= 8; z++) place(x, 23, z, 'rock_salt');
-place(6, 24, 7, 'borehole_casing', { assembled: false, windowed: true });
-place(6, 25, 7, 'borehole_casing', { assembled: false, windowed: true });
-place(6, 26, 7, 'cavity_dissolver', { axis: 'x' });
-tankBox(4, 23, 7, 4, 24, 7);
-pipeLine([[4, 25, 7], [4, 26, 7], [5, 26, 7]], 'glass', 'diorama_water');
-addPipeConn(4, 25, 7, 'down', 'glass', 'diorama_water');
-addPipeConn(5, 26, 7, 'east', 'glass', 'diorama_water');
+for (let x = 9; x <= 11; x++) for (let z = 7; z <= 8; z++) place(x, 25, z, 'rock_salt');
+place(10, 26, 7, 'borehole_casing', { assembled: false, windowed: true, heat_level: 0 });
+place(10, 27, 7, 'borehole_casing', { assembled: false, windowed: true, heat_level: 0 });
+place(10, 28, 7, 'cavity_dissolver', { axis: 'x' });
+tankBox(8, 25, 7, 8, 26, 7);
+pipeLine([[8, 27, 7], [8, 28, 7], [9, 28, 7]], 'glass', 'diorama_water');
+addPipeConn(8, 27, 7, 'down', 'glass', 'diorama_water');
+addPipeConn(9, 28, 7, 'east', 'glass', 'diorama_water');
 
-// 4b. Brine Electrolyzer (Salt + Water -> H2 + Cl2 + Caustic Solution) @ (6,25,21)
-//     facing=east -> axis=z; Tank 0 (H2) = BACK(west)/LEFT(north), Tank 1 (Cl2) = FRONT(east)/RIGHT(south)
-place(6, 23, 21, 'create:basin', { facing: 'down' });
-place(6, 25, 21, 'electrolyzer', { facing: 'east', axis: 'z' });
-// Stocked Salt Barrel + Hopper feeding Basin (6,23,21) from east side
-place(7, 23, 21, 'minecraft:hopper', { facing: 'west', enabled: true });
-place(7, 24, 21, 'minecraft:barrel', { facing: 'up', open: false }, barrelNbt('modernindustry:salt'));
-// Infinite Water pump from pool (4,21,15) -> Brine Basin (6,23,21) & Water Basin (6,23,26) north sides
-pipe(4, 22, 15, ['down', 'up'], 'glass', 'inf_water_chem');
-pump(4, 23, 15, 'up', 'inf_water_chem');
-pipeLine([[4, 24, 15], [4, 24, 19], [6, 24, 19], [6, 24, 20], [6, 23, 20]], 'glass', 'inf_water_chem');
-addPipeConn(4, 24, 15, 'down', 'glass', 'inf_water_chem');
-addPipeConn(6, 23, 20, 'south', 'glass', 'inf_water_chem'); // into Brine Basin north!
-pipeLine([[5, 24, 20], [5, 24, 25], [5, 23, 25], [6, 23, 25]], 'glass', 'inf_water_chem');
-addPipeConn(5, 24, 19, 'south', 'glass', 'inf_water_chem');
-addPipeConn(5, 24, 20, 'north', 'glass', 'inf_water_chem');
-addPipeConn(6, 23, 25, 'south', 'glass', 'inf_water_chem'); // into Water Basin north! (dist=14 <= 16)
+// Brine Electrolyzer @ (10,27,21)
+place(10, 25, 21, 'create:basin', { facing: 'down' });
+place(10, 27, 21, 'electrolyzer', { facing: 'east', axis: 'z' });
+place(11, 25, 21, 'minecraft:hopper', { facing: 'west', enabled: true });
+place(11, 26, 21, 'minecraft:barrel', { facing: 'up', open: false }, barrelNbt('modernindustry:salt'));
+pipe(8, 24, 15, ['down', 'up'], 'glass', 'inf_water_chem');
+pump(8, 25, 15, 'up', 'inf_water_chem');
+pipeLine([[8, 26, 15], [8, 26, 19], [10, 26, 19], [10, 26, 20], [10, 25, 20]], 'glass', 'inf_water_chem');
+addPipeConn(8, 26, 15, 'down', 'glass', 'inf_water_chem');
+addPipeConn(10, 25, 20, 'south', 'glass', 'inf_water_chem');
+pipeLine([[9, 26, 20], [9, 26, 25], [9, 25, 25], [10, 25, 25]], 'glass', 'inf_water_chem');
+addPipeConn(9, 26, 19, 'south', 'glass', 'inf_water_chem');
+addPipeConn(9, 26, 20, 'north', 'glass', 'inf_water_chem');
+addPipeConn(10, 25, 25, 'south', 'glass', 'inf_water_chem');
 
-// Hydrogen Tank (west side, x=4, z=21..26) & Chlorine Tank (9,23..25,21) & Oxygen Tank (9,23..25,26)
-tankBox(4, 23, 21, 4, 25, 21); // H2 Tank #1 (brine)
-tankBox(9, 23, 21, 9, 25, 21); // Cl2 Tank
-pump(5, 25, 21, 'west', 'h2_brine'); // pulls H2 from Brine Electrolyzer WEST face into H2 Tank!
-// Cl2 out of Brine Electrolyzer EAST face (7,25,21) -> Cl2 Tank (9,25,21)
-pump(7, 25, 21, 'east', 'cl2_brine');
-pipe(8, 25, 21, ['west', 'east'], 'glass', 'cl2_brine');
+tankBox(8, 25, 21, 8, 27, 21);   // H2 #1
+tankBox(13, 25, 21, 13, 27, 21); // Cl2
+pump(9, 27, 21, 'west', 'h2_brine');
+pump(11, 27, 21, 'east', 'cl2_brine');
+pipe(12, 27, 21, ['west', 'east'], 'glass', 'cl2_brine');
 
-// 4c. Water Electrolyzer (Water -> H2 + O2, zero items needed forever!) @ (6,25,26)
-place(6, 23, 26, 'create:basin', { facing: 'down' });
-place(6, 25, 26, 'electrolyzer', { facing: 'east', axis: 'z' });
-tankBox(4, 23, 26, 4, 25, 26); // H2 Tank #2 (water)
-tankBox(9, 23, 26, 9, 25, 26); // O2 Tank
-pump(5, 25, 26, 'west', 'h2_water'); // pulls H2 -> H2 Tank #2!
-pump(7, 25, 26, 'east', 'o2_water'); // pulls O2 -> O2 Tank!
-pipe(8, 25, 26, ['west', 'east'], 'glass', 'o2_water');
+// Water Electrolyzer @ (10,27,26)
+place(10, 25, 26, 'create:basin', { facing: 'down' });
+place(10, 27, 26, 'electrolyzer', { facing: 'east', axis: 'z' });
+tankBox(8, 25, 26, 8, 27, 26);   // H2 #2
+tankBox(13, 25, 26, 13, 27, 26); // O2
+pump(9, 27, 26, 'west', 'h2_water');
+pump(11, 27, 26, 'east', 'o2_water');
+pipe(12, 27, 26, ['west', 'east'], 'glass', 'o2_water');
+pump(8, 27, 22, 'south', 'h2_link');
+pipeLine([[8, 27, 23], [8, 27, 25]], 'glass', 'h2_link');
+addPipeConn(8, 27, 23, 'north', 'glass', 'h2_link');
+addPipeConn(8, 27, 25, 'south', 'glass', 'h2_link');
 
-// Connect H2 Tank #1 (4,25,21) -> H2 Tank #2 (4,25,26)
-pump(4, 25, 22, 'south', 'h2_link');
-pipeLine([[4, 25, 23], [4, 25, 25]], 'glass', 'h2_link');
-addPipeConn(4, 25, 23, 'north', 'glass', 'h2_link');
-addPipeConn(4, 25, 25, 'south', 'glass', 'h2_link');
+// Volatile Electrolyte Heated Mixer @ (10,27,32)
+place(10, 24, 32, 'fuel_burner', { blaze: 'none' }, null, true);
+place(10, 25, 32, 'create:basin', { facing: 'down' });
+place(10, 27, 32, 'create:mechanical_mixer', {});
+place(11, 25, 32, 'minecraft:hopper', { facing: 'west', enabled: true });
+place(11, 26, 32, 'minecraft:barrel', { facing: 'up', open: false }, barrelNbt('minecraft:coal'));
+smartPipe(10, 25, 22, 'z', 'modernindustry:caustic_solution_bucket');
+pump(10, 25, 23, 'south', 'caustic_line');
+pipe(10, 25, 24, ['north', 'west'], 'glass', 'caustic_line');
+pipe(9, 25, 24, ['east', 'down'], 'glass', 'caustic_line');
+clearAndPipeLine([[9, 24, 24], [9, 24, 31], [9, 25, 31], [10, 25, 31]], 'glass', 'caustic_line');
+addPipeConn(9, 24, 24, 'up', 'glass', 'caustic_line');
+addPipeConn(10, 25, 31, 'south', 'glass', 'caustic_line');
+pump(8, 25, 27, 'south', 'h2_mix');
+pipeLine([[8, 25, 28], [8, 25, 32], [9, 25, 32]], 'glass', 'h2_mix');
+addPipeConn(8, 25, 28, 'north', 'glass', 'h2_mix');
+addPipeConn(9, 25, 32, 'east', 'glass', 'h2_mix');
 
-// 4d. Volatile Electrolyte Heated Mixer: Fuel Burner (6,22,32) + Basin (6,23,32) + Mechanical Mixer (6,25,32)
-place(6, 22, 32, 'fuel_burner', { blaze: 'none' }, null, true);
-place(6, 23, 32, 'create:basin', { facing: 'down' });
-place(6, 25, 32, 'create:mechanical_mixer', {});
-// Stocked Coal Barrel + Hopper feeding Mixer Basin (6,23,32) from east side
-place(7, 23, 32, 'minecraft:hopper', { facing: 'west', enabled: true });
-place(7, 24, 32, 'minecraft:barrel', { facing: 'up', open: false }, barrelNbt('minecraft:coal'));
-
-// Caustic Solution: Brine Basin (6,23,21) SOUTH -> Smart Fluid Pipe (caustic_solution) -> pump -> Mixer Basin (6,23,32) north
-smartPipe(6, 23, 22, 'z', 'modernindustry:caustic_solution_bucket', 'caustic_line');
-pump(6, 23, 23, 'south', 'caustic_line');
-pipe(6, 23, 24, ['north', 'west'], 'glass', 'caustic_line');
-pipe(5, 23, 24, ['east', 'down'], 'glass', 'caustic_line');
-clearAndPipeLine([[5, 22, 24], [5, 22, 31], [5, 23, 31], [6, 23, 31]], 'glass', 'caustic_line');
-addPipeConn(5, 22, 24, 'up', 'glass', 'caustic_line');
-addPipeConn(6, 23, 31, 'south', 'glass', 'caustic_line'); // into Mixer Basin north!
-
-// Hydrogen: H2 Tank #2 (4,23,26) -> straight south into Mixer Basin (6,23,32) WEST face!
-pump(4, 23, 27, 'south', 'h2_mix');
-pipeLine([[4, 23, 28], [4, 23, 32], [5, 23, 32]], 'glass', 'h2_mix');
-addPipeConn(4, 23, 28, 'north', 'glass', 'h2_mix');
-addPipeConn(5, 23, 32, 'east', 'glass', 'h2_mix'); // into Mixer Basin west!
-
-// 4e. Reaction Vat #2 (Synthetic Fuel Condenser): 3x2 at (5..7, 23, 37..38) + 1 Fan over Packed Ice (FROST)
-for (let x = 5; x <= 7; x++) for (let z = 37; z <= 38; z++) {
-    place(x, 23, z, 'reaction_vat', { north: z === 37, south: z === 38, west: x === 5, east: x === 7 });
+// Reaction Vat #2 (Synthetic Fuel Condenser): 3x2 @ (9..11, 25, 37..38) + 1 FROST fan (10,25,40)
+for (let x = 9; x <= 11; x++) for (let z = 37; z <= 38; z++) {
+    place(x, 25, z, 'reaction_vat', { north: z === 37, south: z === 38, west: x === 9, east: x === 11 });
 }
-place(3, 23, 37, 'create:encased_fan', { facing: 'east' });
-place(4, 22, 37, 'minecraft:packed_ice', {}, null, true);
+place(10, 25, 40, 'create:encased_fan', { facing: 'north' });
+place(10, 24, 39, 'minecraft:packed_ice', {}, null, true);
 
-// Volatile Electrolyte: Mixer Basin (6,23,32) SOUTH -> Smart Fluid Pipe (volatile_electrolyte) -> pump -> Vat #2 (6,23,37) NORTH!
-smartPipe(6, 23, 33, 'z', 'modernindustry:volatile_electrolyte_bucket', 'vol_to_vat');
-pump(6, 23, 34, 'south', 'vol_to_vat');
-pipeLine([[6, 23, 35], [6, 23, 36]], 'glass', 'vol_to_vat');
-addPipeConn(6, 23, 35, 'north', 'glass', 'vol_to_vat');
-addPipeConn(6, 23, 36, 'south', 'glass', 'vol_to_vat');
+smartPipe(10, 25, 33, 'z', 'modernindustry:volatile_electrolyte_bucket');
+pump(10, 25, 34, 'south', 'vol_to_vat');
+pipeLine([[10, 25, 35], [10, 25, 36]], 'glass', 'vol_to_vat');
+addPipeConn(10, 25, 35, 'north', 'glass', 'vol_to_vat');
+addPipeConn(10, 25, 36, 'south', 'glass', 'vol_to_vat');
 
-// Synthetic Fuel Buffer Tank (9..10, 23..25, 37..38) = 96,000 mB!
-tankBox(9, 23, 37, 10, 25, 38);
-// Smart Fluid Pipe riser (synthetic_fuel) out of Vat #2 (7,23,37) UP -> pump -> SynFuelTank (9,25,37)!
-smartPipe(7, 24, 37, 'y', 'modernindustry:synthetic_fuel_bucket', 'synfuel_out');
-pipe(7, 25, 37, ['down', 'east'], 'glass', 'synfuel_out');
-pump(8, 25, 37, 'east', 'synfuel_out');
+tankBox(13, 25, 37, 14, 27, 38); // SynFuelTank (96,000 mB)
+smartPipe(11, 26, 37, 'y', 'modernindustry:synthetic_fuel_bucket');
+pipe(11, 27, 37, ['down', 'east'], 'glass', 'synfuel_out');
+pump(12, 27, 37, 'east', 'synfuel_out');
 
-// SynFuel distribution -> Volatile Mixer Fuel Burner (6,22,32) bottom + Fuel Engine (12,23,31) south
-clear(9, 22, 37);
-pipe(9, 22, 37, ['up', 'down'], 'glass', 'syn_dist');
-pipeLine([[9, 21, 37], [9, 21, 32], [6, 21, 32]], 'glass', 'syn_dist');
-addPipeConn(9, 21, 37, 'up', 'glass', 'syn_dist');
-addPipeConn(6, 21, 32, 'up', 'glass', 'syn_dist'); // into Volatile Mixer Fuel Burner bottom!
-pump(7, 21, 32, 'west', 'syn_dist');
+clear(13, 24, 37);
+pipe(13, 24, 37, ['up', 'down'], 'glass', 'syn_dist');
+pipeLine([[13, 23, 37], [13, 23, 32], [10, 23, 32]], 'glass', 'syn_dist');
+addPipeConn(13, 23, 37, 'up', 'glass', 'syn_dist');
+addPipeConn(10, 23, 32, 'up', 'glass', 'syn_dist');
+pump(11, 23, 32, 'west', 'syn_dist');
 
-pump(10, 23, 36, 'north', 'syn_eng');
-pipeLine([[10, 23, 35], [12, 23, 35], [12, 23, 32]], 'glass', 'syn_eng');
-addPipeConn(10, 23, 35, 'south', 'glass', 'syn_eng');
-addPipeConn(12, 23, 32, 'north', 'glass', 'syn_eng'); // into Fuel Engine (12,23,31) back!
+pump(14, 25, 36, 'north', 'syn_eng');
+pipeLine([[14, 25, 35], [16, 25, 35], [16, 25, 32]], 'glass', 'syn_eng');
+addPipeConn(14, 25, 35, 'south', 'glass', 'syn_eng');
+addPipeConn(16, 25, 32, 'north', 'glass', 'syn_eng'); // into FuelEngine (16,25,31)
 
-// Oxygen boost -> Volatile Mixer Fuel Burner (6,22,32) west face (SEETHING!)
-clear(9, 22, 26); pipe(9, 22, 26, ['up', 'down'], 'glass', 'o2_mix');
-pipe(9, 21, 26, ['up', 'south'], 'glass', 'o2_mix');
-clearAndPipeLine([[9, 21, 27], [9, 21, 29], [5, 21, 29], [5, 21, 32], [5, 22, 32]], 'glass', 'o2_mix');
-addPipeConn(9, 21, 27, 'north', 'glass', 'o2_mix');
-addPipeConn(5, 22, 32, 'east', 'glass', 'o2_mix'); // into Fuel Burner west!
-pump(5, 21, 31, 'south', 'o2_mix');
+// O2 boost -> Volatile Mixer Fuel Burner (10,24,32)
+clear(13, 24, 26); pipe(13, 24, 26, ['up', 'down'], 'glass', 'o2_mix');
+pipe(13, 23, 26, ['up', 'south'], 'glass', 'o2_mix');
+clearAndPipeLine([[13, 23, 27], [13, 23, 29], [9, 23, 29], [9, 23, 32], [9, 24, 32]], 'glass', 'o2_mix');
+addPipeConn(13, 23, 27, 'north', 'glass', 'o2_mix');
+addPipeConn(9, 24, 32, 'east', 'glass', 'o2_mix');
+pump(9, 23, 31, 'south', 'o2_mix');
 
-// Oxygen boost -> East Wing Fuel Burners (Steam Mixer 36,22,28 & Boiler 36,22,20) for SEETHING flames everywhere!
-pump(10, 23, 26, 'east', 'o2_east_a');
-clearAndPipeLine([[11, 23, 26], [11, 20, 26], [20, 20, 26]], 'glass', 'o2_east_a');
-addPipeConn(11, 23, 26, 'west', 'glass', 'o2_east_a');
-addPipeConn(20, 20, 26, 'east', 'glass', 'o2_east_a');
-tankBox(21, 20, 26, 21, 20, 26);
-pump(22, 20, 26, 'east', 'o2_east_b');
-pipeLine([[23, 20, 26], [33, 20, 26]], 'glass', 'o2_east_b');
-addPipeConn(23, 20, 26, 'west', 'glass', 'o2_east_b');
-addPipeConn(33, 20, 26, 'east', 'glass', 'o2_east_b');
-tankBox(34, 20, 26, 34, 20, 26);
-pump(34, 20, 25, 'north', 'o2_east_blr');
-clearAndPipeLine([[34, 20, 24], [34, 20, 20], [34, 22, 20], [35, 22, 20]], 'glass', 'o2_east_blr');
-addPipeConn(34, 20, 24, 'south', 'glass', 'o2_east_blr');
-addPipeConn(35, 22, 20, 'east', 'glass', 'o2_east_blr'); // Boiler Fuel Burner west!
-pipe(34, 21, 26, ['down', 'south'], 'glass', 'o2_east_stm');
-clearAndPipeLine([[34, 21, 28], [34, 22, 28], [35, 22, 28]], 'glass', 'o2_east_stm');
-pump(34, 21, 27, 'south', 'o2_east_stm');
-addPipeConn(34, 21, 28, 'north', 'glass', 'o2_east_stm');
-addPipeConn(35, 22, 28, 'east', 'glass', 'o2_east_stm'); // Steam Mixer Fuel Burner west!
+// O2 boost -> East Wing Fuel Burners (Boiler 42,24,20 & Steam Mixer 42,24,28)
+pump(14, 25, 26, 'east', 'o2_east_a');
+clearAndPipeLine([[15, 25, 26], [15, 22, 26], [24, 22, 26]], 'glass', 'o2_east_a');
+addPipeConn(15, 25, 26, 'west', 'glass', 'o2_east_a');
+addPipeConn(24, 22, 26, 'east', 'glass', 'o2_east_a');
+tankBox(25, 22, 26, 25, 22, 26);
+pump(26, 22, 26, 'east', 'o2_east_b');
+pipeLine([[27, 22, 26], [39, 22, 26]], 'glass', 'o2_east_b');
+addPipeConn(27, 22, 26, 'west', 'glass', 'o2_east_b');
+addPipeConn(39, 22, 26, 'east', 'glass', 'o2_east_b');
+tankBox(40, 22, 26, 40, 22, 26);
+pump(40, 22, 25, 'north', 'o2_east_blr');
+clearAndPipeLine([[40, 22, 24], [40, 22, 20], [40, 24, 20], [41, 24, 20]], 'glass', 'o2_east_blr');
+addPipeConn(40, 22, 24, 'south', 'glass', 'o2_east_blr');
+addPipeConn(41, 24, 20, 'east', 'glass', 'o2_east_blr');
+pipe(40, 23, 26, ['down', 'south'], 'glass', 'o2_east_stm');
+clearAndPipeLine([[40, 23, 28], [40, 24, 28], [41, 24, 28]], 'glass', 'o2_east_stm');
+pump(40, 23, 27, 'south', 'o2_east_stm');
+addPipeConn(40, 23, 28, 'north', 'glass', 'o2_east_stm');
+addPipeConn(41, 24, 28, 'east', 'glass', 'o2_east_stm');
 
 // =========================================================================
-// 5. EAST WING: SEETHING FUEL-BURNER 2x2x2 STEAM BOILER + STEAM MIXER STILL
+// 5. NORTH-EAST WING: SEETHING 2x2x2 STEAM BOILER + STEAM MIXER + EAST WATER POOL
 // =========================================================================
-// 5a. 2x2x2 Create Steam Boiler (35..36, 23..24, 19..20) + Fuel Burner (36,22,20) + Whistle + Industrial Turbine #1!
-place(36, 22, 20, 'fuel_burner', { blaze: 'none' }, null, true);
-tankBox(35, 23, 19, 36, 24, 20);
-place(35, 25, 19, 'create:steam_whistle', { facing: 'north', wall: false, size: 'medium', powered: false });
-// Mounted Industrial Turbine #1 on Boiler south face (36,23,21 facing south) + display gauges!
-place(36, 23, 21, 'industrial_turbine', { facing: 'south' });
-place(36, 23, 22, 'create:shaft', { axis: 'z', waterlogged: false });
-place(36, 23, 23, 'create:speedometer', { axis: 'z' });
-place(36, 23, 24, 'create:stressometer', { axis: 'z' });
+place(42, 24, 20, 'fuel_burner', { blaze: 'none' }, null, true);
+tankBox(41, 25, 19, 42, 26, 20);
+place(41, 27, 19, 'create:steam_whistle', { facing: 'north', wall: false, size: 'medium', powered: false });
+place(42, 25, 21, 'industrial_turbine', { facing: 'south' });
+place(42, 25, 22, 'create:shaft', { axis: 'z', waterlogged: false });
+place(42, 25, 23, 'create:speedometer', { axis: 'z' });
+place(42, 25, 24, 'create:stressometer', { axis: 'z' });
 
-// 5b. Steam Mixer Still (500 mB Water heated -> 500 mB Steam) @ (36,25,28)
-place(36, 22, 28, 'fuel_burner', { blaze: 'none' }, null, true);
-place(36, 23, 28, 'create:basin', { facing: 'down' });
-place(36, 25, 28, 'create:mechanical_mixer', {});
-// Aux Steam Tank (36, 23..25, 32) fed through Smart Fluid Pipe (steam)
-tankBox(36, 23, 32, 36, 25, 32);
-smartPipe(36, 23, 29, 'z', 'modernindustry:steam_bucket', 'aux_steam');
-pump(36, 23, 30, 'south', 'aux_steam');
-pipe(36, 23, 31, ['north', 'south'], 'glass', 'aux_steam');
+place(42, 24, 28, 'fuel_burner', { blaze: 'none' }, null, true);
+place(42, 25, 28, 'create:basin', { facing: 'down' });
+place(42, 27, 28, 'create:mechanical_mixer', {});
+tankBox(42, 25, 32, 42, 27, 32);
+smartPipe(42, 25, 29, 'z', 'modernindustry:steam_bucket');
+pump(42, 25, 30, 'south', 'aux_steam');
+pipe(42, 25, 31, ['north', 'south'], 'glass', 'aux_steam');
 
-// Feed Water to East Wing Boiler (35,23,19) & Steam Mixer Basin (36,23,28) from Central WaterTank (10,23,18)!
-// Wait: distance x=10->35 = 25 -> put 1 neat relay tank at (32,21,18) & (34,21,28)!
-// Actually use a dedicated infinite 2x2 Water Pool right beside the East Wing (39..40, 21, 20..21) — ZERO long cross-campus pipes!
-for (let x = 38; x <= 41; x++) for (let z = 19; z <= 22; z++) {
-    place(x, 20, z, 'minecraft:stone_bricks');
-    if (x === 38 || x === 41 || z === 19 || z === 22) place(x, 21, z, 'minecraft:stone_bricks');
-    else { clear(x, 22, z); place(x, 21, z, 'minecraft:water', { level: 0 }); }
+// Dedicated 2x2 infinite Water pool on East Wing (45..46, 23, 20..21)
+for (let x = 44; x <= 47; x++) for (let z = 19; z <= 22; z++) {
+    place(x, 22, z, 'minecraft:stone_bricks');
+    if (x === 44 || x === 47 || z === 19 || z === 22) place(x, 23, z, 'minecraft:stone_bricks');
+    else { clear(x, 24, z); place(x, 23, z, 'minecraft:water', { level: 0 }); }
 }
-pipe(39, 22, 20, ['down', 'up'], 'glass', 'inf_water_e');
-pump(39, 23, 20, 'up', 'inf_water_e');
-pipeLine([[39, 24, 20], [37, 24, 20]], 'glass', 'inf_water_e');
-addPipeConn(39, 24, 20, 'down', 'glass', 'inf_water_e');
-addPipeConn(37, 24, 20, 'west', 'glass', 'inf_water_e'); // straight into Boiler (36,24,20)!
+pipe(45, 24, 20, ['down', 'up'], 'glass', 'inf_water_e');
+pump(45, 25, 20, 'up', 'inf_water_e');
+pipeLine([[45, 26, 20], [43, 26, 20]], 'glass', 'inf_water_e');
+addPipeConn(45, 26, 20, 'down', 'glass', 'inf_water_e');
+addPipeConn(43, 26, 20, 'west', 'glass', 'inf_water_e');
 
-pipe(39, 22, 21, ['down', 'up'], 'glass', 'inf_water_e2');
-pump(39, 23, 21, 'up', 'inf_water_e2');
-pipeLine([[39, 24, 21], [39, 24, 28], [37, 24, 28], [37, 23, 28]], 'glass', 'inf_water_e2');
-addPipeConn(39, 24, 21, 'down', 'glass', 'inf_water_e2');
-addPipeConn(37, 23, 28, 'west', 'glass', 'inf_water_e2'); // into Steam Mixer Basin (36,23,28)!
+pipe(45, 24, 21, ['down', 'up'], 'glass', 'inf_water_e2');
+pump(45, 25, 21, 'up', 'inf_water_e2');
+pipeLine([[45, 26, 21], [45, 26, 28], [43, 26, 28], [43, 25, 28]], 'glass', 'inf_water_e2');
+addPipeConn(45, 26, 21, 'down', 'glass', 'inf_water_e2');
+addPipeConn(43, 25, 28, 'west', 'glass', 'inf_water_e2');
 
-// Feed Synthetic Fuel from SynFuelTank (10,23,38) across under-deck y=19 -> East Relay Tank (34,19,28) -> BOTH East Fuel Burners!
-clear(10, 22, 38); pipe(10, 22, 38, ['up', 'down'], 'glass', 'syn_east_a');
-pipe(10, 21, 38, ['up', 'down'], 'glass', 'syn_east_a');
-pipe(10, 20, 38, ['up', 'down'], 'glass', 'syn_east_a');
-pipe(10, 19, 38, ['up', 'east'], 'glass', 'syn_east_a');
-pipeLine([[11, 19, 38], [21, 19, 38]], 'glass', 'syn_east_a');
-addPipeConn(11, 19, 38, 'west', 'glass', 'syn_east_a');
-addPipeConn(21, 19, 38, 'east', 'glass', 'syn_east_a');
-tankBox(22, 19, 38, 22, 19, 38);
-pump(12, 19, 38, 'east', 'syn_east_a');
-pipeLine([[23, 19, 38], [34, 19, 38]], 'glass', 'syn_east_b');
-addPipeConn(23, 19, 38, 'west', 'glass', 'syn_east_b');
-addPipeConn(34, 19, 38, 'east', 'glass', 'syn_east_b');
-pump(24, 19, 38, 'east', 'syn_east_b');
-tankBox(35, 19, 38, 35, 19, 38);
-pipeLine([[35, 20, 38], [35, 20, 28], [36, 20, 28], [36, 21, 28]], 'glass', 'syn_east_c');
-addPipeConn(35, 20, 38, 'down', 'glass', 'syn_east_c');
-addPipeConn(36, 21, 28, 'up', 'glass', 'syn_east_c'); // Steam Mixer Fuel Burner bottom!
-pump(35, 20, 37, 'north', 'syn_east_c');
-// Continue SynFuel north from (36,21,28) -> (36,21,20) Boiler Fuel Burner bottom!
-tankBox(36, 20, 27, 36, 20, 27); // small tap tank off (36,20,28) north face!
-addPipeConn(36, 20, 28, 'north', 'glass', 'syn_east_c');
-pipeLine([[36, 20, 26], [36, 20, 20], [36, 21, 20]], 'glass', 'syn_east_d');
-addPipeConn(36, 20, 26, 'south', 'glass', 'syn_east_d');
-addPipeConn(36, 21, 20, 'up', 'glass', 'syn_east_d'); // Boiler Fuel Burner bottom!
-pump(36, 20, 25, 'north', 'syn_east_d');
+// Water -> HP Flash Exchanger (36,25,17 east) from East Water Pool (46,23,20)!
+pipe(46, 24, 20, ['down', 'up'], 'glass', 'inf_water_hpfx');
+pump(46, 25, 20, 'up', 'inf_water_hpfx');
+pipeLine([[46, 26, 20], [46, 26, 17], [37, 26, 17], [37, 25, 17]], 'glass', 'inf_water_hpfx');
+addPipeConn(46, 26, 20, 'down', 'glass', 'inf_water_hpfx');
+addPipeConn(37, 25, 17, 'west', 'glass', 'inf_water_hpfx');
+
+// Pressurized Steam from HP Flash Exchanger (36,25,17) UP -> PressurizedSteamTank (29,24,34) via relay tank!
+pump(36, 26, 17, 'up', 'hpfx_out_a');
+pipeLine([[36, 27, 17], [36, 27, 26]], 'glass', 'hpfx_out_a');
+addPipeConn(36, 27, 17, 'down', 'glass', 'hpfx_out_a');
+addPipeConn(36, 27, 26, 'south', 'glass', 'hpfx_out_a');
+tankBox(36, 27, 27, 36, 27, 27);
+clearAndPipeLine([[36, 26, 27], [36, 21, 27], [36, 21, 30]], 'glass', 'hpfx_out_b');
+addPipeConn(36, 26, 27, 'up', 'glass', 'hpfx_out_b');
+addPipeConn(36, 21, 30, 'south', 'glass', 'hpfx_out_b');
+pump(36, 21, 31, 'south', 'hpfx_out_b');
+clearAndPipeLine([[36, 21, 32], [36, 21, 34], [29, 21, 34]], 'glass', 'hpfx_out_b');
+addPipeConn(36, 21, 32, 'north', 'glass', 'hpfx_out_b');
+addPipeConn(29, 21, 34, 'up', 'glass', 'hpfx_out_b');
+
+// SynFuel -> East Wing Fuel Burners (42,24,28 & 42,24,20)
+clear(14, 24, 38);
+pipeLine([[14, 24, 38], [14, 21, 38], [25, 21, 38]], 'glass', 'syn_east_a');
+addPipeConn(14, 24, 38, 'up', 'glass', 'syn_east_a');
+addPipeConn(25, 21, 38, 'east', 'glass', 'syn_east_a');
+tankBox(26, 21, 38, 26, 21, 38);
+pump(16, 21, 38, 'east', 'syn_east_a');
+pipeLine([[27, 21, 38], [39, 21, 38]], 'glass', 'syn_east_b');
+addPipeConn(27, 21, 38, 'west', 'glass', 'syn_east_b');
+addPipeConn(39, 21, 38, 'east', 'glass', 'syn_east_b');
+pump(28, 21, 38, 'east', 'syn_east_b');
+tankBox(40, 21, 38, 40, 21, 38);
+pipeLine([[40, 22, 38], [40, 22, 28], [42, 22, 28], [42, 23, 28]], 'glass', 'syn_east_c');
+addPipeConn(40, 22, 38, 'down', 'glass', 'syn_east_c');
+addPipeConn(42, 23, 28, 'up', 'glass', 'syn_east_c');
+pump(40, 22, 37, 'north', 'syn_east_c');
+tankBox(42, 22, 27, 42, 22, 27);
+addPipeConn(42, 22, 28, 'north', 'glass', 'syn_east_c');
+pipeLine([[42, 22, 26], [42, 22, 20], [42, 23, 20]], 'glass', 'syn_east_d');
+addPipeConn(42, 22, 26, 'south', 'glass', 'syn_east_d');
+addPipeConn(42, 23, 20, 'up', 'glass', 'syn_east_d');
+pump(42, 22, 25, 'north', 'syn_east_d');
 
 // =========================================================================
-// 6. CENTER SOUTH: HERO MEGA TURBINE + IND #0 + FUEL ENGINE + REACTION VAT #1
+// 6. CENTER SOUTH: HERO 3-TIER COMPOUND TURBINE HALL + CONDENSER POOLS
 // =========================================================================
-// Centerpiece Mega Steam Turbine @ (21,26,29) facing north (5x5x1 frame x=19..23, y=24..28)
+// 6a. Mega Steam Turbine #0 (3-stage compound! 524,288 SU @ 64 RPM, SC -> Pressurized Steam)
+for (let s = 0; s < 3; s++) {
+    const rz = 30 + s;
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
+        if (Math.abs(dx) === 2 || Math.abs(dy) === 2) place(25 + dx, 28 + dy, rz, 'mega_turbine_casing');
+    }
+    if (s === 0) place(25, 28, rz, 'mega_turbine', { facing: 'north' });
+    else place(25, 28, rz, 'mega_turbine_shaft', { axis: 'z' });
+}
+place(25, 28, 29, 'mega_turbine_shaft', { axis: 'z' });
+
+pipeLine([[25, 29, 24], [25, 31, 24], [25, 31, 28]], 'glass', 'mega0_steam');
+addPipeConn(25, 29, 24, 'down', 'glass', 'mega0_steam');
+addPipeConn(25, 31, 28, 'south', 'glass', 'mega0_steam');
+pump(25, 31, 29, 'south', 'mega0_steam');
+pipe(25, 31, 30, ['north', 'down'], 'glass', 'mega0_steam');
+
+// Mega #0 DOWN (pressurized_steam!) -> PressurizedSteamTank (28..29, 22..24, 34..35)
+pump(25, 25, 30, 'down', 'mega0_exh');
+clearAndPipeLine([[25, 24, 30], [25, 24, 34], [27, 24, 34]], 'glass', 'mega0_exh');
+addPipeConn(25, 24, 30, 'up', 'glass', 'mega0_exh');
+addPipeConn(27, 24, 34, 'east', 'glass', 'mega0_exh');
+
+// 6b. Mega Steam Turbine #1 (Stage 2, 131,072 SU @ 64 RPM, Pressurized Steam -> Steam) @ (33,28,30)
 for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
-    if (Math.abs(dx) === 2 || Math.abs(dy) === 2) place(21 + dx, 26 + dy, 29, 'mega_turbine_casing');
+    if (Math.abs(dx) === 2 || Math.abs(dy) === 2) place(33 + dx, 28 + dy, 30, 'mega_turbine_casing');
 }
-place(21, 26, 29, 'mega_turbine', { facing: 'north' });
-place(21, 26, 28, 'mega_turbine_shaft', { axis: 'z' });
+place(33, 28, 30, 'mega_turbine', { facing: 'north' });
+place(33, 28, 29, 'mega_turbine_shaft', { axis: 'z' });
+// Intake UP (33,30,30) <- PressurizedSteamTank (29,24,34)
+pipe(29, 25, 34, ['down', 'up'], 'glass', 'mega1_in');
+pipeLine([[29, 26, 34], [29, 31, 34], [29, 31, 30], [32, 31, 30]], 'glass', 'mega1_in');
+addPipeConn(29, 26, 34, 'down', 'glass', 'mega1_in');
+addPipeConn(32, 31, 30, 'east', 'glass', 'mega1_in');
+pipe(33, 31, 30, ['west', 'down'], 'glass', 'mega1_in');
+pump(29, 31, 32, 'north', 'mega1_in');
 
-pipeLine([[21, 27, 24], [21, 29, 24], [21, 29, 27]], 'glass', 'mega_steam');
-addPipeConn(21, 27, 24, 'down', 'glass', 'mega_steam');
-addPipeConn(21, 29, 27, 'south', 'glass', 'mega_steam');
-pump(21, 29, 28, 'south', 'mega_steam');
-pipe(21, 29, 29, ['north', 'down'], 'glass', 'mega_steam');
+// Mega #1 DOWN (ordinary steam!) -> SteamTank (32..33, 22..24, 34..35)
+pump(33, 25, 30, 'down', 'mega1_exh');
+clearAndPipeLine([[33, 24, 30], [33, 24, 33]], 'glass', 'mega1_exh');
+addPipeConn(33, 24, 30, 'up', 'glass', 'mega1_exh');
+addPipeConn(33, 24, 33, 'south', 'glass', 'mega1_exh');
 
-pump(21, 23, 29, 'down', 'mega_exh');
-clear(21, 22, 29); clear(21, 22, 30); clear(21, 22, 31);
-pipeLine([[21, 22, 29], [21, 22, 31]], 'glass', 'mega_exh');
-addPipeConn(21, 22, 29, 'up', 'glass', 'mega_exh');
-addPipeConn(21, 22, 31, 'south', 'glass', 'mega_exh');
+// 6c. Ind #0 (West starter backup, 2,560 SU @ 32 RPM) @ (19,26,30) facing north
+place(19, 26, 30, 'industrial_turbine', { facing: 'north' });
+place(19, 26, 29, 'create:shaft', { axis: 'z', waterlogged: false });
+// Feed Ind #0 ordinary steam from SteamTank (32,22,35) under-deck at y=20 -> relay tank (18,20..21,30) -> TOP (19,27,30)
+pipeLine([[32, 21, 35], [32, 21, 37], [32, 20, 37], [26, 20, 37]], 'glass', 'ind_steam_0');
+addPipeConn(32, 21, 35, 'up', 'glass', 'ind_steam_0');
+addPipeConn(26, 20, 37, 'west', 'glass', 'ind_steam_0');
+pump(25, 20, 37, 'west', 'ind_steam_0');
+pipeLine([[24, 20, 37], [19, 20, 37], [19, 20, 31], [18, 20, 31]], 'glass', 'ind_steam_0');
+addPipeConn(24, 20, 37, 'east', 'glass', 'ind_steam_0');
+addPipeConn(18, 20, 31, 'north', 'glass', 'ind_steam_0');
+tankBox(18, 20, 30, 18, 21, 30);
+pipe(18, 22, 30, ['down', 'up'], 'glass', 'ind_steam_0b');
+pump(18, 23, 30, 'up', 'ind_steam_0b');
+clearAndPipeLine([[18, 24, 30], [18, 27, 30], [19, 27, 30]], 'glass', 'ind_steam_0b');
+addPipeConn(18, 24, 30, 'down', 'glass', 'ind_steam_0b');
+addPipeConn(19, 27, 30, 'down', 'glass', 'ind_steam_0b');
 
-// Ind #0 (West starter backup) @ (15,24,29) facing north
-place(15, 24, 29, 'industrial_turbine', { facing: 'north' });
-place(15, 24, 28, 'create:shaft', { axis: 'z', waterlogged: false });
-pump(19, 24, 24, 'west', 'ind_steam_0');
-pipeLine([[18, 24, 24], [15, 24, 24], [15, 25, 24], [15, 25, 29]], 'glass', 'ind_steam_0');
-addPipeConn(18, 24, 24, 'east', 'glass', 'ind_steam_0');
-addPipeConn(15, 25, 29, 'down', 'glass', 'ind_steam_0');
+// Ind #0 DOWN (spent_steam!) -> ExhaustTank (20..21, 22..24, 34..35)
+clear(19, 24, 30);
+pipe(19, 25, 30, ['up', 'down'], 'glass', 'ind_exh_0');
+pipe(19, 24, 30, ['up', 'down'], 'glass', 'ind_exh_0');
+pipeLine([[19, 23, 30], [19, 23, 32]], 'glass', 'ind_exh_0');
+addPipeConn(19, 23, 30, 'up', 'glass', 'ind_exh_0');
+addPipeConn(19, 23, 32, 'south', 'glass', 'ind_exh_0');
+pump(19, 23, 33, 'south', 'ind_exh_0');
+pipe(19, 23, 34, ['north', 'east'], 'glass', 'ind_exh_0');
 
-clear(15, 22, 29);
-pipe(15, 23, 29, ['up', 'down'], 'glass', 'ind_exh_0');
-pipe(15, 22, 29, ['up', 'down'], 'glass', 'ind_exh_0');
-pipeLine([[15, 21, 29], [15, 21, 32], [18, 21, 32]], 'glass', 'ind_exh_0');
-addPipeConn(15, 21, 29, 'up', 'glass', 'ind_exh_0');
-addPipeConn(18, 21, 32, 'east', 'glass', 'ind_exh_0');
-pump(19, 21, 32, 'east', 'ind_exh_0');
-
-// 4x3 Reaction Vat #1 Condenser Pool (19..22, 23, 36..38) + 4 Encased Fans over Packed Ice (FROST)
-for (let x = 19; x <= 22; x++) for (let z = 36; z <= 38; z++) {
-    place(x, 23, z, 'reaction_vat', { north: z === 36, south: z === 38, west: x === 19, east: x === 22 }, null, true);
+// 6d. Reaction Vat #1 (4x3, Spent Steam -> Water, FROST) @ (23..26, 25, 38..40) + 4 fans
+for (let x = 23; x <= 26; x++) for (let z = 38; z <= 40; z++) {
+    place(x, 25, z, 'reaction_vat', { north: z === 38, south: z === 40, west: x === 23, east: x === 26 });
 }
-place(17, 23, 37, 'create:encased_fan', { facing: 'east' });
-place(18, 22, 37, 'minecraft:packed_ice', {}, null, true);
-place(24, 23, 37, 'create:encased_fan', { facing: 'west' });
-place(23, 22, 37, 'minecraft:packed_ice', {}, null, true);
-for (const fx of [20, 21]) {
-    place(fx, 23, 40, 'create:encased_fan', { facing: 'north' });
-    place(fx, 22, 39, 'minecraft:packed_ice', {}, null, true);
+place(21, 25, 39, 'create:encased_fan', { facing: 'east' });
+place(22, 24, 39, 'minecraft:packed_ice', {}, null, true);
+place(28, 25, 39, 'create:encased_fan', { facing: 'west' });
+place(27, 24, 39, 'minecraft:packed_ice', {}, null, true);
+for (const fx of [24, 25]) {
+    place(fx, 25, 42, 'create:encased_fan', { facing: 'north' });
+    place(fx, 24, 41, 'minecraft:packed_ice', {}, null, true);
 }
+pump(21, 23, 36, 'south', 'exh_vat');
+clear(23, 24, 38);
+pipeLine([[21, 23, 37], [23, 23, 37], [23, 23, 38], [23, 24, 38]], 'glass', 'exh_vat');
+addPipeConn(21, 23, 37, 'north', 'glass', 'exh_vat');
+addPipeConn(23, 24, 38, 'up', 'glass', 'exh_vat');
 
-pump(20, 21, 34, 'south', 'exh_vat');
-clear(20, 22, 36);
-pipeLine([[20, 21, 35], [20, 21, 36], [20, 22, 36]], 'glass', 'exh_vat');
-addPipeConn(20, 21, 35, 'north', 'glass', 'exh_vat');
-addPipeConn(20, 22, 36, 'up', 'glass', 'exh_vat');
+// Reaction Vat #3 (2x2, excess ordinary Steam -> Water, FROST) @ (32..33, 25, 38..39)
+for (let x = 32; x <= 33; x++) for (let z = 38; z <= 39; z++) {
+    place(x, 25, z, 'reaction_vat', { north: z === 38, south: z === 39, west: x === 32, east: x === 33 });
+}
+place(32, 25, 41, 'create:encased_fan', { facing: 'north' });
+place(32, 24, 40, 'minecraft:packed_ice', {}, null, true);
+pump(33, 23, 36, 'south', 'stm_vat3');
+clear(33, 24, 38);
+pipeLine([[33, 23, 37], [33, 23, 38], [33, 24, 38]], 'glass', 'stm_vat3');
+addPipeConn(33, 23, 37, 'north', 'glass', 'stm_vat3');
+addPipeConn(33, 24, 38, 'up', 'glass', 'stm_vat3');
 
-// Water return from Vat #1 (19,23,36) -> Smart Fluid Pipe (water) -> Central WaterTank (9,23,18)!
-clear(19, 22, 36);
-smartPipe(19, 22, 36, 'y', 'minecraft:water_bucket', 'wret_a');
-pipeLine([[19, 21, 36], [19, 21, 34], [14, 21, 34]], 'glass', 'wret_a');
-addPipeConn(19, 21, 36, 'up', 'glass', 'wret_a');
-addPipeConn(14, 21, 34, 'west', 'glass', 'wret_a');
-tankBox(13, 21, 34, 13, 21, 34);
-pump(15, 21, 34, 'west', 'wret_a');
-pump(13, 21, 33, 'north', 'wret_b');
-pipeLine([[13, 21, 32], [13, 21, 24]], 'glass', 'wret_b');
-addPipeConn(13, 21, 32, 'south', 'glass', 'wret_b');
-addPipeConn(13, 21, 24, 'north', 'glass', 'wret_b');
-tankBox(13, 21, 23, 13, 21, 23);
-pump(12, 21, 23, 'west', 'wret_c');
-pipeLine([[11, 21, 23], [10, 21, 23], [10, 21, 19], [9, 21, 19], [9, 21, 18]], 'glass', 'wret_c');
-addPipeConn(11, 21, 23, 'east', 'glass', 'wret_c');
-addPipeConn(9, 21, 18, 'up', 'glass', 'wret_c');
-clear(9, 22, 18); pipe(9, 22, 18, ['down', 'up'], 'glass', 'wret_c');
+// Water return from Vat #1 (24,25,38) -> Smart Fluid Pipe (water) -> Central WaterTank (13,25,18)
+clear(24, 24, 38);
+smartPipe(24, 24, 38, 'y', 'minecraft:water_bucket');
+pipe(24, 23, 38, ['up', 'down'], 'glass', 'wret_a');
+pipeLine([[24, 22, 38], [24, 22, 36], [18, 22, 36], [17, 22, 36]], 'glass', 'wret_a');
+addPipeConn(24, 22, 38, 'up', 'glass', 'wret_a');
+addPipeConn(17, 22, 36, 'up', 'glass', 'wret_a');
+tankBox(17, 23, 36, 17, 23, 36);
+pump(19, 22, 36, 'west', 'wret_a');
+pump(17, 23, 35, 'north', 'wret_b');
+pipeLine([[17, 23, 34], [17, 23, 24]], 'glass', 'wret_b');
+addPipeConn(17, 23, 34, 'south', 'glass', 'wret_b');
+addPipeConn(17, 23, 24, 'north', 'glass', 'wret_b');
+tankBox(17, 23, 23, 17, 23, 23);
+pump(16, 23, 23, 'west', 'wret_c');
+pipeLine([[15, 23, 23], [14, 23, 23], [14, 23, 19], [13, 23, 19], [13, 23, 18]], 'glass', 'wret_c');
+addPipeConn(15, 23, 23, 'east', 'glass', 'wret_c');
+addPipeConn(13, 23, 18, 'up', 'glass', 'wret_c');
+clear(13, 24, 18); pipe(13, 24, 18, ['down', 'up'], 'glass', 'wret_c');
 
 // =========================================================================
-// 7. KINETIC NETWORKS (100% UNDER-DECK y=14..18, ZERO SHAFTS OUTSIDE RIM!)
+// 7. SOUTH-EAST WING: PACER 2.1 PHASE 3 BYPRODUCTS & HELIUM-3 PROCESSING
+// =========================================================================
+// 7a. Centrifuge #1: vent_gas cracking (500 vent_gas + 250 water -> 75 he3 + 250 H2 + 50% irradiated_ash)
+place(40, 25, 40, 'create:basin', { facing: 'down' });
+place(40, 27, 40, 'centrifuge', { facing: 'north', axis: 'x' });
+// Extract 50% irradiated_ash coproduct downward so Centrifuge #1 cannot stall on a full Basin item slot.
+place(40, 24, 40, 'minecraft:hopper', { facing: 'down', enabled: true }, null, true);
+place(40, 23, 40, 'minecraft:barrel', { facing: 'up', open: false }, null, true);
+tankBox(43, 25, 40, 43, 27, 40); // He3Tank (24,000 mB)
+tankBox(40, 25, 37, 40, 27, 37); // H2Tank_E (24,000 mB)
+smartPipe(41, 25, 40, 'x', 'modernindustry:helium_3_bucket');
+pump(42, 25, 40, 'east', 'he3_crack');
+smartPipe(40, 25, 39, 'z', 'modernindustry:hydrogen_bucket');
+pump(40, 25, 38, 'north', 'h2_crack');
+
+// Vent gas pipe from Dome roof VentGasTank (25,34,11) -> east -> relay -> Centrifuge #1 Basin
+pipe(26, 34, 11, ['west', 'east'], 'glass', 'vg_c1_a');
+pump(27, 34, 11, 'east', 'vg_c1_a');
+pipeLine([[28, 34, 11], [39, 34, 11]], 'glass', 'vg_c1_a');
+addPipeConn(28, 34, 11, 'west', 'glass', 'vg_c1_a');
+addPipeConn(39, 34, 11, 'down', 'glass', 'vg_c1_a');
+tankBox(39, 33, 11, 39, 33, 11);
+pump(39, 32, 11, 'down', 'vg_c1_b');
+pipeLine([[39, 31, 11], [39, 31, 24]], 'glass', 'vg_c1_b');
+addPipeConn(39, 31, 11, 'up', 'glass', 'vg_c1_b');
+addPipeConn(39, 31, 24, 'south', 'glass', 'vg_c1_b');
+tankBox(39, 31, 25, 39, 31, 25);
+pump(39, 31, 26, 'south', 'vg_c1_c');
+pipeLine([[39, 31, 27], [39, 31, 39]], 'glass', 'vg_c1_c');
+addPipeConn(39, 31, 27, 'north', 'glass', 'vg_c1_c');
+addPipeConn(39, 31, 39, 'south', 'glass', 'vg_c1_c');
+tankBox(39, 31, 40, 39, 31, 40);
+pump(39, 30, 40, 'down', 'vg_c1_d');
+pipeLine([[39, 29, 40], [39, 25, 40]], 'glass', 'vg_c1_d');
+addPipeConn(39, 29, 40, 'up', 'glass', 'vg_c1_d');
+addPipeConn(39, 25, 40, 'east', 'glass', 'vg_c1_d');
+
+// 7b. Centrifuge #2: irradiated_salt washing (1 irradiated_salt + 500 water -> 1 salt + 20% crystal + 250 heavy_water)
+place(40, 25, 45, 'create:basin', { facing: 'down' });
+place(40, 27, 45, 'centrifuge', { facing: 'north', axis: 'x' });
+place(39, 25, 45, 'minecraft:hopper', { facing: 'east', enabled: true });
+place(39, 26, 45, 'minecraft:barrel', { facing: 'up', open: false }, barrelNbt('modernindustry:irradiated_salt'));
+tankBox(43, 25, 45, 43, 27, 45); // HeavyWaterTank (24,000 mB)
+smartPipe(41, 25, 45, 'x', 'modernindustry:heavy_water_bucket');
+pump(42, 25, 45, 'east', 'hw_out');
+
+// Water feed from East Water Pool (46,23,21) via relay tank at (46,23,35) -> Centrifuge #1 (40,25,40) & #2 (40,25,45)
+pipe(46, 24, 21, ['down', 'up'], 'glass', 'inf_water_p3a');
+pipe(46, 25, 21, ['down', 'up'], 'glass', 'inf_water_p3a');
+pipe(46, 26, 21, ['down', 'up'], 'glass', 'inf_water_p3a');
+pipe(46, 27, 21, ['down', 'south'], 'glass', 'inf_water_p3a');
+pump(46, 27, 22, 'south', 'inf_water_p3a');
+pipeLine([[46, 27, 23], [46, 27, 34]], 'glass', 'inf_water_p3a');
+addPipeConn(46, 27, 23, 'north', 'glass', 'inf_water_p3a');
+addPipeConn(46, 27, 34, 'down', 'glass', 'inf_water_p3a');
+tankBox(46, 26, 34, 46, 26, 34);
+clear(46, 24, 34);
+pipe(46, 25, 34, ['up', 'down'], 'glass', 'inf_water_p3b');
+pipe(46, 24, 34, ['up', 'down'], 'glass', 'inf_water_p3b');
+pump(46, 23, 34, 'south', 'inf_water_p3b');
+// Wait — pump facing south connects north/south; fix cleanly at (46,23,34) -> pipe south!
+pumps.pop(); clear(46, 23, 34);
+clearAndPipeLine([[46, 23, 34], [46, 23, 38]], 'glass', 'inf_water_p3b');
+addPipeConn(46, 23, 34, 'up', 'glass', 'inf_water_p3b');
+addPipeConn(46, 23, 38, 'south', 'glass', 'inf_water_p3b');
+pump(46, 23, 39, 'south', 'inf_water_p3b');
+clearAndPipeLine([[46, 23, 40], [46, 23, 41], [40, 23, 41], [40, 24, 41], [40, 25, 41]], 'glass', 'inf_water_p3b');
+addPipeConn(46, 23, 40, 'north', 'glass', 'inf_water_p3b');
+addPipeConn(40, 25, 41, 'north', 'glass', 'inf_water_p3b');
+clearAndPipeLine([[40, 23, 42], [40, 23, 44], [40, 24, 44], [40, 25, 44]], 'glass', 'inf_water_p3b');
+addPipeConn(40, 23, 41, 'south', 'glass', 'inf_water_p3b');
+addPipeConn(40, 23, 42, 'north', 'glass', 'inf_water_p3b');
+addPipeConn(40, 25, 44, 'south', 'glass', 'inf_water_p3b');
+
+// 7c. Heavy Water Electrolyzer @ (46,27,45) -> Basin (46,25,45) fed from HeavyWaterTank (43,25,45)
+place(46, 25, 45, 'create:basin', { facing: 'down' });
+place(46, 27, 45, 'electrolyzer', { facing: 'east', axis: 'z' });
+pump(44, 25, 45, 'east', 'hw_elec');
+pipe(45, 25, 45, ['west', 'east'], 'glass', 'hw_elec');
+tankBox(48, 25, 45, 48, 27, 45); // O2 from heavy water
+pump(47, 27, 45, 'east', 'hw_o2');
+
+// 7d. Electrorefining Cell @ (46,27,40) -> Basin (46,25,40), stocked irradiated_ash Barrel!
+place(46, 25, 40, 'create:basin', { facing: 'down' });
+place(46, 27, 40, 'electrorefining_cell', { facing: 'north', axis: 'x' });
+place(46, 25, 39, 'minecraft:hopper', { facing: 'south', enabled: true });
+place(46, 26, 39, 'minecraft:barrel', { facing: 'up', open: false }, barrelNbt('modernindustry:irradiated_ash'));
+tankBox(48, 25, 40, 48, 27, 40); // Caustic buffer tank (prime with caustic_solution)
+pump(47, 25, 40, 'west', 'ash_caustic');
+
+// 7e. Helium-3 shielded Hydraulic Press @ (50,27,42) -> Depot (50,25,42), raw_iron -> 2 iron ingots!
+place(50, 25, 42, 'create:depot', {});
+place(50, 27, 42, 'hydraulic_press', { facing: 'north', axis: 'x' });
+place(50, 25, 41, 'minecraft:hopper', { facing: 'south', enabled: true });
+place(50, 26, 41, 'minecraft:barrel', { facing: 'up', open: false }, barrelNbt('minecraft:raw_iron'));
+// He-3 pipe from He3Tank (43,27,40) -> Hydraulic Press (50,27,42) north/west!
+pump(44, 27, 40, 'east', 'he3_press');
+pipeLine([[45, 27, 40], [45, 28, 40], [45, 28, 42], [49, 28, 42], [49, 27, 42]], 'glass', 'he3_press');
+addPipeConn(45, 27, 40, 'west', 'glass', 'he3_press');
+addPipeConn(49, 27, 42, 'east', 'glass', 'he3_press');
+
+// =========================================================================
+// 8. KINETIC NETWORKS (100% UNDER-DECK y=15..20, ZERO SHAFTS OUTSIDE RIM!)
 // =========================================================================
 const KIN_IDS = new Set([
     'create:shaft', 'create:gearbox', 'create:cogwheel', 'create:large_cogwheel',
     'create:encased_chain_drive', 'create:mechanical_pump', 'create:fluid_valve',
-    'create:gearshift', 'create:encased_fan', 'create:speedometer', 'create:stressometer',
+    'create:gearshift', 'create:clutch', 'create:encased_fan', 'create:speedometer', 'create:stressometer',
     'create:mechanical_mixer', 'modernindustry:electrolyzer', 'modernindustry:gas_scrubber',
     'modernindustry:mega_turbine', 'modernindustry:mega_turbine_shaft',
     'modernindustry:industrial_turbine', 'modernindustry:fuel_engine', 'modernindustry:cavity_dissolver',
+    'modernindustry:centrifuge', 'modernindustry:electrorefining_cell', 'modernindustry:hydraulic_press',
 ]);
 const kinGroup = new Map();
 const spineCells = new Set();
 const reserved = new Set();
 
-// Protect Mega Turbine 3x3 air ring, Dome atrium front sightlines, Stage 0 diorama, doorway, and water pools
+// Protect Mega #0 (3 rings!) & Mega #1 interior 3x3 air rings, sightlines, sump cutaway, doors, water pools
+for (let s = 0; s < 3; s++) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    if (dx === 0 && dy === 0) continue;
+    reserved.add(keyOf(25 + dx, 28 + dy, 30 + s));
+}
 for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
     if (dx === 0 && dy === 0) continue;
-    reserved.add(keyOf(21 + dx, 26 + dy, 29));
+    reserved.add(keyOf(33 + dx, 28 + dy, 30));
 }
-for (let x = 20; x <= 22; x++) for (let y = 23; y <= 26; y++) reserved.add(keyOf(x, y, 12));
-for (let x = 4; x <= 8; x++) for (let z = 6; z <= 9; z++) for (let y = 23; y <= 27; y++) reserved.add(keyOf(x, y, z));
-for (let x = 11; x <= 15; x++) for (let y = 23; y <= 25; y++) for (let z = 14; z <= 16; z++) reserved.add(keyOf(x, y, z));
-for (let x = 3; x <= 6; x++) for (let z = 13; z <= 16; z++) for (let y = 20; y <= 22; y++) reserved.add(keyOf(x, y, z));
-for (let x = 38; x <= 41; x++) for (let z = 19; z <= 22; z++) for (let y = 20; y <= 22; y++) reserved.add(keyOf(x, y, z));
+for (let x = 24; x <= 26; x++) for (let y = 25; y <= 28; y++) reserved.add(keyOf(x, y, 12));
+for (let x = 8; x <= 12; x++) for (let z = 6; z <= 9; z++) for (let y = 25; y <= 29; y++) reserved.add(keyOf(x, y, z));
+for (let x = 15; x <= 19; x++) for (let y = 25; y <= 27; y++) for (let z = 14; z <= 16; z++) reserved.add(keyOf(x, y, z));
+for (let x = 7; x <= 10; x++) for (let z = 13; z <= 16; z++) for (let y = 22; y <= 24; y++) reserved.add(keyOf(x, y, z));
+for (let x = 44; x <= 47; x++) for (let z = 19; z <= 22; z++) for (let y = 22; y <= 24; y++) reserved.add(keyOf(x, y, z));
+for (let x = 23; x <= 27; x++) for (let y = 1; y <= 4; y++) for (let z = 11; z <= 15; z++) reserved.add(keyOf(x, y, z)); // sump hopper/barrel
+// Protect 1-block open working gaps (y=26) below every overhead machine and Basin/Depot so shafts never clip through.
+for (const [gx, gy, gz] of [
+    [10, 26, 21], [10, 26, 26], [10, 26, 32], [42, 26, 28],
+    [40, 26, 40], [40, 26, 45], [46, 26, 45], [46, 26, 40], [50, 26, 42],
+]) reserved.add(keyOf(gx, gy, gz));
+// Protect Centrifuge #1 ash extraction hopper/barrel and ColdSaltTank priority-return Threshold Switch + Link.
+reserved.add(keyOf(40, 24, 40)); reserved.add(keyOf(40, 23, 40));
+reserved.add(keyOf(28, 21, 14)); reserved.add(keyOf(27, 21, 14));
 
 function kinPlace(x, y, z, id, props, group, allowReplace = false) {
     place(x, y, z, id, props, null, allowReplace);
@@ -733,9 +1002,11 @@ function blockConnectsToward(b, d) {
     if (!b) return false;
     const ax = DIR_AXIS[d];
     if (b.id === 'create:shaft' || b.id === 'create:cogwheel' || b.id === 'create:large_cogwheel'
-        || b.id === 'create:encased_chain_drive' || b.id === 'create:gearshift'
+        || b.id === 'create:encased_chain_drive' || b.id === 'create:gearshift' || b.id === 'create:clutch'
         || b.id === 'create:speedometer' || b.id === 'create:stressometer'
-        || b.id === 'modernindustry:mega_turbine_shaft' || b.id === 'modernindustry:electrolyzer') return b.props.axis === ax;
+        || b.id === 'modernindustry:mega_turbine_shaft' || b.id === 'modernindustry:electrolyzer'
+        || b.id === 'modernindustry:centrifuge' || b.id === 'modernindustry:electrorefining_cell'
+        || b.id === 'modernindustry:hydraulic_press') return b.props.axis === ax;
     if (b.id === 'create:gearbox') return b.props.axis !== ax;
     if (b.id === 'create:fluid_valve') return b.props.axis_along_first === 'true' ? ax === 'x' : ax === 'z';
     if (b.id === 'create:encased_fan') return d === OPP[b.props.facing];
@@ -763,17 +1034,18 @@ function onDomeBoundary(x, y, z) {
 }
 
 function canOccupy(x, y, z, allowPunch) {
-    if (!inBounds(x, y, z) || x < 3 || x > 41 || z < 3 || z > 45 || y < 1 || y > 33) return false;
+    if (!inBounds(x, y, z) || x < 3 || x > 51 || z < 3 || z > 50 || y < 1 || y > 36) return false;
     if (reserved.has(keyOf(x, y, z))) return false;
-    if (x >= 17 && x <= 25 && y >= 0 && y <= 8 && z >= 9 && z <= 17) return false; // rock salt cavern
-    if (x >= 18 && x <= 23 && y >= 22 && y <= 25 && z >= 36 && z <= 39) return false; // vat #1 air & ice
-    if (x >= 4 && x <= 7 && y >= 22 && y <= 25 && z >= 37 && z <= 38) return false; // vat #2 air & ice
+    if (x >= 21 && x <= 29 && y >= 2 && y <= 10 && z >= 9 && z <= 17) return false;
+    if (x >= 22 && x <= 27 && y >= 24 && y <= 27 && z >= 38 && z <= 41) return false; // vat #1 air & ice
+    if (x >= 9 && x <= 11 && y >= 24 && y <= 27 && z >= 37 && z <= 39) return false;   // vat #2 air & ice
+    if (x >= 32 && x <= 33 && y >= 24 && y <= 27 && z >= 38 && z <= 40) return false; // vat #3 air & ice
     const cur = get(x, y, z);
     if (!cur) return true;
     if (allowPunch && (cur.id === 'create:framed_glass' || cur.id === 'minecraft:stone_bricks'
         || cur.id === 'create:industrial_iron_block' || cur.id === 'minecraft:polished_deepslate'
         || cur.id === 'create:brass_casing' || cur.id === 'create:copper_casing')
-        && !(y === 22 && x === CX && z === CZ)) return true;
+        && !(y === DECK_Y && x === CX && z === CZ)) return true;
     return false;
 }
 
@@ -793,7 +1065,7 @@ function routeToGroup(startX, startY, startZ, startAxis, group, allowPunch = tru
     const startKey = `${startX},${startY},${startZ},${startAxis}`;
     dist.set(startKey, 0); push(heur(startX, startY, startZ), [startX, startY, startZ, startAxis, 0]);
     let goalState = null, steps = 0;
-    while (heap.length && steps++ < 100000) {
+    while (heap.length && steps++ < 120000) {
         const [, [x, y, z, ax, cost]] = pop();
         const sk = `${x},${y},${z},${ax}`;
         if (cost !== dist.get(sk)) continue;
@@ -836,7 +1108,7 @@ function routeToGroup(startX, startY, startZ, startAxis, group, allowPunch = tru
                 const tAllow = new Set([nk, pInfo ? keyOf(pInfo.x, pInfo.y, pInfo.z) : keyOf(startX, startY, startZ)]);
                 if (!safeForGroup(x, y, z, 'create:gearbox', THIRD_AXIS(ax, na), tAllow)) continue;
             }
-            const nextCost = cost + 1 + (turning ? 6 : 0) + (curN ? 4 : 0) + (y > 21 ? 6 : 0);
+            const nextCost = cost + 1 + (turning ? 6 : 0) + (curN ? 4 : 0) + (y > 23 ? 6 : 0);
             const nsk = `${nx},${ny},${nz},${na}`;
             if (nextCost < (dist.get(nsk) ?? Infinity)) { dist.set(nsk, nextCost); prev.set(nsk, { prevSk: sk, x, y, z, ax, d, turning }); push(nextCost + heur(nx, ny, nz), [nx, ny, nz, na, nextCost]); }
         }
@@ -915,132 +1187,187 @@ function wirePump(px, py, pz, facing, group, preferSide = null) {
     throw new Error(`wirePump failed (${px},${py},${pz}) [${facing}] -> ${group}`);
 }
 
-// --- 7a. STARTER BUS (Fuel Engine @ 12,23,31 + 2 opposed cylinders = 3,584 SU @ 32 RPM, auto-fed SynFuel!) ---
-kinPlace(12, 23, 31, 'modernindustry:fuel_engine', { facing: 'north' }, 'starter_32');
-place(12, 24, 31, 'engine_cylinder', { facing: 'up' });
-place(12, 22, 31, 'engine_cylinder', { facing: 'down' }, null, true);
-kinPlace(12, 23, 30, 'create:gearbox', { axis: 'x' }, 'starter_32');
-for (let y = 19; y <= 22; y++) kinPlace(12, y, 30, 'create:shaft', { axis: 'y', waterlogged: false }, 'starter_32', true);
-kinPlace(12, 18, 30, 'create:gearbox', { axis: 'x' }, 'starter_32');
-for (let z = 14; z <= 29; z++) { kinPlace(12, 18, z, 'create:shaft', { axis: 'z', waterlogged: false }, 'starter_32'); spineCells.add(keyOf(12, 18, z)); }
-// Step up 32 -> 64 diagonally: (12,18,22) large -> (13,17,22) small
-place(12, 18, 22, 'create:large_cogwheel', { axis: 'z', waterlogged: false }, null, true);
-kinGroup.set(keyOf(12, 18, 22), 'starter_32'); spineCells.delete(keyOf(12, 18, 22));
-kinPlace(13, 17, 22, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'starter_64');
+// --- 8a. STARTER BUS (FuelEngine @ 16,25,31 + 2 opposed cylinders = 3,584 SU @ 32 RPM + Ind #0 = 2,560 SU) ---
+kinPlace(16, 25, 31, 'modernindustry:fuel_engine', { facing: 'north' }, 'starter_32');
+place(16, 26, 31, 'engine_cylinder', { facing: 'up' });
+place(16, 24, 31, 'engine_cylinder', { facing: 'down' }, null, true);
+kinPlace(16, 25, 30, 'create:gearbox', { axis: 'x' }, 'starter_32');
+for (let y = 21; y <= 24; y++) kinPlace(16, y, 30, 'create:shaft', { axis: 'y', waterlogged: false }, 'starter_32', true);
+kinPlace(16, 20, 30, 'create:gearbox', { axis: 'x' }, 'starter_32');
+for (let z = 14; z <= 29; z++) { kinPlace(16, 20, z, 'create:shaft', { axis: 'z', waterlogged: false }, 'starter_32'); spineCells.add(keyOf(16, 20, z)); }
+// Step up 32 -> 64 diagonally: (16,20,22) large -> (17,19,22) small
+place(16, 20, 22, 'create:large_cogwheel', { axis: 'z', waterlogged: false }, null, true);
+kinGroup.set(keyOf(16, 20, 22), 'starter_32'); spineCells.delete(keyOf(16, 20, 22));
+kinPlace(17, 19, 22, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'starter_64');
 for (let z = 13; z <= 31; z++) {
     if (z === 22) continue;
-    kinPlace(13, 17, z, 'create:shaft', { axis: 'z', waterlogged: false }, 'starter_64');
-    spineCells.add(keyOf(13, 17, z));
+    kinPlace(17, 19, z, 'create:shaft', { axis: 'z', waterlogged: false }, 'starter_64');
+    spineCells.add(keyOf(17, 19, z));
 }
-kinGroup.set(keyOf(21, 22, 14), 'starter_64');
-kinGroup.set(keyOf(20, 22, 14), 'starter_64');
-for (let x = 11; x <= 19; x++) kinPlace(x, 22, 14, 'create:shaft', { axis: 'x', waterlogged: false }, 'starter_64', true);
-kinPlace(10, 22, 14, 'create:gearbox', { axis: 'z' }, 'starter_64', true);
-for (let y = 19; y <= 21; y++) kinPlace(10, y, 14, 'create:shaft', { axis: 'y', waterlogged: false }, 'starter_64', true);
-kinPlace(10, 18, 14, 'create:gearbox', { axis: 'z' }, 'starter_64', true);
-kinPlace(11, 18, 14, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'starter_64', true);
-kinPlace(11, 17, 14, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'starter_64', true);
-kinPlace(12, 17, 14, 'create:shaft', { axis: 'x', waterlogged: false }, 'starter_64', true);
-kinPlace(13, 17, 14, 'create:gearbox', { axis: 'y' }, 'starter_64', true);
-wirePump(21, 21, 14, 'down', 'starter_64', 'east');   // hot_salt
-wirePump(17, 21, 16, 'up', 'starter_64', 'west');     // hot_hx
-wirePump(16, 24, 17, 'up', 'starter_64', 'west');     // steam_hx_w
-wirePump(21, 29, 28, 'south', 'starter_64', 'west');  // mega_steam
-// Ind #0 (15,24,29) backup @ +32 RPM — exact explicit link matching FuelEngine (+32)!
-kinGroup.set(keyOf(15, 24, 29), 'starter_32');
-kinGroup.set(keyOf(15, 24, 28), 'starter_32');
-kinPlace(12, 18, 28, 'create:gearbox', { axis: 'y' }, 'starter_32', true);
-kinPlace(13, 18, 28, 'create:shaft', { axis: 'x', waterlogged: false }, 'starter_32', true);
-kinPlace(14, 18, 28, 'create:shaft', { axis: 'x', waterlogged: false }, 'starter_32', true);
-kinPlace(15, 18, 28, 'create:gearbox', { axis: 'z' }, 'starter_32', true);
-for (let y = 19; y <= 21; y++) kinPlace(15, y, 28, 'create:shaft', { axis: 'y', waterlogged: false }, 'starter_32', true);
-kinPlace(15, 22, 28, 'create:gearbox', { axis: 'z' }, 'starter_32', true);
-kinPlace(14, 22, 28, 'create:gearbox', { axis: 'z' }, 'starter_32', true);
-kinPlace(14, 23, 28, 'create:shaft', { axis: 'y', waterlogged: false }, 'starter_32', true);
-kinPlace(14, 24, 28, 'create:gearbox', { axis: 'x' }, 'starter_32', true);
-kinPlace(14, 24, 27, 'create:encased_chain_drive', { axis: 'z', axis_along_first: true, part: 'start' }, 'starter_32', true);
-kinPlace(15, 24, 27, 'create:encased_chain_drive', { axis: 'z', axis_along_first: true, part: 'end' }, 'starter_32', true);
+kinGroup.set(keyOf(25, 24, 14), 'starter_64');
+kinGroup.set(keyOf(24, 24, 14), 'starter_64');
+for (let x = 15; x <= 23; x++) kinPlace(x, 24, 14, 'create:shaft', { axis: 'x', waterlogged: false }, 'starter_64', true);
+kinPlace(14, 24, 14, 'create:gearbox', { axis: 'z' }, 'starter_64', true);
+for (let y = 21; y <= 23; y++) kinPlace(14, y, 14, 'create:shaft', { axis: 'y', waterlogged: false }, 'starter_64', true);
+kinPlace(14, 20, 14, 'create:gearbox', { axis: 'z' }, 'starter_64', true);
+kinPlace(15, 20, 14, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'starter_64', true);
+kinPlace(15, 19, 14, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'starter_64', true);
+kinPlace(16, 19, 14, 'create:shaft', { axis: 'x', waterlogged: false }, 'starter_64', true);
+kinPlace(17, 19, 14, 'create:gearbox', { axis: 'y' }, 'starter_64', true);
+wirePump(25, 23, 14, 'down', 'starter_64', 'east');   // hot_salt
+wirePump(21, 23, 16, 'up', 'starter_64', 'west');     // hot_hx
+wirePump(20, 26, 17, 'up', 'starter_64', 'west');     // sc_hx_w
+wirePump(25, 31, 29, 'south', 'starter_64', 'west');  // mega0_steam
+// The primary exchanger cannot make startup steam until both water pumps turn.
+wirePump(15, 25, 17, 'east', 'starter_64'); // water_hx_w
+wirePump(9, 25, 14, 'up', 'starter_64'); // inf_water_main
 
-// --- 7b. MAIN BUS (Mega #0 @ 21,26,29 -> 65,536 SU @ 64 RPM, ALL under-deck y=15!) ---
-kinGroup.set(keyOf(21, 26, 29), 'main_64');
-kinGroup.set(keyOf(21, 26, 28), 'main_64');
-kinPlace(21, 26, 27, 'create:gearbox', { axis: 'y' }, 'main_64');
-kinPlace(22, 26, 27, 'create:speedometer', { axis: 'x' }, 'main_64');
-kinPlace(23, 26, 27, 'create:stressometer', { axis: 'x' }, 'main_64');
-for (let x = 24; x <= 29; x++) kinPlace(x, 26, 27, x === 25 ? 'create:gearbox' : 'create:shaft', x === 25 ? { axis: 'y' } : { axis: 'x', waterlogged: false }, 'main_64');
-kinPlace(30, 26, 27, 'create:gearbox', { axis: 'z' }, 'main_64');
-for (let y = 16; y <= 25; y++) kinPlace(30, y, 27, 'create:shaft', { axis: 'y', waterlogged: false }, 'main_64', true);
-kinPlace(30, 15, 27, 'create:gearbox', { axis: 'x' }, 'main_64');
-for (let z = 10; z <= 42; z++) {
-    if (z === 27) continue;
-    kinPlace(30, 15, z, 'create:shaft', { axis: 'z', waterlogged: false }, 'main_64');
-    spineCells.add(keyOf(30, 15, z));
+// Ind #0 (19,26,30) backup @ +32 RPM
+kinGroup.set(keyOf(19, 26, 30), 'starter_32');
+kinGroup.set(keyOf(19, 26, 29), 'starter_32');
+kinPlace(16, 20, 28, 'create:gearbox', { axis: 'y' }, 'starter_32', true);
+kinPlace(17, 20, 28, 'create:shaft', { axis: 'x', waterlogged: false }, 'starter_32', true);
+kinPlace(18, 20, 28, 'create:shaft', { axis: 'x', waterlogged: false }, 'starter_32', true);
+kinPlace(19, 20, 28, 'create:gearbox', { axis: 'z' }, 'starter_32', true);
+for (let y = 21; y <= 23; y++) kinPlace(19, y, 28, 'create:shaft', { axis: 'y', waterlogged: false }, 'starter_32', true);
+kinPlace(19, 24, 28, 'create:gearbox', { axis: 'z' }, 'starter_32', true);
+kinPlace(18, 24, 28, 'create:gearbox', { axis: 'z' }, 'starter_32', true);
+kinPlace(18, 25, 28, 'create:shaft', { axis: 'y', waterlogged: false }, 'starter_32', true);
+kinPlace(18, 26, 28, 'create:gearbox', { axis: 'x' }, 'starter_32', true);
+kinPlace(18, 26, 27, 'create:encased_chain_drive', { axis: 'z', axis_along_first: true, part: 'start' }, 'starter_32', true);
+kinPlace(19, 26, 27, 'create:encased_chain_drive', { axis: 'z', axis_along_first: true, part: 'end' }, 'starter_32', true);
+// Drive Ind #0 forward from (19,26,27) into (19,26,29):
+kinPlace(19, 26, 28, 'create:shaft', { axis: 'z', waterlogged: false }, 'starter_32', true);
+
+// --- 8b. MAIN BUS (Mega #0 3-stage @ 25,28,30 -> 524,288 SU @ 64 RPM, ALL under-deck y=16!) ---
+kinGroup.set(keyOf(25, 28, 30), 'main_64');
+kinGroup.set(keyOf(25, 28, 29), 'main_64');
+kinPlace(25, 28, 28, 'create:gearbox', { axis: 'y' }, 'main_64');
+kinPlace(26, 28, 28, 'create:speedometer', { axis: 'x' }, 'main_64');
+kinPlace(27, 28, 28, 'create:stressometer', { axis: 'x' }, 'main_64');
+for (let x = 28; x <= 33; x++) kinPlace(x, 28, 28, 'create:shaft', { axis: 'x', waterlogged: false }, 'main_64');
+kinPlace(34, 28, 28, 'create:gearbox', { axis: 'z' }, 'main_64');
+for (let y = 17; y <= 27; y++) kinPlace(34, y, 28, 'create:shaft', { axis: 'y', waterlogged: false }, 'main_64', true);
+kinPlace(34, 16, 28, 'create:gearbox', { axis: 'x' }, 'main_64');
+for (let z = 10; z <= 46; z++) {
+    if (z === 28) continue;
+    kinPlace(34, 16, z, 'create:shaft', { axis: 'z', waterlogged: false }, 'main_64');
+    spineCells.add(keyOf(34, 16, z));
 }
-// Cross-beams under the campus at y=15 (keeps every route super short, clean, and inside x=4..38!)
-kinPlace(30, 15, 39, 'create:gearbox', { axis: 'y' }, 'main_64', true);
-for (let x = 4; x <= 29; x++) { kinPlace(x, 15, 39, 'create:shaft', { axis: 'x', waterlogged: false }, 'main_64'); spineCells.add(keyOf(x, 15, 39)); }
-for (let x = 31; x <= 37; x++) { kinPlace(x, 15, 39, 'create:shaft', { axis: 'x', waterlogged: false }, 'main_64'); spineCells.add(keyOf(x, 15, 39)); }
-kinPlace(30, 15, 21, 'create:gearbox', { axis: 'y' }, 'main_64', true);
-for (let x = 4; x <= 29; x++) { kinPlace(x, 15, 21, 'create:shaft', { axis: 'x', waterlogged: false }, 'main_64'); spineCells.add(keyOf(x, 15, 21)); }
+// Cross-beams under the campus at y=16
+for (const cz of [21, 39, 45]) {
+    kinPlace(34, 16, cz, 'create:gearbox', { axis: 'y' }, 'main_64', true);
+    for (let x = 8; x <= 33; x++) { kinPlace(x, 16, cz, 'create:shaft', { axis: 'x', waterlogged: false }, 'main_64'); spineCells.add(keyOf(x, 16, cz)); }
+    for (let x = 35; x <= 50; x++) { kinPlace(x, 16, cz, 'create:shaft', { axis: 'x', waterlogged: false }, 'main_64'); spineCells.add(keyOf(x, 16, cz)); }
+}
 
 // Gas Scrubber
-kinGroup.set(keyOf(21, 23, 11), 'main_64');
-routeToGroup(21, 23, 11, 'x', 'main_64', true);
+kinGroup.set(keyOf(25, 25, 11), 'main_64');
+routeToGroup(25, 25, 11, 'x', 'main_64', true);
 
-// 2 Electrolyzers (Brine @ 6,25,21 & Water @ 6,25,26, both axis=z)
-kinGroup.set(keyOf(6, 25, 21), 'main_64');
-routeToGroup(6, 25, 21, 'z', 'main_64', true);
-kinGroup.set(keyOf(6, 25, 26), 'main_64');
-routeToGroup(6, 25, 26, 'z', 'main_64', true);
+// West Wing Electrolyzers & Mixers
+kinGroup.set(keyOf(10, 27, 21), 'main_64');
+routeToGroup(10, 27, 21, 'z', 'main_64', true);
+kinGroup.set(keyOf(10, 27, 26), 'main_64');
+routeToGroup(10, 27, 26, 'z', 'main_64', true);
+kinGroup.set(keyOf(10, 27, 32), 'main_64');
+kinPlace(9, 27, 32, 'create:cogwheel', { axis: 'y', waterlogged: false }, 'main_64');
+routeToGroup(9, 27, 32, 'y', 'main_64', true);
+kinGroup.set(keyOf(42, 27, 28), 'main_64');
+kinPlace(43, 27, 28, 'create:cogwheel', { axis: 'y', waterlogged: false }, 'main_64');
+routeToGroup(43, 27, 28, 'y', 'main_64', true);
 
-// 2 Mechanical Mixers (axis=Y, driven laterally by small cogwheel!)
-kinGroup.set(keyOf(6, 25, 32), 'main_64');
-kinPlace(5, 25, 32, 'create:cogwheel', { axis: 'y', waterlogged: false }, 'main_64');
-routeToGroup(5, 25, 32, 'y', 'main_64', true);
+// Phase 3 Byproduct Wing Machines
+kinGroup.set(keyOf(40, 27, 40), 'main_64');
+routeToGroup(40, 27, 40, 'x', 'main_64', true);
+kinGroup.set(keyOf(40, 27, 45), 'main_64');
+routeToGroup(40, 27, 45, 'x', 'main_64', true);
+kinGroup.set(keyOf(46, 27, 45), 'main_64');
+routeToGroup(46, 27, 45, 'z', 'main_64', true);
+kinGroup.set(keyOf(46, 27, 40), 'main_64');
+routeToGroup(46, 27, 40, 'x', 'main_64', true);
+kinGroup.set(keyOf(50, 27, 42), 'main_64');
+routeToGroup(50, 27, 42, 'x', 'main_64', true);
 
-kinGroup.set(keyOf(36, 25, 28), 'main_64');
-kinPlace(37, 25, 28, 'create:cogwheel', { axis: 'y', waterlogged: false }, 'main_64');
-routeToGroup(37, 25, 28, 'y', 'main_64', true);
+// Condenser fans (Vat #1 x4, Vat #2 x1, Vat #3 x1)
+kinPlace(20, 25, 39, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64');
+kinPlace(20, 24, 39, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
+kinPlace(20, 23, 39, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
+kinPlace(19, 23, 39, 'create:gearbox', { axis: 'z' }, 'main_64', true);
+routeToGroup(19, 23, 39, 'y', 'main_64', true);
 
-// Reaction Vat #1 fans (4 @ 64 RPM, FROST) + Reaction Vat #2 fan (1 @ 64 RPM, FROST)
-kinPlace(16, 23, 37, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64');
-kinPlace(16, 22, 37, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
-kinPlace(16, 21, 37, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
-kinPlace(15, 21, 37, 'create:gearbox', { axis: 'z' }, 'main_64', true);
-routeToGroup(15, 21, 37, 'y', 'main_64', true);
+kinPlace(29, 25, 39, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64');
+kinPlace(29, 24, 39, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
+kinPlace(29, 23, 39, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
+kinPlace(29, 22, 39, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
+kinPlace(30, 22, 39, 'create:gearbox', { axis: 'z' }, 'main_64', true);
+routeToGroup(30, 22, 39, 'y', 'main_64', true);
 
-kinPlace(25, 23, 37, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64');
-kinPlace(25, 22, 37, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
-kinPlace(25, 21, 37, 'create:cogwheel', { axis: 'x', waterlogged: false }, 'main_64', true);
-kinPlace(26, 21, 37, 'create:gearbox', { axis: 'z' }, 'main_64', true);
-routeToGroup(26, 21, 37, 'y', 'main_64', true);
+kinPlace(24, 25, 43, 'create:encased_chain_drive', { axis: 'z', axis_along_first: true, part: 'start' }, 'main_64');
+kinPlace(25, 25, 43, 'create:encased_chain_drive', { axis: 'z', axis_along_first: true, part: 'end' }, 'main_64');
+kinPlace(25, 25, 44, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64');
+kinPlace(25, 24, 44, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
+kinPlace(25, 23, 44, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
+kinPlace(25, 23, 45, 'create:gearbox', { axis: 'x' }, 'main_64', true);
+routeToGroup(25, 23, 45, 'y', 'main_64', true);
 
-kinPlace(20, 23, 41, 'create:encased_chain_drive', { axis: 'z', axis_along_first: true, part: 'start' }, 'main_64');
-kinPlace(21, 23, 41, 'create:encased_chain_drive', { axis: 'z', axis_along_first: true, part: 'end' }, 'main_64');
-kinPlace(21, 23, 42, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64');
-kinPlace(21, 22, 42, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
-kinPlace(21, 22, 43, 'create:gearbox', { axis: 'x' }, 'main_64', true);
-routeToGroup(21, 22, 43, 'y', 'main_64', true);
+kinPlace(10, 25, 41, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64');
+kinPlace(10, 24, 41, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
+kinPlace(10, 23, 41, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
+kinPlace(10, 22, 41, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
+kinPlace(10, 22, 42, 'create:gearbox', { axis: 'x' }, 'main_64', true);
+routeToGroup(10, 22, 42, 'y', 'main_64', true);
 
-// Reaction Vat #2 fan on SOUTH side (6,23,40 facing north over Packed Ice at (6,22,39)) — stays neatly inside deck rim!
-clear(3, 23, 37);
-clear(4, 22, 37); place(4, 22, 37, 'minecraft:polished_deepslate');
-place(6, 23, 40, 'create:encased_fan', { facing: 'north' });
-place(6, 22, 39, 'minecraft:packed_ice', {}, null, true);
-kinPlace(6, 23, 41, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64');
-kinPlace(6, 22, 41, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
-kinPlace(6, 21, 41, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
-kinPlace(6, 21, 42, 'create:gearbox', { axis: 'x' }, 'main_64', true);
-routeToGroup(6, 21, 42, 'y', 'main_64', true);
+kinPlace(32, 25, 42, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64');
+kinPlace(32, 24, 42, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
+kinPlace(32, 23, 42, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
+kinPlace(32, 22, 42, 'create:cogwheel', { axis: 'z', waterlogged: false }, 'main_64', true);
+kinPlace(32, 22, 43, 'create:gearbox', { axis: 'x' }, 'main_64', true);
+routeToGroup(32, 22, 43, 'y', 'main_64', true);
 
 // Wire all remaining Main Bus pumps!
 for (const p of pumps) {
-    if (['hot_salt', 'hot_hx', 'steam_hx_w', 'mega_steam'].includes(p.net)) continue;
-    wirePump(p.x, p.y, p.z, p.facing, 'main_64');
+    if (kinGroup.get(keyOf(p.x, p.y, p.z)) === 'starter_64') continue;
+    wirePump(p.x, p.y, p.z, p.facing, 'main_64', p.net === 'acc_cold_in' ? 'down' : null);
+}
+
+// Priority cold-salt return: gate acc_cold_in (31,20,14) with a Create Clutch + inverted Threshold Switch on ColdSaltTank.
+// Below 16,000 mB, acc_cold_in disengages so cold_drop_a returns salt to the Spray Nozzles / Console first; resumes above 32,000 mB.
+place(28, 21, 14, 'create:threshold_switch', { facing: 'east' }, thresholdNbt(32000, 16000, true));
+place(27, 21, 14, 'create:redstone_link', { facing: 'west', receiver: false, powered: false },
+    linkNbt(true, 'modernindustry:molten_salt_bucket'));
+{
+    let placedClutch = false;
+    for (const [d, [dx, dy, dz]] of Object.entries(DIRS)) {
+        const cx = 31 + dx, cy = 20 + dy, cz = 14 + dz;
+        const cb = get(cx, cy, cz);
+        if (!cb || cb.id !== 'create:cogwheel' || cb.props.axis !== 'x') continue;
+        for (const ad of ['west', 'east']) {
+            const [ax, ay, az] = DIRS[ad];
+            const sx = cx + ax, sy = cy + ay, sz = cz + az;
+            const sb = get(sx, sy, sz);
+            if (!sb || sb.id !== 'create:shaft' || sb.props.axis !== 'x') continue;
+            for (const ld of ['north', 'south', 'down', 'up']) {
+                const [lx, ly, lz] = DIRS[ld];
+                if (!get(sx + lx, sy + ly, sz + lz)) {
+                    place(sx, sy, sz, 'create:clutch', { axis: 'x', powered: false }, null, true);
+                    place(sx + lx, sy + ly, sz + lz, 'create:redstone_link',
+                        { facing: ld, receiver: true, powered: false },
+                        linkNbt(false, 'modernindustry:molten_salt_bucket'));
+                    console.log(`  priority return clutch @ (${sx},${sy},${sz}) <- link @ (${sx+lx},${sy+ly},${sz+lz})`);
+                    placedClutch = true;
+                    break;
+                }
+            }
+            if (placedClutch) break;
+        }
+        if (placedClutch) break;
+    }
+    assert(placedClutch, 'Failed to place priority-return Clutch on acc_cold_in pump shaft');
 }
 
 // =========================================================================
-// 8. FULL STATIC AUDITS
+// 9. FULL STATIC AUDITS
 // =========================================================================
 flushPipes();
 
@@ -1058,10 +1385,12 @@ const pipeOpen = (b, d) => {
 function auditPipes() {
     const valid = new Set([
         'create:fluid_tank', 'create:basin', 'minecraft:water',
-        'modernindustry:heat_exchanger', 'modernindustry:mega_turbine', 'modernindustry:mega_turbine_casing',
+        'modernindustry:heat_exchanger', 'modernindustry:flash_exchanger', 'modernindustry:thermal_accumulator',
+        'modernindustry:mega_turbine', 'modernindustry:mega_turbine_casing',
         'modernindustry:industrial_turbine', 'modernindustry:reaction_vat', 'modernindustry:gas_scrubber',
         'modernindustry:wellhead_flange', 'modernindustry:blast_valve', 'modernindustry:spray_nozzle',
         'modernindustry:cavity_dissolver', 'modernindustry:electrolyzer',
+        'modernindustry:centrifuge', 'modernindustry:electrorefining_cell', 'modernindustry:hydraulic_press',
         'modernindustry:fuel_engine', 'modernindustry:fuel_burner',
     ]);
     let issues = 0;
@@ -1122,7 +1451,7 @@ function auditPumpRange() {
 auditPumpRange();
 
 function auditKinetics() {
-    const sources = [{ pos: [12, 23, 31], speed: 32, bus: 'starter' }, { pos: [21, 26, 29], speed: 64, bus: 'main' }];
+    const sources = [{ pos: [16, 25, 31], speed: 32, bus: 'starter' }, { pos: [25, 28, 30], speed: 64, bus: 'main' }];
     const speedMap = new Map(), busMap = new Map();
     const neighbors = (x, y, z, b) => {
         const out = [];
@@ -1166,6 +1495,9 @@ function auditKinetics() {
             else if (b.id === 'create:mechanical_mixer') stress += 4 * Math.abs(spd);
             else if (b.id === 'modernindustry:gas_scrubber') stress += 8 * Math.abs(spd);
             else if (b.id === 'modernindustry:electrolyzer') stress += 32 * Math.abs(spd);
+            else if (b.id === 'modernindustry:centrifuge') stress += 16 * Math.abs(spd);
+            else if (b.id === 'modernindustry:electrorefining_cell') stress += 24 * Math.abs(spd);
+            else if (b.id === 'modernindustry:hydraulic_press') stress += 12 * Math.abs(spd);
             for (const e of neighbors(x, y, z, b)) {
                 if (e.d === srcDir) continue;
                 let ratio = e.ratio;
@@ -1183,17 +1515,23 @@ function auditKinetics() {
                 q.push({ x: e.nx, y: e.ny, z: e.nz, srcDir: oppD });
             }
         }
-        const cap = s.bus === 'starter' ? 2560 : 65536;
+        const cap = s.bus === 'starter' ? 3584 : 524288;
         console.log(`Kinetic ${s.bus}: stress=${stress}/${cap} SU (${(100 * stress / cap).toFixed(1)}%)`);
         assert(stress <= cap, `${s.bus} overstressed: ${stress} > ${cap}`);
     }
     assert.equal(warns, 0, `${warns} kinetic loop sign warnings!`);
     for (const p of pumps) assert(speedMap.has(keyOf(p.x, p.y, p.z)), `Pump ${p.net} unpowered @ ${p.x},${p.y},${p.z}`);
-    for (const req of [[21,23,11,'scrubber'],[21,22,14,'valve'],[6,25,21,'brine_elec'],[6,25,26,'water_elec'],[6,25,32,'vol_mixer'],[36,25,28,'steam_mixer']])
+    for (const net of ['inf_water_main', 'water_hx_w', 'hot_salt', 'hot_hx', 'sc_hx_w', 'mega0_steam']) {
+        const pump = pumps.find(p => p.net === net);
+        assert(pump && busMap.get(keyOf(pump.x, pump.y, pump.z)) === 'starter', net + ' must start before the Mega Turbine');
+    }
+    for (const req of [[25,25,11,'scrubber'],[25,24,14,'valve'],[10,27,21,'brine_elec'],[10,27,26,'water_elec'],
+        [10,27,32,'vol_mixer'],[42,27,28,'steam_mixer'],[40,27,40,'crack_centrifuge'],[40,27,45,'salt_centrifuge'],
+        [46,27,45,'hw_elec'],[46,27,40,'ash_electrorefining'],[50,27,42,'he3_press']])
         assert(speedMap.has(keyOf(req[0], req[1], req[2])), `${req[3]} unpowered!`);
-    console.log(`  Key speeds: valve=${speedMap.get(keyOf(21,22,14))}, gs=${speedMap.get(keyOf(20,22,14))}, scrubber=${speedMap.get(keyOf(21,23,11))}, ind0=${speedMap.get(keyOf(15,24,29))}`);
-    assert.equal(speedMap.get(keyOf(21,22,14)), 64, 'Fluid Valve must spin +64');
-    assert.equal(speedMap.get(keyOf(15,24,29)), 32, 'Ind #0 must spin +32 (same sign as FuelEngine)');
+    console.log(`  Key speeds: valve=${speedMap.get(keyOf(25,24,14))}, gs=${speedMap.get(keyOf(24,24,14))}, scrubber=${speedMap.get(keyOf(25,25,11))}, ind0=${speedMap.get(keyOf(19,26,30))}`);
+    assert.equal(speedMap.get(keyOf(25,24,14)), 64, 'Fluid Valve must spin +64');
+    assert.equal(speedMap.get(keyOf(19,26,30)), 32, 'Ind #0 must spin +32 (same sign as FuelEngine)');
     let fanWarns = 0;
     for (const [k, b] of grid) {
         if (b.id !== 'create:encased_fan') continue;
@@ -1208,20 +1546,20 @@ auditKinetics();
 
 // Dome audit
 const DOME_SHELL = new Set(['modernindustry:cavity_liner','modernindustry:armored_viewport','modernindustry:drop_breech','modernindustry:pacer_console','modernindustry:pressure_relief_valve','minecraft:stone_bricks','minecraft:polished_deepslate','create:brass_casing','create:copper_casing','create:industrial_iron_block','create:framed_glass']);
-const DOME_PASS = new Set(['create:fluid_pipe','create:encased_fluid_pipe','create:glass_fluid_pipe','create:mechanical_pump','create:fluid_valve','create:shaft','create:cogwheel','create:large_cogwheel','minecraft:iron_door','modernindustry:blast_valve','modernindustry:pressure_relief_valve','modernindustry:gas_scrubber','modernindustry:heat_exchanger','modernindustry:wellhead_flange','modernindustry:borehole_casing']);
+const DOME_PASS = new Set(['create:fluid_pipe','create:encased_fluid_pipe','create:glass_fluid_pipe','create:smart_fluid_pipe','create:mechanical_pump','create:fluid_valve','create:shaft','create:cogwheel','create:large_cogwheel','minecraft:iron_door','modernindustry:blast_valve','modernindustry:pressure_relief_valve','modernindustry:gas_scrubber','modernindustry:heat_exchanger','modernindustry:flash_exchanger','modernindustry:wellhead_flange','modernindustry:borehole_casing']);
 (function auditDome() {
-    const hatch = [CX, 24, CZ], seen = new Set([keyOf(...hatch)]), wall = new Set([keyOf(...hatch)]), q = [];
+    const hatch = [CX, 26, CZ], seen = new Set([keyOf(...hatch)]), q = [];
     for (const [dx, dy, dz] of Object.values(DIRS)) { const np = [hatch[0]+dx, hatch[1]+dy, hatch[2]+dz]; seen.add(keyOf(...np)); q.push(np); }
-    let air = 0, hasC = false, hasS = false; const hxs = new Set(), reliefs = new Set();
+    let air = 0, hasC = false, hasS = false; const hxs = new Set(), fxs = new Set(), reliefs = new Set();
     while (q.length) {
         const [x, y, z] = q.shift();
         if (air > 2048) throw new Error(`DOME LEAK at ${x},${y},${z}`);
         const b = get(x, y, z);
         if (b && (DOME_SHELL.has(b.id) || DOME_PASS.has(b.id))) {
-            wall.add(keyOf(x, y, z));
             if (b.id === 'modernindustry:pacer_console') hasC = true;
             if (b.id === 'modernindustry:gas_scrubber') hasS = true;
             if (b.id === 'modernindustry:heat_exchanger') hxs.add(keyOf(x, y, z));
+            if (b.id === 'modernindustry:flash_exchanger') fxs.add(keyOf(x, y, z));
             if (b.id === 'modernindustry:pressure_relief_valve') reliefs.add(keyOf(x, y, z));
             continue;
         }
@@ -1229,32 +1567,50 @@ const DOME_PASS = new Set(['create:fluid_pipe','create:encased_fluid_pipe','crea
         for (const [dx, dy, dz] of Object.values(DIRS)) { const np = [x+dx, y+dy, z+dz], nk = keyOf(...np); if (!seen.has(nk)) { seen.add(nk); q.push(np); } }
     }
     assert(hasC && hasS, 'dome missing console or scrubber');
-    assert.equal(hxs.size, 2, `expected 2 HX, got ${hxs.size}`);
+    assert.equal(hxs.size, 1, `expected 1 Primary HX in dome, got ${hxs.size}`);
+    assert(fxs.size >= 1, 'dome missing Flash Exchanger');
     assert.equal(reliefs.size, 2, `expected 2 reliefs, got ${reliefs.size}`);
-    console.log(`Dome audit OK: airVolume=${air}/2048, exchangers=${hxs.size}, reliefs=${reliefs.size}`);
+    console.log(`Dome audit OK: airVolume=${air}/2048, primaryHX=${hxs.size}, flashHX=${fxs.size}, reliefs=${reliefs.size}`);
 })();
 
-// Mega Turbine ring audit
-for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
-    if (dx === 0 && dy === 0) continue;
-    const b = get(21 + dx, 26 + dy, 29);
-    if (Math.abs(dx) === 2 || Math.abs(dy) === 2) assert.equal(b?.id, 'modernindustry:mega_turbine_casing');
-    else assert.equal(b, null, `Mega air ring blocked at ${21+dx},${26+dy},29: ${b?.id}`);
+// Mega Turbine ring audits (Mega #0: 3 stages, Mega #1: 1 stage)
+for (const [cx, cy, cz, stages] of [[25, 28, 30, 3], [33, 28, 30, 1]]) {
+    for (let s = 0; s < stages; s++) {
+        for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
+            if (dx === 0 && dy === 0) continue;
+            const b = get(cx + dx, cy + dy, cz + s);
+            if (Math.abs(dx) === 2 || Math.abs(dy) === 2) assert.equal(b?.id, 'modernindustry:mega_turbine_casing');
+            else assert.equal(b, null, `Mega air ring blocked at ${cx+dx},${cy+dy},${cz+s}: ${b?.id}`);
+        }
+    }
 }
-console.log('Mega ring audit: OK (1/1 unobstructed)');
+console.log('Mega ring audit: OK (3-stage #0 + 1-stage #1 unobstructed)');
 
 // Cavity Rock Salt backing audit
 let eligible = 0, backed = 0;
-for (let x = 18; x <= 24; x++) for (let y = 1; y <= 7; y++) for (let z = 10; z <= 16; z++) {
-    const faces = (x === 18 || x === 24 ? 1 : 0) + (y === 1 || y === 7 ? 1 : 0) + (z === 10 || z === 16 ? 1 : 0);
+for (let x = 22; x <= 28; x++) for (let y = 3; y <= 9; y++) for (let z = 10; z <= 16; z++) {
+    const faces = (x === 22 || x === 28 ? 1 : 0) + (y === 3 || y === 9 ? 1 : 0) + (z === 10 || z === 16 ? 1 : 0);
     if (faces !== 1) continue;
     const b = get(x, y, z);
     if (b?.id === 'modernindustry:borehole_casing' || b?.id === 'modernindustry:sump_drain' || b?.id === 'modernindustry:spray_nozzle') continue;
     eligible++;
-    if (get(x === 18 ? 17 : x === 24 ? 25 : x, y === 1 ? 0 : y === 7 ? 8 : y, z === 10 ? 9 : z === 16 ? 17 : z)?.id === 'modernindustry:rock_salt') backed++;
+    if (get(x === 22 ? 21 : x === 28 ? 29 : x, y === 3 ? 2 : y === 9 ? 10 : y, z === 10 ? 9 : z === 16 ? 17 : z)?.id === 'modernindustry:rock_salt') backed++;
 }
 console.log(`Cavity audit OK: backing=${backed}/${eligible} (${(100 * backed / eligible).toFixed(1)}%, need >= 60%)`);
 assert(backed * 5 >= eligible * 3);
+
+// Overhead working-gap audit (1 clear block between overhead machine and Basin/Depot).
+for (const [k, b] of grid) {
+    if (!['modernindustry:centrifuge', 'modernindustry:electrolyzer', 'modernindustry:electrorefining_cell',
+          'modernindustry:hydraulic_press', 'modernindustry:precision_assembler', 'create:mechanical_mixer'].includes(b.id)) continue;
+    const [x, y, z] = parseKey(k);
+    const gap = get(x, y - 1, z);
+    assert(!gap, `Blocked overhead gap at (${x},${y-1},${z}) below ${b.id}: ${gap?.id}`);
+}
+assert.equal(get(40, 24, 40)?.id, 'minecraft:hopper', 'Centrifuge #1 missing ash hopper');
+assert.equal(get(40, 23, 40)?.id, 'minecraft:barrel', 'Centrifuge #1 missing ash barrel');
+assert.equal(get(28, 21, 14)?.id, 'create:threshold_switch', 'ColdSaltTank missing priority Threshold Switch');
+console.log('Overhead gap & priority return audit OK');
 
 // Emit compressed NBT
 const palette = [], paletteIds = new Map(), blocks = [];

@@ -99,8 +99,11 @@ public final class PacerRenderers {
                 return;
             pose.pushPose();
             pose.translate(0, -be.dropDistance() * progress * progress, 0);
-            PartialModel charge = be.highYield() ? ModPartialModels.PACER_CHARGE_HIGH_YIELD
-                    : ModPartialModels.PACER_CHARGE_STANDARD;
+            PartialModel charge = switch (be.dropTier()) {
+                case STANDARD -> ModPartialModels.PACER_CHARGE_STANDARD;
+                case HIGH_YIELD -> ModPartialModels.PACER_CHARGE_HIGH_YIELD;
+                case CATALYTIC -> ModPartialModels.PACER_CHARGE_CATALYTIC;
+            };
             CachedBuffers.partial(charge, state).rotateCenteredDegrees(progress * 270, Direction.Axis.Y)
                     .light(LIT).overlay(overlay).renderInto(pose, solid);
             pose.popPose();

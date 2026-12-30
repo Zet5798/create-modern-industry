@@ -1,0 +1,16 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [
+    { "tag": "c:raw_materials/copper" }
+  ],
+  "fluid_ingredients": [
+    { "fluid": "modernindustry:helium_3", "amount": 150 }
+  ],
+  "results": [
+    { "id": "minecraft:copper_ingot", "count": 2 }
+  ],
+  "processing_time": 60,
+  "neoforge:conditions": [
+    { "type": "modernindustry:pacer_enabled", "group": "capsule" }
+  ]
+}

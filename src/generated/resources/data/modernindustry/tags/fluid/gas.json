@@ -5,6 +5,9 @@
     "modernindustry:oxygen",
     "modernindustry:chlorine",
     "modernindustry:steam",
-    "modernindustry:spent_steam"
+    "modernindustry:spent_steam",
+    "modernindustry:pressurized_steam",
+    "modernindustry:supercritical_steam",
+    "modernindustry:helium_3"
   ]
 }

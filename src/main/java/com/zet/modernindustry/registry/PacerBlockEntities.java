@@ -3,6 +3,7 @@ package com.zet.modernindustry.registry;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.zet.modernindustry.ModernIndustry;
 import com.zet.modernindustry.power.pacer.CavityDissolverBlockEntity;
+import com.zet.modernindustry.power.pacer.FlashExchangerBlockEntity;
 import com.zet.modernindustry.power.pacer.GasScrubberBlockEntity;
 import com.zet.modernindustry.power.pacer.HeatExchangerBlockEntity;
 import com.zet.modernindustry.power.pacer.MegaTurbineBlockEntity;
@@ -11,6 +12,7 @@ import com.zet.modernindustry.power.pacer.MegaTurbineShaftBlockEntity;
 import com.zet.modernindustry.power.pacer.PacerConsoleBlockEntity;
 import com.zet.modernindustry.power.pacer.PacerPortBlockEntity;
 import com.zet.modernindustry.power.pacer.PressureReliefValveBlockEntity;
+import com.zet.modernindustry.power.pacer.ThermalAccumulatorBlockEntity;
 import com.zet.modernindustry.power.pacer.WellheadFlangeBlockEntity;
 
 public final class PacerBlockEntities {
@@ -63,6 +65,16 @@ public final class PacerBlockEntities {
     public static final BlockEntityEntry<PressureReliefValveBlockEntity> PRESSURE_RELIEF_VALVE = ModernIndustry.REGISTRATE
             .blockEntity("pressure_relief_valve", PressureReliefValveBlockEntity::new)
             .validBlocks(PacerBlocks.PRESSURE_RELIEF_VALVE)
+            .register();
+
+    public static final BlockEntityEntry<FlashExchangerBlockEntity> FLASH_EXCHANGER = ModernIndustry.REGISTRATE
+            .blockEntity("flash_exchanger", FlashExchangerBlockEntity::new)
+            .validBlocks(PacerBlocks.FLASH_EXCHANGER)
+            .register();
+
+    public static final BlockEntityEntry<ThermalAccumulatorBlockEntity> THERMAL_ACCUMULATOR = ModernIndustry.REGISTRATE
+            .blockEntity("thermal_accumulator", ThermalAccumulatorBlockEntity::new)
+            .validBlocks(PacerBlocks.THERMAL_ACCUMULATOR)
             .register();
 
     private PacerBlockEntities() {}

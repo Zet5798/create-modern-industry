@@ -1,0 +1,33 @@
+PACER 2.1 development snapshot | 30 December 2026
+Testing paused at the user's request. This record summarizes work completed before the pause.
+
+Java 21, NeoForge 21.1.172, Minecraft 1.21.1, Create 6.0.4-73
+Data generation and build succeeded. All 183 required GameTests passed.
+Dedicated server reached ready. Startup smoke check only.
+
+Isolated client, NeoForge 21.1.219, Create 6.0.10, Ponder 1.0.82, no shader pack
+Two earlier accelerated playbacks completed all 21 lessons and 116 keyframes.
+The final pass included the connected virtual-bank preview correction.
+Its last observed playback count before interruption was 12 completed lessons.
+The complete final playback result is unconfirmed. Revisit at the next test session.
+
+Updated 55 x 42 x 54 showcase, 5,720 blocks, 74 pumps, no Creative Motors.
+The water intake and primary water feed now start from the Fuel Engine.
+Starter load 1,536 / 3,584 SU, main load 29,696 / 524,288 SU.
+Cold start with only the engine primed and the main water tank empty reached 524,288 SU.
+The backup Industrial Turbine drove the starter circuit after the engine stopped.
+
+Full assisted replay through tick 2,100
+Engine 1,000 mB synthetic fuel, shared reserve 12,000 mB synthetic fuel.
+96,000 mB molten salt, 8,000 mB caustic solution, 8 catalytic capsules, initial water and steam tanks empty.
+Three pulses, highest core tier 4. Both Flash Exchangers processed salt. The 12-cell battery charged and discharged.
+At tick 2,100 the three-ring and single-ring turbines supplied 524,288 and 131,072 SU respectively.
+Both Industrial Turbines supplied 2,560 SU each. Fuel Engine supplied 3,584 SU.
+1,025 kinetic blocks rotating, zero broken and zero overstressed at the last sample.
+All three burners reached Seething. Spent-steam condenser peaked at 7 mB/s. Water relay peaked at 14 mB.
+Heavy Water reached 11,000 mB. The sampled Helium-3 tank showed zero.
+At tick 2,100 the core had cooled to tier 3. Local carrier was 2,522 mB against the 5,400 mB pulse minimum.
+Do not infer continuous unattended operation. Next pulse, long-run salt balance and Helium-3 flow remain follow-ups.
+
+Preview JAR internal version 2.0.0
+SHA-256 e8540083eeeb7b8fbcab9da6ca3ed01bc625dcaab43ad912533c2e46a2545542

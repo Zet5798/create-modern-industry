@@ -1,0 +1,60 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "modernindustry:high_yield_fusion_capsule"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "modernindustry:catalytic_fusion_capsule",
+      "count": 1
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        { "item": "modernindustry:incomplete_catalytic_capsule" },
+        { "item": "modernindustry:fused_salt_crystal" }
+      ],
+      "results": [
+        { "id": "modernindustry:incomplete_catalytic_capsule" }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        { "item": "modernindustry:incomplete_catalytic_capsule" },
+        { "type": "fluid_stack", "amount": 250, "fluid": "modernindustry:helium_3" }
+      ],
+      "results": [
+        { "id": "modernindustry:incomplete_catalytic_capsule" }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        { "item": "modernindustry:incomplete_catalytic_capsule" },
+        { "item": "create:sturdy_sheet" }
+      ],
+      "results": [
+        { "id": "modernindustry:incomplete_catalytic_capsule" }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        { "item": "modernindustry:incomplete_catalytic_capsule" }
+      ],
+      "results": [
+        { "id": "modernindustry:incomplete_catalytic_capsule" }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "modernindustry:incomplete_catalytic_capsule"
+  },
+  "neoforge:conditions": [
+    { "type": "modernindustry:pacer_enabled", "group": "capsule" }
+  ]
+}

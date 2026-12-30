@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "L": {
+      "item": "modernindustry:cavity_liner"
+    },
+    "S": {
+      "item": "create:sturdy_sheet"
+    },
+    "T": {
+      "item": "create:fluid_tank"
+    }
+  },
+  "pattern": [
+    "LSL",
+    "BTB",
+    "LSL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "modernindustry:thermal_accumulator"
+  }
+}

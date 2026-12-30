@@ -1,5 +1,6 @@
 package com.zet.modernindustry.power.pacer;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -11,6 +12,7 @@ import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchObser
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.zet.modernindustry.ModConfig;
+import com.zet.modernindustry.ModernIndustry;
 import com.zet.modernindustry.power.pacer.CavityValidator.Backing;
 import com.zet.modernindustry.power.pacer.CavityValidator.Bounds;
 import com.zet.modernindustry.power.pacer.CavityValidator.Scan;
@@ -42,13 +44,24 @@ import net.neoforged.neoforge.common.util.FakePlayer;
  */
 public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ThresholdSwitchObservable {
     public static final int SALT_CAPACITY = 128_000;
-    public static final int GAS_CAPACITY = 4_000;
+    public static final int GAS_CAPACITY = 16_000;
+    public static int gasCapacity() { return ModConfig.pacerGasCapacityMb(); }
     private static final String PREFIX = "modernindustry.pacer.";
 
     public enum Mode { STANDBY, ASSISTED, MANUAL_CREATE }
 
     public enum Phase {
         INVALID, IDLE, SPRAYING, VALVES_CLOSING, DROPPING, DETONATING, HOLDING_VALVES, VENTING, COOLDOWN
+    }
+
+    public enum ChargeTier {
+        STANDARD, HIGH_YIELD, CATALYTIC;
+
+        public static ChargeTier of(ItemStack stack) {
+            if (stack.is(ModItems.CATALYTIC_FUSION_CAPSULE.get())) return CATALYTIC;
+            if (stack.is(ModItems.HIGH_YIELD_FUSION_CAPSULE.get())) return HIGH_YIELD;
+            return STANDARD;
+        }
     }
 
     private Phase phase = Phase.INVALID;
@@ -63,8 +76,14 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     private double efficiency = 1;
     private int domePressure;
     private int domeAir, domeLimit, domeSpanX, domeSpanY, domeSpanZ;
-    // Extra water that may be boiled by heat from paid pulses. Shared by parallel banks.
+    // Extra water/steam-eq that may be boiled by depth-bonus heat from paid pulses. Shared by parallel banks.
     private int heatBudget;
+    // PACER 2.1 subterranean cavity thermal reservoir (stored atomically in the console BE only).
+    private long heatStore;
+    private long maxHeatStore;
+    private int heatTier;
+    private int heatRemainder;
+    private double decayRemainder;
     private Bounds legacyShell;
     private boolean legacyRecovery;
     private final RecoveryPort recovery = new RecoveryPort(this);
@@ -91,14 +110,101 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
 
     int extraSteam(BlockPos exchanger, boolean execute) {
         if (!operational() || dome == null || !dome.exchangers().contains(exchanger)) return 0;
-        int amount = Math.min(heatBudget, (int) Math.round(HeatExchangerBlockEntity.WATER_BATCH * (efficiency - 1)));
+        int baseEq = ModConfig.pacerExchangerBaseSteamPerHundred();
+        int amount = Math.min(heatBudget, (int) Math.round(baseEq * (efficiency - 1)));
         if (execute && amount > 0) {
             heatBudget -= amount;
             setChanged();
         }
         return amount;
     }
-    private int cold, hot, pressure;
+
+    public long heatStore() { return heatStore; }
+    public long maxHeatStore() {
+        if (maxHeatStore > 0) return maxHeatStore;
+        return bounds == null ? 0 : bounds.maxHeatStore(backing);
+    }
+    public int heatTier() { return heatTier; }
+    public int heatPercent() {
+        long max = maxHeatStore();
+        return max <= 0 ? 0 : Math.clamp((int) Math.round(100.0 * heatStore / max), 0, 100);
+    }
+    public int coreTempK() {
+        long max = maxHeatStore();
+        return max <= 0 ? 300 : 300 + (int) Math.round(1300.0 * Math.clamp((double) heatStore / max, 0.0, 1.0));
+    }
+    public int estRuntimeSeconds() {
+        if (heatStore <= 0) return 0;
+        double steamEq = heatStore * (ModConfig.pacerExchangerBaseSteamPerHundred() / 100.0) * efficiency;
+        double burnPerSec = ModConfig.megaTurbineSteamDrainPerTick() * 20.0;
+        return burnPerSec <= 0 ? 0 : (int) Math.round(steamEq / burnPerSec);
+    }
+    public long pulseHeat() {
+        return bounds == null ? 0 : bounds.pulseHeat(backing,
+                reserved == 0 ? ChargeTier.of(charges) : chargeTier);
+    }
+    public int loopMinSalt() {
+        return bounds == null ? 0 : bounds.loopMinSalt(backing);
+    }
+
+    private static int targetHeatTier(long store, long max, int current) {
+        if (store <= 0 || max <= 0) return 0;
+        double p = (double) store / max;
+        double[] up = { 0.0, 0.05, 0.25, 0.50, 0.80 };
+        double[] dn = { 0.0, 0.03, 0.23, 0.48, 0.78 };
+        int t = current;
+        while (t < 4 && p >= up[t + 1]) t++;
+        while (t > 0 && p < dn[t]) t--;
+        return t;
+    }
+
+    private void addDepthBonus(long saltMoved) {
+        if (saltMoved <= 0) return;
+        long bonusPerHundred = Math.round(ModConfig.pacerExchangerBaseSteamPerHundred() * (efficiency - 1));
+        if (bonusPerHundred <= 0) return;
+        long scaled = saltMoved * bonusPerHundred + heatRemainder;
+        long add = scaled / 100L;
+        heatRemainder = (int) (scaled % 100L);
+        heatBudget = (int) Math.min(4_000_000L, heatBudget + add);
+    }
+
+    private void reheatSalt(long maxMove) {
+        if (heatStore <= 0 || cold <= 0 || hot >= SALT_CAPACITY || maxMove <= 0) return;
+        long move = Math.min(Math.min(cold, SALT_CAPACITY - hot), Math.min(heatStore, maxMove));
+        if (move <= 0) return;
+        cold -= (int) move;
+        hot += (int) move;
+        heatStore -= move;
+        addDepthBonus(move);
+        changed();
+    }
+
+    private void tickThermalReservoir(ServerLevel server) {
+        if (heatStore > 0) {
+            double lossPerDay = ModConfig.pacerCavityAmbientLossPerDay() * backing.ambientLossFactor();
+            if (lossPerDay > 0.0) {
+                decayRemainder += heatStore * (lossPerDay / 24000.0);
+                if (decayRemainder >= 1.0) {
+                    long loss = Math.min(heatStore, (long) decayRemainder);
+                    decayRemainder -= loss;
+                    heatStore -= loss;
+                    changed();
+                }
+            }
+        } else if (decayRemainder != 0.0) {
+            decayRemainder = 0.0;
+        }
+        long maxPerTick = Math.max(40L, ModConfig.pacerExchangerMaxSaltPerSec() * 4L / 20L);
+        reheatSalt(maxPerTick);
+        int nextTier = targetHeatTier(heatStore, maxHeatStore(), heatTier);
+        if (nextTier != heatTier && bounds != null) {
+            heatTier = nextTier;
+            bounds.applyHeatLevel(server, heatTier);
+            CavityValidator.applyShaftHeatLevel(server, wellhead(), bounds, heatTier);
+            changed();
+        }
+    }
+    private int cold, hot, pressure, helium3Store;
     private ItemStack charges = ItemStack.EMPTY;
     private Mode mode = Mode.STANDBY;
     // Keep an item in the magazine until the irreversible release. Older saves paid at spray start.
@@ -110,10 +216,12 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     private long cycle, completed;
     private int reserved;
     private boolean high, dry, overpressure;
+    private ChargeTier chargeTier = ChargeTier.STANDARD;
     private int armed;
     private boolean powered;
     private int scanIn;
     private boolean dirtyDisplay;
+    private String lastDiagWait = "";
 
     public PacerConsoleBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -128,9 +236,11 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     public int coldSalt() { return cold; }
     public int hotSalt() { return hot; }
     public int gas() { return pressure; }
+    public int helium3() { return helium3Store; }
     public int chargeCount() { return charges.getCount(); }
     public int ticksRemaining() { return Math.max(interval, remaining); }
     public boolean highYield() { return high; }
+    public ChargeTier chargeTier() { return chargeTier; }
     public Backing backing() { return backing; }
     public Mode mode() { return mode; }
     public boolean automatic() { return mode == Mode.ASSISTED; }
@@ -175,7 +285,8 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     private int gasBatch() {
-        return (reserved == 0 ? charges.is(ModItems.HIGH_YIELD_FUSION_CAPSULE.get()) : high) ? 500 : 250;
+        ChargeTier tier = reserved == 0 ? ChargeTier.of(charges) : chargeTier;
+        return tier == ChargeTier.HIGH_YIELD ? 500 : 250;
     }
 
     private Direction front() { return getBlockState().getValue(PacerConsoleBlock.FACING); }
@@ -222,7 +333,8 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
 
     int takeSalt(int amount, boolean execute) {
         if (!outletOpen()) return 0;
-        int drained = Math.clamp(amount, 0, hot);
+        int limit = pendingCharge ? Math.max(0, cold + hot - loopMinSalt()) : hot;
+        int drained = Math.clamp(amount, 0, Math.min(hot, limit));
         if (execute && drained > 0) {
             hot -= drained;
             changed();
@@ -250,6 +362,19 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         domePressure -= captured;
         changed();
         return extracted + captured;
+    }
+
+    /** Dedicated discovery-drop channel for the Gas Scrubber's DOWN-only Helium-3 port. */
+    public int recoverHelium3(BlockPos scrubber, int requested) {
+        if (isRemoved() || helium3Store <= 0 || requested <= 0 || !(level instanceof ServerLevel) || !operational()
+                || !worldPosition.relative(front()).equals(scrubber) || !level.isLoaded(scrubber)
+                || !(level.getBlockEntity(scrubber) instanceof GasScrubberBlockEntity be)
+                || be.getBlockState().getValue(GasScrubberBlock.FACING) != front().getOpposite()
+                || be.getSpeed() == 0) return 0;
+        int extracted = Math.min(requested, helium3Store);
+        helium3Store -= extracted;
+        changed();
+        return extracted;
     }
 
     ItemStack charges() { return charges.copy(); }
@@ -283,18 +408,56 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
 
     private boolean ready() {
         if (!isFormed() || !hasCharge() || phase != Phase.IDLE) return false;
-        int amount = batchSize();
+        int minSalt = loopMinSalt();
         var outlet = drive();
         if ((manual() || outlet.present()) && !outlet.open()) return false;
-        return cold >= amount && hot <= amount / 4 && amount <= SALT_CAPACITY - hot
-                && gasBatch() <= GAS_CAPACITY - pressure;
+        return cold + hot >= minSalt
+                && heatStore + pulseHeat() <= maxHeatStore()
+                && gasBatch() <= gasCapacity() - pressure;
     }
 
     public int comparator() {
         if (!isFormed()) return 0;
         if (ready()) return 15;
-        if (hot > 0) return 1 + (int) Math.ceil(13.0 * hot / SALT_CAPACITY);
+        long max = maxHeatStore();
+        if (heatStore > 0 && max > 0) return Math.clamp(1 + (int) Math.ceil(13.0 * heatStore / max), 1, 15);
+        if (hot > 0) return Math.clamp(1 + (int) Math.ceil(13.0 * hot / SALT_CAPACITY), 1, 15);
         return isPulsing() ? 1 : 0;
+    }
+
+    public List<Component> blockingReasons() {
+        List<Component> reasons = new ArrayList<>();
+        if (paused) {
+            reasons.add(text("unloaded"));
+            return reasons;
+        }
+        if (!issue.isEmpty()) {
+            if ("dome_too_large".equals(issue)) {
+                int max = domeLimit > 0 ? domeLimit : ModConfig.pacerDomeMaxVolume();
+                int side = (int) Math.cbrt(max);
+                reasons.add(text(issue, max, domeSpanX, domeSpanY, domeSpanZ, side));
+            } else {
+                reasons.add(text(issue, problem.toShortString()));
+            }
+            return reasons;
+        }
+        if (!isFormed()) {
+            reasons.add(text("invalid"));
+            return reasons;
+        }
+        if (phase != Phase.IDLE) return reasons;
+        if (!hasCharge()) {
+            reasons.add(text("charge"));
+            return reasons;
+        }
+        int minSalt = loopMinSalt();
+        if (cold + hot < minSalt) reasons.add(text("cold", minSalt - (cold + hot)));
+        int gasNeed = gasBatch() + pressure - gasCapacity();
+        if (gasNeed > 0) reasons.add(text("pressure", gasNeed));
+        if (heatStore + pulseHeat() > maxHeatStore()) reasons.add(text("heat_full", heatPercent()));
+        var outlet = drive();
+        if ((manual() || outlet.present()) && !outlet.open()) reasons.add(text("reopen"));
+        return reasons;
     }
 
     public Component status() {
@@ -308,21 +471,15 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
             }
             return text(issue, problem.toShortString());
         }
+        if (!isFormed()) return text("invalid");
         if (requiresDrive && phase == Phase.VENTING && !drive().open()) return text("reopen");
         if (phase == Phase.VALVES_CLOSING && remaining == 0) {
             if (requiresDrive && !sealConfirmed()) return text("reverse");
             if (manual()) return text("release");
         }
         if (phase != Phase.IDLE) return text(phase.name().toLowerCase(Locale.ROOT), remaining);
-        if (!hasCharge()) return text("charge");
-        int amount = batchSize();
-        if (amount > SALT_CAPACITY) return text("oversize", amount, SALT_CAPACITY);
-        if (cold < amount) return text("cold", amount - cold);
-        if (gasBatch() > GAS_CAPACITY - pressure) return text("pressure", gasBatch() + pressure - GAS_CAPACITY);
-        if (amount + hot > SALT_CAPACITY) return text("hot", amount + hot - SALT_CAPACITY);
-        if (hot > amount / 4) return text("demand", hot - amount / 4);
-        var outlet = drive();
-        if ((manual() || outlet.present()) && !outlet.open()) return text("reopen");
+        List<Component> reasons = blockingReasons();
+        if (!reasons.isEmpty()) return reasons.getFirst();
         return text(manual() ? "spray_request" : automatic() ? "ready" : "standby");
     }
 
@@ -332,12 +489,25 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     public MutableComponent domeLabel() {
+        int cap = gasCapacity();
         if (isFormed()) {
             int max = domeLimit > 0 ? domeLimit : ModConfig.pacerDomeMaxVolume();
-            return text("dome_sealed", domePressure, GAS_CAPACITY, domeAir, max);
+            return text("dome_sealed", domePressure, cap, domeAir, max);
         }
         String key = !paused && "dome_leak".equals(issue) ? "dome_open" : "dome_unknown";
-        return text(key, domePressure, GAS_CAPACITY);
+        return text(key, domePressure, cap);
+    }
+
+    public MutableComponent thermalLabel() {
+        return text("thermal", coreTempK(), heatPercent(), estRuntimeSeconds() / 60, estRuntimeSeconds() % 60);
+    }
+
+    @javax.annotation.Nullable
+    public MutableComponent projectedTierLabel() {
+        if (bounds == null || isPulsing() || charges.isEmpty()) return null;
+        long projected = heatStore + pulseHeat();
+        return projected > maxHeatStore() ? text("heat_full", heatPercent())
+                : text("projected_tier", targetHeatTier(projected, maxHeatStore(), heatTier));
     }
 
     private static MutableComponent text(String key, Object... args) {
@@ -347,15 +517,32 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         tooltip.add(modeLabel());
-        if (mode != Mode.STANDBY || !ready()) tooltip.add(status());
+        List<Component> blockers = blockingReasons();
+        if (mode != Mode.STANDBY || !ready()) {
+            tooltip.add(status());
+            // Show secondary interlocks (e.g. simultaneous salt shortage and heat_full).
+            if (phase == Phase.IDLE && !armed() && blockers.size() > 1) {
+                for (int i = 1; i < blockers.size(); i++) tooltip.add(blockers.get(i));
+            }
+        }
         if (manual() || requiresDrive || drive().present()) tooltip.add(driveLabel());
         tooltip.add(domeLabel());
         if (bounds != null) {
+            tooltip.add(thermalLabel());
+            if (!isPulsing() && !charges.isEmpty()) {
+                long projected = heatStore + pulseHeat();
+                boolean heatBlocked = blockers.stream().anyMatch(c -> c.getString().contains(text("heat_full", heatPercent()).getString()));
+                if (projected > maxHeatStore()) {
+                    if (!heatBlocked) tooltip.add(text("heat_full", heatPercent()));
+                } else {
+                    tooltip.add(text("projected_tier", targetHeatTier(projected, maxHeatStore(), heatTier)));
+                }
+            }
             tooltip.add(riserLabel());
             tooltip.add(text("size", bounds.width(), bounds.height(), bounds.depth(),
                     text(backing.name().toLowerCase(Locale.ROOT))));
             tooltip.add(text("salt", cold, hot, SALT_CAPACITY));
-            tooltip.add(text("buffer", pressure, GAS_CAPACITY, chargeCount()));
+            tooltip.add(text("buffer", pressure, gasCapacity(), chargeCount()));
             tooltip.add(text("batch", batchSize(), gasBatch(), ticksRemaining()));
         }
         if (recovering() && (!charges.isEmpty() || cold + hot + pressure > 0)) {
@@ -365,7 +552,7 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     @Override public int getMinValue() { return 0; }
-    @Override public int getMaxValue() { return GAS_CAPACITY; }
+    @Override public int getMaxValue() { return gasCapacity(); }
     @Override public int getCurrentValue() { return pressure; }
     @Override public MutableComponent format(int value) { return Component.literal(value + " mB"); }
 
@@ -429,6 +616,7 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     private void cancelPending() {
         mode = Mode.STANDBY;
         requiresDrive = pendingCharge = high = false;
+        chargeTier = ChargeTier.STANDARD;
         remaining = interval = reserved = 0;
         reverseTravel = 0;
         if (bounds != null) {
@@ -451,8 +639,9 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         var breech = port(breech());
         if (breech == null || !hasCharge()) return;
         if (formed && manual() && phase == Phase.VALVES_CLOSING && remaining == 0 && pendingCharge
-                && (!requiresDrive || sealConfirmed()) && cold >= reserved && hot + reserved <= SALT_CAPACITY
-                && pressure + gasBatch() <= GAS_CAPACITY) {
+                && (!requiresDrive || sealConfirmed()) && cold + hot >= loopMinSalt()
+                && heatStore + pulseHeat() <= maxHeatStore()
+                && pressure + gasBatch() <= gasCapacity()) {
             if (!validate(server) || !pendingCharge) return;
             advance(server);
             return;
@@ -513,6 +702,7 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
             if (!validate(server)) return;
         }
         if (paused) return;
+        if (formed && bounds != null) tickThermalReservoir(server);
         boolean command = commandEdge();
         if (isPulsing()) {
             if (interval > 0) {
@@ -554,6 +744,15 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
                 return;
             }
         }
+        if (automatic() && phase == Phase.IDLE && isFormed() && ModConfig.pacerDiagnosticSnapshots()) {
+            String waitSig = diagnosticWaitSignature();
+            if (!waitSig.equals(lastDiagWait)) {
+                lastDiagWait = waitSig;
+                if (!waitSig.isEmpty()) logDiagnostic(server, "wait");
+            }
+        } else if (!lastDiagWait.isEmpty() && phase != Phase.IDLE) {
+            lastDiagWait = "";
+        }
         if ((automatic() || command) && ready() && validate(server) && ready()) start(false);
     }
 
@@ -561,7 +760,6 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         if (paused) return;
         paused = true;
         sampleCommand = true;
-        reverseTravel = 0;
         armed = 0;
         sync();
     }
@@ -636,6 +834,8 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         domeSpanZ = nextSZ;
         if (formed) {
             efficiency = shaft.efficiency();
+            maxHeatStore = bounds.maxHeatStore(backing);
+            if (heatStore > maxHeatStore) heatStore = maxHeatStore;
             legacyRecovery = false;
             lastShell = null;
             dome = next;
@@ -646,6 +846,9 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
             }
             if (!same || scan.needsAssembly()) bounds.assemble(server, true);
             CavityValidator.assembleShaft(server, head, bounds, true);
+            heatTier = targetHeatTier(heatStore, maxHeatStore, heatTier);
+            bounds.applyHeatLevel(server, heatTier);
+            CavityValidator.applyShaftHeatLevel(server, head, bounds, heatTier);
             ((WellheadFlangeBlockEntity) server.getBlockEntity(head)).link(worldPosition);
             port(breech()).link(worldPosition);
             port(bounds.sump()).link(worldPosition);
@@ -655,8 +858,11 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
                 port(valve()).latch(0);
                 port(breech()).latch(0);
             }
-            for (var p : dome.exchangers())
-                if (server.getBlockEntity(p) instanceof HeatExchangerBlockEntity hx) hx.link(worldPosition);
+            for (var p : dome.exchangers()) {
+                var be = server.getBlockEntity(p);
+                if (be instanceof HeatExchangerBlockEntity hx) hx.link(worldPosition);
+                else if (be instanceof FlashExchangerBlockEntity fx) fx.link(worldPosition);
+            }
             relieve(server, dome, true);
         } else {
             armed = 0;
@@ -673,16 +879,17 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     private void relieve(ServerLevel server, ContainmentDome enclosure, boolean sealed) {
+        int cap = gasCapacity();
         boolean vented = false;
         for (var p : enclosure.reliefs()) {
             if (!server.isLoaded(p) || !(server.getBlockEntity(p) instanceof PressureReliefValveBlockEntity relief))
                 continue;
-            if (!vented && (pressure >= GAS_CAPACITY * 9 / 10 || !sealed && domePressure > 0)) {
+            if (!vented && (pressure >= cap * 9 / 10 || !sealed && domePressure > 0)) {
                 vented = true;
-                int bleed = Math.max(0, pressure - GAS_CAPACITY * 3 / 4);
+                int bleed = Math.max(0, pressure - cap * 3 / 4);
                 pressure -= bleed;
                 domePressure += bleed;
-                boolean burst = !sealed || domePressure > GAS_CAPACITY;
+                boolean burst = !sealed || domePressure > cap;
                 if (burst) domePressure = 0;
                 relief.triggerVent(server, bleed, domePressure, sealed);
                 if (burst) PacerChamber.reliefBurst(server, p, enclosure.wall());
@@ -694,9 +901,11 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
 
     private void start(boolean forced) {
         reserved = batchSize();
-        high = charges.is(ModItems.HIGH_YIELD_FUSION_CAPSULE.get());
-        dry = forced && cold < reserved;
-        overpressure = forced && (gasBatch() + pressure > GAS_CAPACITY || hot + reserved > SALT_CAPACITY);
+        chargeTier = ChargeTier.of(charges);
+        high = chargeTier != ChargeTier.STANDARD;
+        int minSalt = loopMinSalt();
+        dry = forced && (cold + hot < minSalt);
+        overpressure = forced && (gasBatch() + pressure > gasCapacity() || heatStore + pulseHeat() > maxHeatStore());
         pendingCharge = !forced;
         requiresDrive = !forced && (manual() || drive().present());
         reverseTravel = 0;
@@ -720,10 +929,83 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         return reverseTravel >= 320 && drive().closed();
     }
 
+    private String diagnosticWaitSignature() {
+        List<Component> reasons = blockingReasons();
+        if (reasons.isEmpty()) return "";
+        StringBuilder sig = new StringBuilder();
+        for (Component r : reasons) {
+            if (!sig.isEmpty()) sig.append("|");
+            sig.append(r.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                    ? tc.getKey() : r.getString());
+        }
+        return sig.toString();
+    }
+
+    private void logDiagnostic(ServerLevel server, String event) {
+        if (!ModConfig.pacerDiagnosticSnapshots()) return;
+        var valve = drive();
+        StringBuilder banks = new StringBuilder("[");
+        if (dome != null) {
+            boolean first = true;
+            Set<BlockPos> seenBanks = new java.util.HashSet<>();
+            for (BlockPos p : dome.exchangers()) {
+                if (!server.isLoaded(p)) {
+                    if (!first) banks.append(",");
+                    banks.append("unloaded@").append(p.toShortString());
+                    first = false;
+                    continue;
+                }
+                var be = server.getBlockEntity(p);
+                if (be instanceof HeatExchangerBlockEntity hx) {
+                    if (!first) banks.append(",");
+                    banks.append("hx@").append(p.toShortString())
+                            .append("{mode=").append(hx.getOutputMode().name())
+                            .append(",hot=").append(hx.getHotAmount())
+                            .append(",cold=").append(hx.getColdAmount())
+                            .append(",water=").append(hx.getWaterAmount())
+                            .append(",out=").append(hx.getSteamAmount())
+                            .append(",rate=").append(hx.getSteamRate()).append("}");
+                    first = false;
+                } else if (be instanceof FlashExchangerBlockEntity fx) {
+                    BlockPos root = fx.bankPosition();
+                    if (!seenBanks.add(root)) continue;
+                    if (!first) banks.append(",");
+                    if (!fx.isControllerLoaded()) {
+                        banks.append("fx-unloaded@").append(root.toShortString());
+                    } else {
+                        banks.append("fx@").append(root.toShortString())
+                                .append("{size=").append(fx.getPoolSize())
+                                .append(",mode=").append(fx.getOutputMode().name())
+                                .append(",hot=").append(fx.getHotAmount())
+                                .append(",cold=").append(fx.getColdAmount())
+                                .append(",water=").append(fx.getWaterAmount())
+                                .append(",out=").append(fx.getSteamAmount())
+                                .append(",rate=").append(fx.getSteamRate())
+                                .append(",paused=").append(fx.isPausedThreshold())
+                                .append(",unavail=").append(fx.isUnavailable()).append("}");
+                    }
+                    first = false;
+                }
+            }
+        }
+        banks.append("]");
+        ChargeTier tier = reserved == 0 ? ChargeTier.of(charges) : chargeTier;
+        List<String> reasons = blockingReasons().stream().map(Component::getString).toList();
+        ModernIndustry.LOGGER.info(
+                "PACER_DIAG t={} event={} pos={} mode={} phase={} formed={} paused={} cold={} hot={} minSalt={} "
+                        + "heat={}/{} tier={} pulseHeat={} charges={} chargeTier={} gas={}/{} domeGas={} he3={} "
+                        + "valve={}/open={}/closed={}/rpm={} banks={} wait={}",
+                server.getGameTime(), event, worldPosition.toShortString(), mode.name(), phase.name(),
+                formed, paused, cold, hot, loopMinSalt(), heatStore, maxHeatStore(), heatTier, pulseHeat(),
+                chargeCount(), tier.name(), pressure, gasCapacity(), domePressure, helium3Store,
+                valve.present(), valve.open(), valve.closed(), valve.speed(), banks, reasons);
+    }
+
     private void transition(Phase next, int duration) {
         phase = next;
         remaining = duration;
         sync();
+        if (level instanceof ServerLevel server) logDiagnostic(server, "phase:" + next.name());
     }
 
     private boolean latched() {
@@ -742,8 +1024,9 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
                     return;
                 }
                 if (pendingCharge) {
-                    if (!hasCharge() || cold < reserved || hot + reserved > SALT_CAPACITY
-                            || pressure + gasBatch() > GAS_CAPACITY) {
+                    if (!hasCharge() || cold + hot < loopMinSalt()
+                            || heatStore + pulseHeat() > maxHeatStore()
+                            || pressure + gasBatch() > gasCapacity()) {
                         cancelPending();
                         return;
                     }
@@ -759,20 +1042,45 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
             case DROPPING -> transition(Phase.DETONATING, 1);
             case DETONATING -> {
                 if (!latched()) fail(server, "valve");
-                else if (dry || cold < reserved) fail(server, "dry");
-                else if (overpressure || pressure + gasBatch() > GAS_CAPACITY || hot + reserved > SALT_CAPACITY)
+                else if (dry || cold + hot < loopMinSalt()) fail(server, "dry");
+                else if (overpressure || pressure + gasBatch() > gasCapacity() || heatStore + pulseHeat() > maxHeatStore())
                     fail(server, "breach");
                 else {
                     if (completed != cycle) {
-                        cold -= reserved;
-                        hot += reserved;
-                        heatBudget = Math.min(2 * SALT_CAPACITY, heatBudget
-                                + (reserved / HeatExchangerBlockEntity.SALT_BATCH)
-                                * (int) Math.round(HeatExchangerBlockEntity.WATER_BATCH * (efficiency - 1)));
+                        maxHeatStore = bounds.maxHeatStore(backing);
+                        heatStore = Math.min(maxHeatStore, heatStore + bounds.pulseHeat(backing, chargeTier));
+                        reheatSalt(SALT_CAPACITY);
+                        heatTier = targetHeatTier(heatStore, maxHeatStore, heatTier);
+                        bounds.applyHeatLevel(server, heatTier);
+                        CavityValidator.applyShaftHeatLevel(server, wellhead(), bounds, heatTier);
                         pressure += gasBatch();
+                        // Atomic balanced Phase 3 residue deposit into Residue Sump Drain (completed != cycle).
+                        var sumpPort = port(bounds.sump());
+                        if (sumpPort != null) {
+                            var rng = server.random;
+                            sumpPort.depositResidue(ModItems.IRRADIATED_SALT.asStack(2));
+                            if (chargeTier == ChargeTier.STANDARD) {
+                                if (rng.nextFloat() < 0.5f)
+                                    sumpPort.depositResidue(ModItems.IRRADIATED_ASH.asStack(1));
+                            } else {
+                                sumpPort.depositResidue(ModItems.IRRADIATED_ASH.asStack(1));
+                                boolean saltDome = backing == Backing.NATURAL || backing == Backing.ROCK_SALT;
+                                if (saltDome && rng.nextFloat() < 0.25f)
+                                    sumpPort.depositResidue(ModItems.FUSED_SALT_CRYSTAL.asStack(1));
+                            }
+                        }
+                        if (chargeTier == ChargeTier.HIGH_YIELD) {
+                            int heDrop = 25 + server.random.nextInt(26);
+                            helium3Store = Math.min(GasScrubberBlockEntity.CAPACITY, helium3Store + heDrop);
+                        }
                         completed = cycle;
-                        PacerChamber.pulse(server, bounds.center());
+                        int radius = chargeTier == ChargeTier.CATALYTIC ? 112
+                                : chargeTier == ChargeTier.HIGH_YIELD ? 96 : 48;
+                        float intensity = chargeTier == ChargeTier.CATALYTIC ? 1.6f
+                                : chargeTier == ChargeTier.HIGH_YIELD ? 1.35f : 1.0f;
+                        PacerChamber.pulse(server, bounds.center(), radius, intensity);
                         PacerMilestones.award(server, worldPosition, "pacer_pulse");
+                        logDiagnostic(server, "pulse:" + cycle);
                     }
                     transition(Phase.HOLDING_VALVES, ModConfig.pacerBlastValveCloseTicks());
                 }
@@ -789,6 +1097,7 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
             case VENTING -> {
                 reserved = 0;
                 requiresDrive = high = false;
+                chargeTier = ChargeTier.STANDARD;
                 transition(interval > 0 ? Phase.COOLDOWN : Phase.IDLE, 0);
             }
             default -> { }
@@ -800,6 +1109,7 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         completed = cycle;
         reserved = interval = remaining = armed = 0;
         dry = overpressure = high = pendingCharge = requiresDrive = false;
+        chargeTier = ChargeTier.STANDARD;
         mode = Mode.STANDBY;
         phase = Phase.INVALID;
         // A disabled or canceled explosion may have left every panel untouched. Inspect
@@ -858,9 +1168,14 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider reg, boolean clientPacket) {
         super.write(tag, reg, clientPacket);
-        tag.putInt("PacerVersion", 2);
+        tag.putInt("PacerVersion", 3);
         tag.putBoolean("LegacyRecovery", legacyRecovery);
         tag.putInt("HeatBudget", heatBudget);
+        tag.putLong("HeatStore", heatStore);
+        tag.putLong("MaxHeatStore", maxHeatStore);
+        tag.putInt("HeatTier", heatTier);
+        tag.putInt("HeatRemainder", heatRemainder);
+        if (!clientPacket) tag.putDouble("DecayRemainder", decayRemainder);
         tag.putInt("DomePressure", domePressure);
         tag.putInt("DomeAir", domeAir);
         if (domeLimit > 0) tag.putInt("DomeLimit", domeLimit);
@@ -875,13 +1190,15 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         tag.putLong("Completed", completed);
         tag.putInt("Reserved", reserved);
         tag.putBoolean("High", high);
+        tag.putString("ChargeTier", chargeTier.name());
+        tag.putInt("Helium3Store", helium3Store);
         tag.putBoolean("Dry", dry);
         tag.putBoolean("Overpressure", overpressure);
         tag.putBoolean("Auto", automatic());
         tag.putBoolean("Manual", manual());
         tag.putBoolean("PendingCharge", pendingCharge);
         tag.putBoolean("RequiresDrive", requiresDrive);
-        if (clientPacket) tag.putFloat("Reverse", reverseTravel);
+        tag.putFloat("Reverse", reverseTravel);
         tag.putBoolean("Formed", formed);
         tag.putBoolean("Paused", paused);
         tag.putString("Issue", issue);
@@ -923,13 +1240,22 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         completed = Math.clamp(tag.getLong("Completed"), 0, cycle);
         reserved = Math.clamp(tag.getInt("Reserved"), 0, 6_000_000);
         high = tag.getBoolean("High");
+        if (tag.contains("ChargeTier")) {
+            try { chargeTier = ChargeTier.valueOf(tag.getString("ChargeTier")); }
+            catch (IllegalArgumentException ignored) { chargeTier = high ? ChargeTier.HIGH_YIELD : ChargeTier.STANDARD; }
+        } else {
+            chargeTier = high ? ChargeTier.HIGH_YIELD : ChargeTier.STANDARD;
+        }
+        high = chargeTier != ChargeTier.STANDARD;
+        helium3Store = Math.clamp(tag.getInt("Helium3Store"), 0, GasScrubberBlockEntity.CAPACITY);
         dry = tag.getBoolean("Dry");
         overpressure = tag.getBoolean("Overpressure");
         mode = tag.getBoolean("Manual") ? Mode.MANUAL_CREATE
                 : tag.getBoolean("Auto") ? Mode.ASSISTED : Mode.STANDBY;
         pendingCharge = tag.getBoolean("PendingCharge") && (phase == Phase.SPRAYING || phase == Phase.VALVES_CLOSING);
         requiresDrive = tag.getBoolean("RequiresDrive") && isPulsing();
-        reverseTravel = clientPacket ? tag.getFloat("Reverse") : 0;
+        float rev = tag.getFloat("Reverse");
+        reverseTravel = Double.isFinite(rev) ? Math.clamp(rev, 0f, 320f) : 0f;
         sampleCommand = true;
         lastCloseRequest = null;
         lastComparator = -1;
@@ -939,7 +1265,8 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         problem = BlockPos.of(tag.getLong("Problem"));
         bounds = tag.contains("Min") && tag.contains("Max")
                 ? new Bounds(BlockPos.of(tag.getLong("Min")), BlockPos.of(tag.getLong("Max"))) : null;
-        boolean legacy = tag.getInt("PacerVersion") < 2;
+        int version = tag.getInt("PacerVersion");
+        boolean legacy = version < 2;
         legacyRecovery = legacy || tag.getBoolean("LegacyRecovery");
         legacyShell = legacy && bounds != null && bounds.supported() && bounds.contains(worldPosition) ? bounds : null;
         if (!validLocation(bounds)) bounds = null;
@@ -952,14 +1279,31 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
             remaining = interval = 0;
         }
         dome = null;
-        heatBudget = Math.clamp(tag.getInt("HeatBudget"), 0, 2 * SALT_CAPACITY);
-        domePressure = Math.clamp(tag.getInt("DomePressure"), 0, GAS_CAPACITY);
+        heatBudget = Math.clamp(tag.getInt("HeatBudget"), 0, 4_000_000);
+        if (version >= 3) {
+            heatStore = Math.clamp(tag.getLong("HeatStore"), 0L, 100_000_000L);
+            maxHeatStore = Math.clamp(tag.getLong("MaxHeatStore"), 0L, 100_000_000L);
+            if (maxHeatStore > 0L) heatStore = Math.min(heatStore, maxHeatStore);
+            heatTier = Math.clamp(tag.getInt("HeatTier"), 0, 4);
+            heatRemainder = Math.clamp(tag.getInt("HeatRemainder"), 0, 99);
+            decayRemainder = Double.isFinite(tag.getDouble("DecayRemainder"))
+                    ? Math.clamp(tag.getDouble("DecayRemainder"), 0.0, 100_000.0) : 0.0;
+        } else {
+            // Version 2->3: keep bounds & fluids intact; hot salt stays ready without double-counting into heatStore.
+            heatStore = 0L;
+            maxHeatStore = bounds == null ? 0L : bounds.maxHeatStore(backing);
+            heatTier = 0;
+            heatRemainder = 0;
+            decayRemainder = 0.0;
+        }
+        domePressure = Math.clamp(tag.getInt("DomePressure"), 0, 64_000);
         domeAir = Math.max(0, tag.getInt("DomeAir"));
         domeLimit = Math.max(0, tag.getInt("DomeLimit"));
         domeSpanX = Math.max(0, tag.getInt("DomeSpanX"));
         domeSpanY = Math.max(0, tag.getInt("DomeSpanY"));
         domeSpanZ = Math.max(0, tag.getInt("DomeSpanZ"));
-        efficiency = Math.clamp(tag.getDouble("Efficiency"), 1, 2);
+        double eff = tag.getDouble("Efficiency");
+        efficiency = Double.isFinite(eff) ? Math.clamp(eff, 1.0, 2.0) : 1.0;
         lastShell = tag.contains("PreviousMin") && tag.contains("PreviousMax")
                 ? new Bounds(BlockPos.of(tag.getLong("PreviousMin")), BlockPos.of(tag.getLong("PreviousMax"))) : null;
         if (!validLocation(lastShell)) lastShell = null;
@@ -967,7 +1311,7 @@ public class PacerConsoleBlockEntity extends SmartBlockEntity implements IHaveGo
         charges = ItemStack.parseOptional(reg, tag.getCompound("Charges"));
         cold = Math.clamp(tag.getInt("Cold"), 0, SALT_CAPACITY);
         hot = Math.clamp(tag.getInt("Hot"), 0, SALT_CAPACITY);
-        pressure = Math.clamp(tag.getInt("Pressure"), 0, GAS_CAPACITY);
+        pressure = Math.clamp(tag.getInt("Pressure"), 0, 64_000);
         armed = clientPacket ? tag.getInt("Armed") : 0;
         powered = false;
         scanIn = 0;

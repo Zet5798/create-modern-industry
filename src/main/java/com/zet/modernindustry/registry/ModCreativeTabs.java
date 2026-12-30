@@ -50,8 +50,17 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SALT_DOME_PROBE.get());
                         output.accept(ModItems.STANDARD_PULSE_CHARGE.get());
                         output.accept(ModItems.HIGH_YIELD_FUSION_CAPSULE.get());
+                        output.accept(ModItems.CATALYTIC_FUSION_CAPSULE.get());
+                        output.accept(ModItems.IRRADIATED_SALT.get());
+                        output.accept(ModItems.IRRADIATED_ASH.get());
+                        output.accept(ModItems.FUSED_SALT_CRYSTAL.get());
                         output.accept(ModFluids.MOLTEN_SALT.getSource().getBucket());
                         output.accept(ModFluids.SUPERHEATED_MOLTEN_SALT.getSource().getBucket());
+                        output.accept(ModFluids.CRITICAL_MOLTEN_SALT.getSource().getBucket());
+                        output.accept(ModFluids.HEAVY_WATER.getSource().getBucket());
+                        output.accept(ModFluids.PRESSURIZED_STEAM_BUCKET.get());
+                        output.accept(ModFluids.SUPERCRITICAL_STEAM_BUCKET.get());
+                        output.accept(ModFluids.HELIUM_3_BUCKET.get());
                         output.accept(ModFluids.VENT_GAS_BUCKET.get());
                     })
                     .build()

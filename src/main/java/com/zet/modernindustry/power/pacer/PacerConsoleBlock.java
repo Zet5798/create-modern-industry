@@ -45,7 +45,7 @@ public class PacerConsoleBlock extends Block implements IBE<PacerConsoleBlockEnt
     public boolean canDisconnect(BlockState state, UseOnContext context) {
         var console = getBlockEntity(context.getLevel(), context.getClickedPos());
         return console != null && console.safeToEdit() && console.coldSalt() == 0
-                && console.hotSalt() == 0 && console.gas() == 0;
+                && console.hotSalt() == 0 && console.gas() == 0 && console.helium3() == 0;
     }
 
     @Override

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_cavity_liner": {
+      "conditions": {
+        "items": [
+          {
+            "items": "modernindustry:cavity_liner"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "modernindustry:thermal_accumulator"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cavity_liner"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "modernindustry:thermal_accumulator"
+    ]
+  }
+}

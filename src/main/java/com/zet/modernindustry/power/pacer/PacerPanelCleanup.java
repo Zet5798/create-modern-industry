@@ -112,9 +112,13 @@ public final class PacerPanelCleanup extends SavedData {
             BlockPos p = iterator.next();
             iterator.remove();
             var state = level.getBlockState(p);
-            if (state.hasProperty(PacerPartBlock.ASSEMBLED) && state.getValue(PacerPartBlock.ASSEMBLED))
-                level.setBlock(p, state.setValue(PacerPartBlock.ASSEMBLED, false),
-                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            var next = state;
+            if (next.hasProperty(PacerPartBlock.ASSEMBLED) && next.getValue(PacerPartBlock.ASSEMBLED))
+                next = next.setValue(PacerPartBlock.ASSEMBLED, false);
+            if (next.hasProperty(ArmoredViewportBlock.HEAT_LEVEL) && next.getValue(ArmoredViewportBlock.HEAT_LEVEL) != 0)
+                next = next.setValue(ArmoredViewportBlock.HEAT_LEVEL, 0);
+            if (next != state)
+                level.setBlock(p, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
         if (panels.isEmpty()) pending.remove(key);
         else ready.add(key);

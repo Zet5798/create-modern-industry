@@ -3,6 +3,7 @@ package com.zet.modernindustry.datagen;
 import com.zet.modernindustry.ModernIndustry;
 import com.zet.modernindustry.power.pacer.BoreholeCasingBlock;
 import com.zet.modernindustry.power.pacer.CavityDissolverBlock;
+import com.zet.modernindustry.power.pacer.FlashExchangerBlock;
 import com.zet.modernindustry.power.pacer.GasScrubberBlock;
 import com.zet.modernindustry.power.pacer.HeatExchangerBlock;
 import com.zet.modernindustry.power.pacer.MegaTurbineBlock;
@@ -50,6 +51,8 @@ final class PacerModels {
                 "mega_manifold" })
             provider.foundry(part);
 
+        ThermalModels.catalyticCharge(provider);
+
         // v2.0 Real Salt-Dome hardware (standalone PacerV2Models atlas; preserves custom 5x5x1 Mega Turbine).
         provider.foundryV2("cavity_dissolver_drill");
         provider.foundryV2("pressure_relief_poppet");
@@ -57,12 +60,19 @@ final class PacerModels {
         var bhSolidAsm = provider.foundryV2("borehole_casing_assembled");
         var bhWin = provider.foundryV2("borehole_casing_windowed");
         var bhWinAsm = provider.foundryV2("borehole_casing_windowed_assembled");
-        provider.getVariantBuilder(PacerBlocks.BOREHOLE_CASING.get()).forAllStates(s -> {
-            boolean win = s.getValue(BoreholeCasingBlock.WINDOWED);
-            boolean asm = s.getValue(BoreholeCasingBlock.ASSEMBLED);
-            ModelFile m = win ? (asm ? bhWinAsm : bhWin) : (asm ? bhSolidAsm : bhSolid);
-            return ConfiguredModel.builder().modelFile(m).build();
-        });
+        var casing = provider.getMultipartBuilder(PacerBlocks.BOREHOLE_CASING.get());
+        for (boolean window : new boolean[]{false, true}) {
+            for (boolean locked : new boolean[]{false, true}) {
+                ModelFile base = window ? (locked ? bhWinAsm : bhWin) : (locked ? bhSolidAsm : bhSolid);
+                casing.part().modelFile(base).addModel().condition(BoreholeCasingBlock.WINDOWED, window)
+                        .condition(BoreholeCasingBlock.ASSEMBLED, locked).end();
+            }
+        }
+        // The ring already synchronizes its heat tier. No per-frame scan or extra packets.
+        for (int heat = 0; heat <= 4; heat++)
+            casing.part().modelFile(ThermalModels.indicator(provider, heat)).addModel()
+                    .condition(BoreholeCasingBlock.ASSEMBLED, true)
+                    .condition(BoreholeCasingBlock.HEAT_LEVEL, heat).end();
         provider.simpleBlockItem(PacerBlocks.BOREHOLE_CASING.get(), bhSolid);
 
         var wh = provider.foundryV2("wellhead_flange");
@@ -84,6 +94,16 @@ final class PacerModels {
                 .modelFile(s.getValue(PressureReliefValveBlock.VENTING) ? rvVent : rv)
                 .rotationY(((int) s.getValue(PressureReliefValveBlock.FACING).toYRot() + 180) % 360).build());
         provider.simpleBlockItem(PacerBlocks.PRESSURE_RELIEF_VALVE.get(), rv);
+
+        // PACER 2.1 Phase 2: Flash Heat Exchanger & Thermal Accumulator.
+        var flash = ThermalModels.build(provider, "flash_exchanger", false);
+        provider.getVariantBuilder(PacerBlocks.FLASH_EXCHANGER.get()).forAllStates(s -> ConfiguredModel.builder()
+                .modelFile(flash).uvLock(true)
+                .rotationY(((int) s.getValue(FlashExchangerBlock.FACING).toYRot() + 180) % 360).build());
+        provider.simpleBlockItem(PacerBlocks.FLASH_EXCHANGER.get(), flash);
+
+        var accum = ThermalModels.build(provider, "thermal_accumulator", true);
+        provider.simpleBlockWithItem(PacerBlocks.THERMAL_ACCUMULATOR.get(), accum);
     }
 
     private ModelFile panel(String name) {

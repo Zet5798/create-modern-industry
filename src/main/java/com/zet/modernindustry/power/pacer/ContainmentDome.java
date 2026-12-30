@@ -77,7 +77,8 @@ public record ContainmentDome(String issue, BlockPos position, Set<BlockPos> wal
                     if (console != null) return failure("owner", p);
                     console = p;
                 }
-                if (state.is(PacerBlocks.HEAT_EXCHANGER.get())) exchangers.add(p);
+                if (state.is(PacerBlocks.HEAT_EXCHANGER.get()) || state.is(PacerBlocks.FLASH_EXCHANGER.get()))
+                    exchangers.add(p);
                 if (state.is(PacerBlocks.PRESSURE_RELIEF_VALVE.get())) reliefs.add(p);
                 continue;
             }
@@ -123,7 +124,8 @@ public record ContainmentDome(String issue, BlockPos position, Set<BlockPos> wal
                 if (!wall.contains(p.relative(side, 2))) continue;
                 BlockPos middle = p.relative(side);
                 if (!seen.contains(middle) && level.isLoaded(middle)
-                        && level.getBlockState(middle).is(PacerBlocks.HEAT_EXCHANGER.get()))
+                        && (level.getBlockState(middle).is(PacerBlocks.HEAT_EXCHANGER.get())
+                                || level.getBlockState(middle).is(PacerBlocks.FLASH_EXCHANGER.get())))
                     exchangers.add(middle);
             }
         }

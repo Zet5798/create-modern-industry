@@ -1,5 +1,6 @@
 package com.zet.modernindustry.client.ponder;
 
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import com.zet.modernindustry.datagen.PacerStories;
 import com.zet.modernindustry.power.pacer.CavityValidator;
@@ -16,7 +17,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 /** Shared camera and overlay rhythm for the PACER cutaways. */
 final class PacerScene {
@@ -59,6 +63,11 @@ final class PacerScene {
                         scene.world().setBlock(center.offset(x, y, z), Blocks.AIR.defaultBlockState(), false);
             scene.idle(7);
         }
+    }
+
+    void fillTank(BlockPos pos, Fluid fluid) {
+        scene.world().modifyBlockEntity(pos, FluidTankBlockEntity.class,
+                be -> be.getTankInventory().fill(new FluidStack(fluid, 5000), FluidAction.EXECUTE));
     }
 
     void item(BlockPos pos, ItemLike item) {

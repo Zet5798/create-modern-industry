@@ -155,6 +155,22 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('C', pipe)
                 .unlockedBy("has_wellhead", has(PacerBlocks.WELLHEAD_FLANGE.get()))
                 .save(out, ModernIndustry.asResource("pressure_relief_valve"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PacerBlocks.FLASH_EXCHANGER.get(), 1)
+                .pattern("CSC").pattern("HXH").pattern("CSC")
+                .define('C', AllItems.COPPER_SHEET.get())
+                .define('S', AllItems.STURDY_SHEET.get())
+                .define('H', PacerBlocks.HEAT_EXCHANGER.get())
+                .define('X', component)
+                .unlockedBy("has_heat_exchanger", has(PacerBlocks.HEAT_EXCHANGER.get()))
+                .save(out, ModernIndustry.asResource("flash_exchanger"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, PacerBlocks.THERMAL_ACCUMULATOR.get(), 1)
+                .pattern("LSL").pattern("BTB").pattern("LSL")
+                .define('L', liner)
+                .define('S', AllItems.STURDY_SHEET.get())
+                .define('B', AllItems.BRASS_SHEET.get())
+                .define('T', AllBlocks.FLUID_TANK.get())
+                .unlockedBy("has_cavity_liner", has(liner))
+                .save(out, ModernIndustry.asResource("thermal_accumulator"));
     }
 
     private void buildMachineRecipes(RecipeOutput out) {

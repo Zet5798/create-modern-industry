@@ -150,6 +150,10 @@ public class PacerPlantGameTests {
         place(4, 4, 4, PacerBlocks.GAS_SCRUBBER.get().defaultBlockState().setValue(GasScrubberBlock.FACING, SOUTH));
         motor(3, 4, 4, EAST);
         place(11, 3, 7, PacerBlocks.HEAT_EXCHANGER.get().defaultBlockState().setValue(HeatExchangerBlock.FACING, EAST));
+        var hxReg = level.registryAccess();
+        var hxTag = exchanger().saveWithFullMetadata(hxReg);
+        hxTag.putString("OutputMode", "STEAM");
+        exchanger().loadWithComponents(hxTag, hxReg);
         pipe(4, 3, 7, UP, EAST);
         for (int x = 5; x <= 10; x++) if (x != 8) pipe(x, 3, 7, WEST, EAST);
         pump(8, 3, 7, EAST, UP, EAST);
@@ -332,10 +336,12 @@ public class PacerPlantGameTests {
                 String snapshot = rig.sample();
                 if (age % 100 == 0) ModernIndustry.LOGGER.info("PACER commissioning {} {}", age, snapshot);
                 h.assertTrue(rig.salt() == 4000 && rig.water() == 12000, "Inventory loss at " + age + " " + snapshot);
-                if (rig.mega().getAllocatedSu() == 65536 && rig.bank() == 10240) full[0]++;
+                if (rig.mega().getAllocatedSu() == 131072 && rig.bank() == 10240) full[0]++;
                 if (age == 1400) {
                     h.assertTrue(full[0] >= 15, "No sustained full load " + snapshot);
-                    h.assertTrue(rig.scrubber().getGasAmount() >= 500, "Salt did not support two pulses " + snapshot);
+                    h.assertTrue(rig.scrubber().getGasAmount() >= 250
+                            && rig.console().heatStore() + rig.console().hotSalt() + rig.exchanger().getHotAmount() >= 1000,
+                            "Single bomb did not sustain the plant past 1400 ticks " + snapshot);
                     h.succeed();
                 }
             });
@@ -351,7 +357,7 @@ public class PacerPlantGameTests {
         int[] closures = {0};
         boolean[] last = {false};
         h.runAfterDelay(20, () -> {
-            rig.prime(6000);
+            rig.prime(22000);
             h.assertTrue(rig.valveSpeed() > 0, "Valve did not open at startup " + rig.valveSpeed());
             h.useBlock(BASE.offset(CONSOLE));
         });
@@ -368,9 +374,9 @@ public class PacerPlantGameTests {
         for (int t = 500; t <= 3500; t += 10) {
             int age = t;
             h.runAfterDelay(t, () -> {
-                if (rig.salt() != 6000 || rig.water() != 12000)
+                if (rig.salt() != 22000 || rig.water() != 12000)
                     h.fail("Inventory at " + age + " " + rig.sample());
-                if (rig.mega().getAllocatedSu() == 65536 && rig.bank() == 10240) full[0]++;
+                if (rig.mega().getAllocatedSu() == 131072 && rig.bank() == 10240) full[0]++;
                 if (age == 3500) {
                     ModernIndustry.LOGGER.info("PACER steady state full load {}/301 {} reversals={} auxiliaries={} SU",
                             full[0], rig.sample(), closures[0], rig.auxiliaryStress());

@@ -1,0 +1,228 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        6,
+        2,
+        6
+      ],
+      "to": [
+        10,
+        4,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        5,
+        4,
+        5
+      ],
+      "to": [
+        11,
+        6,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        5,
+        10,
+        5
+      ],
+      "to": [
+        11,
+        12,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            5.0,
+            4.0,
+            11.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        6,
+        12,
+        6
+      ],
+      "to": [
+        10,
+        14,
+        10
+      ]
+    }
+  ],
+  "textures": {
+    "body": "modernindustry:block/catalytic_jacket",
+    "particle": "#body"
+  }
+}

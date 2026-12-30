@@ -1,0 +1,17 @@
+{
+  "type": "modernindustry:hydraulic_press",
+  "ingredients": [
+    { "item": "modernindustry:fused_salt_crystal" }
+  ],
+  "fluid_ingredients": [
+    { "fluid": "modernindustry:molten_salt", "amount": 250 }
+  ],
+  "results": [
+    { "id": "create:sturdy_sheet", "count": 1 },
+    { "id": "minecraft:quartz", "count": 1, "chance": 0.5 }
+  ],
+  "processing_time": 100,
+  "neoforge:conditions": [
+    { "type": "modernindustry:pacer_enabled", "group": "standard" }
+  ]
+}

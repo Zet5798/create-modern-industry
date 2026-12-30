@@ -74,9 +74,10 @@ Add a custom fan-cooled open-pool conversion (e.g., turning another mod's hot br
 
 | Tag | Default Entries | Effect |
 |---|---|---|
-| `modernindustry:turbine_fuels` | `modernindustry:steam` | Pipe fuels for the Industrial Turbine. The intake always rejects `spent_steam`, including broad tag overrides. |
+| `modernindustry:turbine_fuels` | `modernindustry:steam`, `modernindustry:pressurized_steam` | Pipe fuels for the Industrial Turbine. The intake always rejects `spent_steam` and `vent_gas`, including broad tag overrides. **`modernindustry:supercritical_steam` is intentionally excluded** from this tag by default so the `Industrial Turbine` stays on ordinary `steam` (and Phase 2 `pressurized_steam`); only the `Mega Steam Turbine` accepts `supercritical_steam` directly alongside `#modernindustry:turbine_fuels`. |
+| `modernindustry:high_pressure_steam` | `modernindustry:pressurized_steam` | High-pressure steam tier introduced in PACER 2.1 Phase 2. |
 | `modernindustry:engine_fuels` | `modernindustry:synthetic_fuel`, `modernindustry:hydrogen` | Accepted in `Fuel Engine`, `Fuel Burner`, and `Fuel Canister` (liquids run standard/`KINDLED` tier; `modernindustry:gas`-tagged fluids run emergency/`PASSIVE` tier) |
-| `modernindustry:gas` | `hydrogen`, `oxygen`, `chlorine`, `steam`, `spent_steam` | Virtual gas fluids with real bucket items (usable in `Smart Fluid Pipe` filters/Spouts); `Electrolyzer` isolates `Hydrogen` (`BACK`/`LEFT`) vs `Oxygen`/`Chlorine` (`FRONT`/`RIGHT`) |
+| `modernindustry:gas` | `vent_gas`, `hydrogen`, `oxygen`, `chlorine`, `steam`, `spent_steam`, `pressurized_steam`, `supercritical_steam`, `helium_3` | Virtual gas fluids with real bucket items (usable in `Smart Fluid Pipe` filters/Spouts); `Electrolyzer` isolates `Hydrogen` (`BACK`/`LEFT`) vs `Oxygen`/`Chlorine` (`FRONT`/`RIGHT`). Note: `modernindustry:heavy_water` is a finite **liquid** (`canConvertToSource(false)`), not a `#modernindustry:gas`. |
 
 ### Upgrading steam and gas lines
 
@@ -100,13 +101,87 @@ In `modernindustry-common.toml`, `fuel_engine.hydrogenDrainPerTick` now supports
 
 - `#c:gears` (`modernindustry:gear_blank`)
 - `#modernindustry:pacer_concrete_backing` (all 16 vanilla `minecraft:*_concrete` items, copied from the block tag)
-- `#modernindustry:pacer_charges`
+- `#modernindustry:pacer_charges` (`modernindustry:standard_pulse_charge`, `modernindustry:high_yield_fusion_capsule`, `modernindustry:catalytic_fusion_capsule`)
 
 ### Workshop additions
 
 The single-sheet Water recipes are `modernindustry:hydraulic_press/water_iron_sheet` and `modernindustry:hydraulic_press/water_copper_sheet`. Oxygen-assisted recipes include `bulk_iron_sheets`/`bulk_copper_sheets` (2× sheets from ordinary ingots + 100 mB Oxygen) and `oxygen_roast_iron`/`oxygen_roast_copper` (raw ore + 150 mB Oxygen → 1 ingot + 50% bonus ingot). Caustic electrorefining yields 1 guaranteed ingot plus a chance-based bonus ingot (`electrorefining.ironBonusChance` / `electrorefining.copperBonusChance`, default `0.5`). On a Depot or Belt, the press prefers a supported fluid in its own buffer when a neighboring tank also offers another recipe. Multi-ingredient, heated and fluid-output recipes require a Basin.
 
 The directional `modernindustry:engine_cylinder` block uses `facing` for the outward vent. Liquid engine fuels in `#modernindustry:engine_fuels` use the [radial layout multipliers](BALANCE.md#radial-fuel-engine). Tag a gas in `#modernindustry:gas` to use the emergency gas path without these multipliers.
+
+## PACER 2.1 Phase 1 Contracts
+
+See [PACER_V2.md](PACER_V2.md#pacer-21-phase-1--thermal-reservoir--supercritical-steam) for the full gameplay model.
+
+### `modernindustry:supercritical_steam`
+
+- Virtual gas (`#modernindustry:gas`) with real bucket/filter item `modernindustry:supercritical_steam_bucket` (`density=-600`, `viscosity=40`, `temperature=700`, `lightLevel=8`).
+- Excluded from `#modernindustry:turbine_fuels` by default so ordinary `steam`, Create boilers, and `Industrial Turbine` remain unchanged. Note that `IndustrialTurbineBlockEntity.isSteamFuel` only hard-blocks `spent_steam` and `vent_gas`, so custom pack overrides adding `supercritical_steam` to `#modernindustry:turbine_fuels` are not blocked by code — pack authors should keep it out unless intentionally rebalancing the small turbine.
+- `MegaTurbineBlockEntity.isMegaFuel` accepts `modernindustry:supercritical_steam` or any fluid accepted by `IndustrialTurbineBlockEntity.isSteamFuel`. Under `supercritical_steam`, it consumes **`8 mB` per `5` ticks** (`1.6 mB/t` = `32 mB/s`, `163,840 SU·t/mB` for one ring). Under ordinary `steam`, it consumes `pacer.megaTurbineTier1DrainPerTick` (`16 mB/t` default).
+
+### New `[pacer]` Config Keys (`config/modernindustry-common.toml`)
+
+All keys below are versioned additions for 2.1 so existing 2.0 TOMLs keep predictable behavior while upgrading:
+
+| Key | Default | Range | Effect |
+|---|---:|---|---|
+| `cavityHeatPerStandardCharge` | `30000` | `1000–500000` | Heat-eq units injected by one unbacked `7³` Standard charge. |
+| `cavityHeatMaxMultiplier` | `4.0` | `1.0–16.0` | Max `heatStore` as a multiple of one High-Yield pulse for that cavity size & backing. |
+| `cavityHeatAmbientLossPerDay` | `0.10` | `0.0–0.50` | Base fraction of `heatStore` lost per `24,000` loaded ticks (`0` disables; multiplied by backing factor: `ROCK_SALT=0.8`, `NATURAL`/`CONCRETE=1.0`, `NONE=1.5`). |
+| `naturalDomeBonusMultiplier` | `1.35` | `1.0–3.0` | Thermal multiplier for unlined natural `Rock Salt` cavities (supersedes `1.25` from 2.0). |
+| `exchangerMaxSaltPerSec` | `200` | `100–800` | Heat Exchanger salt throughput (mB/s); drives `cyclePeriod = clamp(round(20 × 100 / value), 1, 20)`. |
+| `exchangerBaseSteamPerHundred` | `400` | `100–1000` | Ordinary steam-eq (mB) per `100` salt-eq before depth bonus (`supercritical_steam` = `1/20th`). |
+| `gasCapacityMb` | `16000` | `4000–64000` | Primary `Vent Gas` and dome pressure cap (mB). Relief triggers at `90%` and bleeds to `75%`. |
+| `megaTurbineTier1Su` | `131072.0` | `1024.0–262144.0` | Active rated Mega Steam Turbine output (SU @ `64 RPM`). |
+| `megaTurbineTier1DrainPerTick` | `16` | `1–128` | Active ordinary `steam` drain per tick at rated Mega output (`128` = `1× 256 RPM` Create pump). |
+| `diagnosticSnapshots` | `false` | `true/false` | Opt-in structured `PACER_DIAG` log at each pulse, phase transition, and `IDLE` waiting-reason change (quiet on routine ticks). |
+
+> Legacy 2.0 keys `megaTurbineMaxSu` (`65536.0`) and `megaTurbineSteamDrainPerTick` (`8`) remain defined in `ModConfig` for TOML compatibility, but runtime `ModConfig.megaTurbineMaxSu()` and `megaTurbineSteamDrainPerTick()` now read `megaTurbineTier1Su` and `megaTurbineTier1DrainPerTick`.
+
+### `HeatExchangerBlockEntity.OutputMode` Compat Contract
+
+- NBT string tag `OutputMode` accepts `"SUPERCRITICAL_STEAM"` or `"STEAM"`.
+- Newly placed exchangers default to **`SUPERCRITICAL_STEAM`**.
+- **Missing `OutputMode` on NBT load defaults to `"STEAM"`**, preserving existing 2.0 worlds and schematics without mid-pipe fluid mismatches.
+- Any unknown non-empty value when `OutputMode` is present resolves to `SUPERCRITICAL_STEAM`.
+- Empty-hand right-click (`toggleOutputMode`) switches modes **only when the output buffer is empty** (`steam.amount() == 0`) and immediately calls `level.invalidateCapabilities(worldPosition)`.
+- Output remainders persist in `ScCarry` (`0..19`).
+
+### `PacerVersion: 3` Console Migration Contract
+
+- Saves written by 2.1 emit `PacerVersion: 3` plus `HeatStore` (long, clamped `0..100_000_000`), `MaxHeatStore` (long), `HeatTier` (`0..4`), `HeatRemainder` (`0..99`), and server-only `DecayRemainder` (double, `0..100_000`).
+- Loading `PacerVersion: 2` keeps `bounds`, `Cold`, `Hot`, `Pressure`, `Efficiency`, and `HeatBudget`, ignores any `HeatStore` field (initializes `heatStore = 0`, `heatTier = 0`, `heatRemainder = 0`, `decayRemainder = 0.0`) to prevent double-counting hot salt, and re-emits `PacerVersion: 3` on save.
+- Loading `PacerVersion < 2` retains the 2.0 `Standby` recovery contract (`legacyRecovery = true`).
+- `ArmoredViewportBlock` and `BoreholeCasingBlock` expose `heat_level` (`0..4`, vanilla light `0/4/8/12/15`). Unassembling or `PacerPanelCleanup` resets `heat_level=0` alongside `assembled=false`.
+
+## PACER 2.1 Phase 2 Contracts
+
+- **Fluids & tags:** `modernindustry:critical_molten_salt` (`BaseFlowingFluid`, `1,500 K`, light `15`, bucket `critical_molten_salt_bucket`, excluded from `#modernindustry:gas` & `#modernindustry:turbine_fuels`) and `modernindustry:pressurized_steam` (virtual gas in `#modernindustry:gas`, `#modernindustry:high_pressure_steam`, and `#modernindustry:turbine_fuels`, bucket `pressurized_steam_bucket`).
+- **`WellheadFlangeBlockEntity` 4-tank view:** `getTanks() == 4` — tank `0`: cold `molten_salt`, tank `1`: `superheated_molten_salt` (`outletOpen()`), tank `2`: recovered `vent_gas` from `GasScrubber`, tank `3`: filtered `critical_molten_salt` (`outletOpen() && heatTier() >= 4`, backed by the same `hotSalt` pool so unfiltered `drain(int)` stays strictly `superheated_molten_salt`).
+- **`FlashExchanger` (`3×2×1` max) & `ThermalAccumulator` (`3×3×5` max):** schematic/template pastes omitting `"Controller"` automatically set `poolDirty = true` on `read()` and re-form on the first server tick. `FlashExchanger` `OutputMode` supports `"SUPERCRITICAL_STEAM"`, `"PRESSURIZED_STEAM"`, and `"STEAM"`.
+- Each Flash Exchanger adds 32,000 mB to each port. Use an empty hand to cycle a drained output. Removing a member can leave excess fluid above the new limit. New fills are refused until there is space. The display reports the last 20 ticks of steam production, stored tank volumes, and explicitly flags unloaded bank controllers or unavailable linked consoles.
+- Hot drains on an Accumulator share 200 mB/t of reheating per cell. Simulating a drain reports availability without reserving salt or heat. Already reheated fluid from earlier saves drains first. Controller removal partitions strictly within the owning bank so adjacent banks cannot absorb satellites before donor heat/salt transfers; unloaded chunk checks block silent shrinks during placement merges.
+- `PacerConsoleBlock.canDisconnect()` requires `coldSalt == 0`, `hotSalt == 0`, `gas == 0`, and `helium3 == 0` so sneak-wrenching never silently voids stored Helium-3.
+- `PacerConsoleBlockEntity` exposes `blockingReasons()` and `projectedTierLabel()` so Goggles and Display Links report all simultaneous interlocks (salt shortage, gas pressure, `heat_full`, and valve reopen) rather than stopping at the first unmet condition.
+- **Phase 2 `[pacer]` config keys:** `flashExchangerSaltPerBlockPerSec` (`400`, `100–1600`), `thermalAccumulatorCapacityPerBlock` (`60000`, `10000–500000`), `thermalAccumulatorLossPerDay` (`0.02`, `0.0–0.25`), `megaTurbineTier2Su` (`262144.0`, `1024.0–524288.0`), `megaTurbineStageBonus` (`0.50`, `0.0–1.0`).
+- **Recipes:** `flash_exchanger`, `thermal_accumulator`, `vat_cooling/critical_salt_dump`, `vat_cooling/supercritical_steam_vent`, `vat_cooling/pressurized_steam_vent`.
+
+## PACER 2.1 Phase 3 Contracts
+
+- **Fluids & items:** `modernindustry:heavy_water` (finite liquid, `canConvertToSource(false)`, bucket `heavy_water_bucket`), `modernindustry:helium_3` (virtual gas in `#modernindustry:gas`, bucket `helium_3_bucket`), `irradiated_salt`, `irradiated_ash`, `fused_salt_crystal`, `incomplete_catalytic_capsule`, and `catalytic_fusion_capsule` (in `#modernindustry:pacer_charges`).
+- **`modernindustry:sump_drain` (`Residue Sump Drain`):** registry ID preserved; extract-only `4×64` `IItemHandler` on `DOWN` and horizontal faces (`UP` returns `null`/absent, insert rejected, extraction disabled during `DETONATING`, persisted in `"Residue"` list NBT with duplicate-slot protection).
+- **`GasScrubberBlockEntity` ports:** `UP` accepts/drains **`VENT_GAS` only**; `DOWN` accepts/drains **`HELIUM_3` only** (`4,000 mB` each). Both share the single per-tick recovery budget (`recoverGas` first, remainder to `recoverHelium3`).
+- **`ChargeTier` NBT (`PacerConsoleBlockEntity`):** writes `"ChargeTier"` (`STANDARD` / `HIGH_YIELD` / `CATALYTIC`) and `"Helium3Store"` (`0..4,000`); reconciles legacy `"High"` flag on load (`high = chargeTier != STANDARD`).
+- **`PacerShockwavePayload` v2:** protocol version `"2"`, payload fields `(BlockPos pos, float intensity, int radius)` with dist-safe listener dispatch (zero client class references in common code).
+- **Data-driven Phase 3 recipes (`pacer_enabled`-gated):**
+  - `centrifuge/vent_gas_cracking` (`group: "capsule"`)
+  - `centrifuge/irradiated_salt_washing` (`group: "standard"`)
+  - `electrolyzer/heavy_water_electrolysis` (`group: "standard"`)
+  - `electrorefining/irradiated_ash_washing` (`group: "standard"`)
+  - `hydraulic_press/fused_crystal_sheet` (`group: "standard"`)
+  - `hydraulic_press/helium_roast_iron` & `hydraulic_press/helium_roast_copper` (`group: "capsule"`)
+  - `sequenced_assembly/catalytic_fusion_capsule` (`group: "capsule"`)
+- **Locked scope:** `Precision Assembler`, ordinary `steam`, Create boilers, and `Industrial Turbine` remain unchanged; no `gunpowder` refund recipe and no `Seismic Flywheel` block are included in 2.1.
 
 ## PACER 2.0.0
 

@@ -31,6 +31,10 @@ public final class PacerPower {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.HEAT_EXCHANGER.get(),
                 HeatExchangerBlockEntity::getFluidHandler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.FLASH_EXCHANGER.get(),
+                FlashExchangerBlockEntity::getFluidHandler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.THERMAL_ACCUMULATOR.get(),
+                ThermalAccumulatorBlockEntity::getFluidHandler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.GAS_SCRUBBER.get(),
                 GasScrubberBlockEntity::getFluidHandler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PacerBlockEntities.WELLHEAD_FLANGE.get(),

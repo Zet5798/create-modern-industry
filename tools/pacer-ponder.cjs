@@ -1,4 +1,4 @@
-// Rebuild the eight complete 1.21.1 StructureTemplates used by PACER Ponder.
+// Rebuild the eleven complete 1.21.1 StructureTemplates used by PACER Ponder.
 // Every occupied point belongs to the source structure, including high ports,
 // so Ponder's bounds, camera pivot and layer selections match the instructions.
 const fs = require('node:fs');
@@ -207,4 +207,46 @@ template('pacer_manual',9,6,place=>{
             frequency('FrequencyLast','minecraft:brick')
         ]);
     }
+});
+
+// Surface hardware. Reserve plate height 1 for the downward-facing returns.
+template('flash_exchanger',7,6,place=>{
+    for(let x=3;x<=5;x++)for(let y=2;y<=3;y++)
+        place(x,y,3,'flash_exchanger',{facing:'north'});
+    place(2,2,3,'create:mechanical_pump',{facing:'east'});
+    place(1,2,3,'create:fluid_tank');
+    place(4,3,4,'create:mechanical_pump',{facing:'north'});
+    place(4,3,5,'create:fluid_tank');
+    place(4,1,3,'create:mechanical_pump',{facing:'down'});
+    place(5,3,2,'create:mechanical_pump',{facing:'north'});
+    // Three isolated samples, ordered from left to right in Ponder.
+    for(const x of [5,3,1])place(x,3,1,'create:fluid_tank');
+});
+
+template('thermal_accumulator',7,7,place=>{
+    for(let y=2;y<=4;y++)place(3,y,3,'thermal_accumulator');
+    place(3,5,3,'create:mechanical_pump',{facing:'down'});
+    place(3,6,3,'create:fluid_tank');
+    place(3,1,3,'create:mechanical_pump',{facing:'down'});
+    place(4,3,3,'create:mechanical_pump',{facing:'west'});
+    place(5,3,3,'create:fluid_tank');
+    place(3,2,2,'create:mechanical_pump',{facing:'north'});
+    place(3,2,1,'create:fluid_tank');
+    place(4,2,3,'create:threshold_switch',{facing:'east'});
+});
+
+template('pacer_byproducts',7,5,place=>{
+    place(3,1,2,'minecraft:barrel',{facing:'north',open:false});
+    place(3,2,2,'minecraft:hopper',{facing:'down',enabled:true});
+    place(3,3,2,'sump_drain');
+    place(1,3,4,'gas_scrubber',{facing:'south'});
+    place(0,3,4,'create:shaft',{axis:'x'});
+    place(1,2,4,'create:mechanical_pump',{facing:'down'});
+    place(1,1,4,'create:fluid_tank');
+    for(const [x,id] of [[3,'centrifuge'],[5,'electrorefining_cell']]){
+        place(x,1,4,'create:basin');
+        place(x,3,4,id,{facing:'north',axis:'x'});
+    }
+    place(4,3,4,'create:shaft',{axis:'x'});
+    place(3,1,1,'create:depot');
 });

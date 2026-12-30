@@ -25,7 +25,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        tag(ModTags.PACER_CHARGES).add(ModItems.STANDARD_PULSE_CHARGE.get(), ModItems.HIGH_YIELD_FUSION_CAPSULE.get());
+        tag(ModTags.PACER_CHARGES).add(
+                ModItems.STANDARD_PULSE_CHARGE.get(),
+                ModItems.HIGH_YIELD_FUSION_CAPSULE.get(),
+                ModItems.CATALYTIC_FUSION_CAPSULE.get());
         copy(ModTags.PACER_CONCRETE_BACKING, ModTags.PACER_CONCRETE_BACKING_ITEM);
 
         // Common c: tags: gears
